@@ -6,6 +6,7 @@
 
 - **The licence is now AGPL-3.0.** Anyone who runs a changed copy for others over a network must share their changes.
 - **Built with Go 1.27.5, which closes a hole that let a forged certificate pass as real.**
+- **The Go client types four more answers.** Folders, file types, the interface's text and duplicate routes, learned from a live Prowlarr; built on pandorest 0.15.0.
 
 ## 0.5.0 (2026-11-15)
 

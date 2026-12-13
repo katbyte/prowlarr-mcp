@@ -35,7 +35,8 @@
       "Response": {
         "ContentType": "application/json",
         "Type": {
-          "Type": "RawObject"
+          "Type": "Reference",
+          "ReferenceName": "GetFileSystemAnswer"
         }
       },
       "ExpectedStatusCodes": [
@@ -59,12 +60,152 @@
       "Response": {
         "ContentType": "application/json",
         "Type": {
-          "Type": "RawObject"
+          "Type": "Reference",
+          "ReferenceName": "GetFileSystemTypeAnswer"
         }
       },
       "ExpectedStatusCodes": [
         200
       ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "GetFileSystemAnswer",
+      "Fields": [
+        {
+          "Name": "Directories",
+          "JsonName": "directories",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "GetFileSystemAnswerDirectories"
+            }
+          }
+        },
+        {
+          "Name": "Files",
+          "JsonName": "files",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "GetFileSystemAnswerFiles"
+            }
+          }
+        },
+        {
+          "Name": "Parent",
+          "JsonName": "parent",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "GetFileSystemAnswerDirectories",
+      "Fields": [
+        {
+          "Name": "LastModified",
+          "JsonName": "lastModified",
+          "Type": {
+            "Type": "DateTime"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Size",
+          "JsonName": "size",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "GetFileSystemAnswerFiles",
+      "Fields": [
+        {
+          "Name": "Extension",
+          "JsonName": "extension",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "LastModified",
+          "JsonName": "lastModified",
+          "Type": {
+            "Type": "DateTime"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Size",
+          "JsonName": "size",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "GetFileSystemTypeAnswer",
+      "Fields": [
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
     }
   ]
 }

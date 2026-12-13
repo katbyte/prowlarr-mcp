@@ -51,6 +51,8 @@ var generator = pandorest.Config{
 		ExpectSameShape: true,
 		// an operation with one option takes it as an argument: the switch that saves or tests without asking the server to check first
 		InlineSingleOptions: true,
+		// an answer the document leaves untyped is typed from what the live suite heard Prowlarr answer, kept in api-defs/prowlarr-answers-<release>.json
+		LearnAnswers: true,
 		// Prowlarr declares its dates and sends RFC 3339 in UTC ("2026-09-19T13:00:00Z"), with year one for never, which reads as no date
 		Dates: config.Dates{Send: time.RFC3339},
 		// the ids that are held apart from their own record and passed between kinds of thing: an indexer's in history, statistics and a search, a profile's on an

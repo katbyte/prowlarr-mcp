@@ -73,15 +73,18 @@ func TestImportGenerateReproduces(t *testing.T) {
 	root := t.TempDir()
 	services := resolved(t)
 	for _, svc := range services {
-		src, err := os.ReadFile(svc.Path(svc.Spec))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, svc.Spec)), 0o750); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(root, svc.Spec), src, 0o600); err != nil { //nolint:gosec // the config's own spec path under the test's temp dir
-			t.Fatal(err)
+		// the document, and what the live suite heard the server answer, which types the answers the document leaves untyped
+		for _, file := range []string{svc.Spec, svc.AnswersPath(svc.Version)} {
+			src, err := os.ReadFile(svc.Path(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o750); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, file), src, 0o600); err != nil { //nolint:gosec // the config's own paths under the test's temp dir
+				t.Fatal(err)
+			}
 		}
 	}
 

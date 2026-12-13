@@ -13,6 +13,7 @@ import (
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/pandorest/config"
 	"github.com/katbyte/pandorest/definitions"
+	"github.com/katbyte/pandorest/shapes"
 	"github.com/katbyte/pandorest/sweep"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
@@ -98,7 +99,7 @@ func TestReadSweep(t *testing.T) {
 		"GetIndexerByIdNewznab":  {Options: map[string]any{"T": "caps"}},
 		"GetByIdDownload":        {Options: download},
 		"GetIndexerByIdDownload": {Options: download},
-		"GetFileSystem":          {Options: map[string]any{"Path": "/config"}},
+		"GetFileSystem":          {Options: map[string]any{"Path": "/config/", "IncludeFiles": "true"}}, // below the root, so the answer has a parent, folders and files
 		"GetFileSystemType":      {Options: map[string]any{"Path": "/config"}},
 		"GetHistorySince":        {Options: map[string]any{"Date": prowlarr.Time{Time: time.Now().Add(-time.Hour)}}},
 		"GetSearch":              {Options: map[string]any{"Query": "dune", "IndexerIds": itoa(int(fx.torrent))}},
@@ -115,7 +116,12 @@ func TestReadSweep(t *testing.T) {
 		},
 	}
 
-	sweep.Sweep{Definitions: defs, Client: sdk, StatusCode: client.StatusCode, Fixtures: fixtures, Cases: cases}.Run(t)
+	// what each read answered, which the import types the document's untyped answers from
+	notes := &shapes.Notes{}
+	sweep.Sweep{Definitions: defs, Client: sdk, StatusCode: client.StatusCode, Fixtures: fixtures, Cases: cases, Notes: notes}.Run(t)
+	if err := notes.Save(at.Path(at.AnswersPath(at.Version))); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }

@@ -1,0 +1,5377 @@
+{
+  "GET /api": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "current": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "deprecated": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/applications": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "enable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "placeholder": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "parentValue": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  },
+                  "optional": [
+                    "parentValue"
+                  ]
+                }
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "array",
+                  "boolean",
+                  "string"
+                ],
+                "items": {
+                  "kinds": [
+                    "integer"
+                  ]
+                }
+              }
+            },
+            "optional": [
+              "placeholder",
+              "selectOptions",
+              "value"
+            ]
+          }
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "syncLevel": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/applications/schema": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "enable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "placeholder": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "parentValue": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  },
+                  "optional": [
+                    "parentValue"
+                  ]
+                }
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "array",
+                  "boolean",
+                  "string"
+                ],
+                "items": {
+                  "kinds": [
+                    "integer"
+                  ]
+                }
+              }
+            },
+            "optional": [
+              "placeholder",
+              "selectOptions",
+              "value"
+            ]
+          }
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "presets": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "syncLevel": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/applications/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "configContract": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "enable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "fields": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "advanced": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "helpText": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "isFloat": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "order": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "placeholder": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "privacy": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "selectOptions": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "hint": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "name": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "order": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "parentValue": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "value": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  }
+                },
+                "optional": [
+                  "parentValue"
+                ]
+              }
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "value": {
+              "kinds": [
+                "array",
+                "boolean",
+                "string"
+              ],
+              "items": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "optional": [
+            "placeholder",
+            "selectOptions",
+            "value"
+          ]
+        }
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "implementation": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "implementationName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "infoLink": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "syncLevel": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "tags": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/appprofile": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "enableAutomaticSearch": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "enableInteractiveSearch": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "enableRss": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "minimumSeeders": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/appprofile/schema": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "enableAutomaticSearch": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "enableInteractiveSearch": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "enableRss": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "minimumSeeders": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/appprofile/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "enableAutomaticSearch": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "enableInteractiveSearch": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "enableRss": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "minimumSeeders": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/command": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "body": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "clientUserAgent": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "isExclusive": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "isTypeExclusive": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "requiresDiskAccess": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "sendUpdatesToClient": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "suppressMessages": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "trigger": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "updateScheduledTask": {
+              "kinds": [
+                "boolean"
+              ]
+            }
+          },
+          "optional": [
+            "type"
+          ]
+        },
+        "clientUserAgent": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "commandName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "duration": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "ended": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "message": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "priority": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "queued": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "sendUpdatesToClient": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "started": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "stateChangeTime": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "status": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "trigger": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "updateScheduledTask": {
+          "kinds": [
+            "boolean"
+          ]
+        }
+      },
+      "optional": [
+        "message"
+      ]
+    }
+  },
+  "GET /api/v1/command/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "body": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "clientUserAgent": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "isExclusive": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "isTypeExclusive": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "name": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "requiresDiskAccess": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "sendUpdatesToClient": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "suppressMessages": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "trigger": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "updateScheduledTask": {
+            "kinds": [
+              "boolean"
+            ]
+          }
+        }
+      },
+      "clientUserAgent": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "commandName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "duration": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "ended": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "priority": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "queued": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "sendUpdatesToClient": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "started": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "stateChangeTime": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "status": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "trigger": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "updateScheduledTask": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/config/development": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "consoleLogLevel": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "filterSentryEvents": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "logIndexerResponse": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "logRotate": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "logSql": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/config/development/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "consoleLogLevel": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "filterSentryEvents": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "logIndexerResponse": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "logRotate": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "logSql": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/config/downloadclient": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/config/downloadclient/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/config/host": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "boolean",
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "GET /api/v1/config/host/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "boolean",
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "GET /api/v1/config/ui": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "calendarWeekColumnHeader": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "enableColorImpairedMode": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "firstDayOfWeek": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "longDateFormat": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "shortDateFormat": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "showRelativeDates": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "theme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "timeFormat": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "uiLanguage": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/config/ui/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "calendarWeekColumnHeader": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "enableColorImpairedMode": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "firstDayOfWeek": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "longDateFormat": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "shortDateFormat": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "showRelativeDates": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "theme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "timeFormat": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "uiLanguage": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/customfilter": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "filters": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "key": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "label": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "type": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/customfilter/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "filters": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "key": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "value": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "label": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "type": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/downloadclient": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "categories": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "enable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "boolean",
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "priority": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "protocol": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "supportsCategories": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/downloadclient/schema": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "categories": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "enable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "array",
+                  "boolean",
+                  "integer",
+                  "string"
+                ],
+                "items": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            },
+            "optional": [
+              "helpText",
+              "selectOptions",
+              "value"
+            ]
+          }
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "message": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "message": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "presets": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "priority": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "protocol": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "supportsCategories": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      },
+      "optional": [
+        "message"
+      ]
+    }
+  },
+  "GET /api/v1/downloadclient/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "categories": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "configContract": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "enable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "fields": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "advanced": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "helpText": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "isFloat": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "order": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "privacy": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "value": {
+              "kinds": [
+                "boolean",
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "implementation": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "implementationName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "infoLink": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "priority": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "protocol": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "supportsCategories": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "tags": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/filesystem": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "directories": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "lastModified": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "path": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "files": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "extension": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "lastModified": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "path": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "parent": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/filesystem/type": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "type": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/health": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "message": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "source": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "type": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "wikiUrl": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/history": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "page": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "pageSize": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "records": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "data": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "cached": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "categories": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "elapsedTime": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "host": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "limit": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "query": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "queryResults": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "queryType": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "source": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "url": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            },
+            "date": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "eventType": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "id": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "indexerId": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "successful": {
+              "kinds": [
+                "boolean"
+              ]
+            }
+          }
+        }
+      },
+      "sortDirection": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "sortKey": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "totalRecords": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/history/indexer": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "data": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "cached": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "categories": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "elapsedTime": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "host": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "limit": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "query": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "queryResults": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "queryType": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "source": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "url": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        },
+        "date": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "eventType": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "indexerId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "successful": {
+          "kinds": [
+            "boolean"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/history/since": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "data": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "cached": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "categories": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "elapsedTime": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "host": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "limit": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "query": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "queryResults": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "queryType": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "source": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "url": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        },
+        "date": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "eventType": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "indexerId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "successful": {
+          "kinds": [
+            "boolean"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexer": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "added": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "appProfileId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "capabilities": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "bookSearchParams": {
+              "kinds": [
+                "array"
+              ]
+            },
+            "categories": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "id": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "name": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "subCategories": {
+                    "kinds": [
+                      "array"
+                    ],
+                    "items": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "id": {
+                          "kinds": [
+                            "integer"
+                          ]
+                        },
+                        "name": {
+                          "kinds": [
+                            "string"
+                          ]
+                        },
+                        "subCategories": {
+                          "kinds": [
+                            "array"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "limitsDefault": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "limitsMax": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "movieSearchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "musicSearchParams": {
+              "kinds": [
+                "array"
+              ]
+            },
+            "searchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "supportsRawSearch": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "tvSearchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "definitionName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "description": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "downloadClientId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "enable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "encoding": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "unit": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "boolean",
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "optional": [
+              "helpText",
+              "selectOptions",
+              "unit",
+              "value"
+            ]
+          }
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "indexerUrls": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "language": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "legacyUrls": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "priority": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "privacy": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "protocol": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "redirect": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "sortName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "supportsPagination": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsRedirect": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsRss": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsSearch": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "integer"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexer/categories": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "subCategories": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "id": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "subCategories": {
+                "kinds": [
+                  "array"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexer/schema": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "added": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "appProfileId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "capabilities": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "bookSearchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "categories": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "id": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "name": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "subCategories": {
+                    "kinds": [
+                      "array"
+                    ],
+                    "items": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "id": {
+                          "kinds": [
+                            "integer"
+                          ]
+                        },
+                        "name": {
+                          "kinds": [
+                            "string"
+                          ]
+                        },
+                        "subCategories": {
+                          "kinds": [
+                            "array"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "limitsDefault": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "limitsMax": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "movieSearchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "musicSearchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "searchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "supportsRawSearch": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "tvSearchParams": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "definitionName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "description": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "downloadClientId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "enable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "encoding": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpLink": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "helpTextWarning": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "hidden": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  },
+                  "optional": [
+                    "hint"
+                  ]
+                }
+              },
+              "selectOptionsProviderAction": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "unit": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "array",
+                  "boolean",
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "optional": [
+              "helpLink",
+              "helpText",
+              "helpTextWarning",
+              "hidden",
+              "label",
+              "selectOptions",
+              "selectOptionsProviderAction",
+              "unit",
+              "value"
+            ]
+          }
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "indexerUrls": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "language": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "legacyUrls": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "presets": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "priority": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "privacy": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "protocol": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "redirect": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "sortName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "supportsPagination": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsRedirect": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsRss": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsSearch": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      },
+      "optional": [
+        "encoding"
+      ]
+    }
+  },
+  "GET /api/v1/indexer/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "added": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "appProfileId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "capabilities": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "bookSearchParams": {
+            "kinds": [
+              "array"
+            ]
+          },
+          "categories": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "id": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "name": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "subCategories": {
+                  "kinds": [
+                    "array"
+                  ],
+                  "items": {
+                    "kinds": [
+                      "object"
+                    ],
+                    "fields": {
+                      "id": {
+                        "kinds": [
+                          "integer"
+                        ]
+                      },
+                      "name": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "subCategories": {
+                        "kinds": [
+                          "array"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "limitsDefault": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "limitsMax": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "movieSearchParams": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "musicSearchParams": {
+            "kinds": [
+              "array"
+            ]
+          },
+          "searchParams": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "supportsRawSearch": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "tvSearchParams": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "configContract": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "definitionName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "description": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "downloadClientId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "enable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "encoding": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "fields": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "advanced": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "helpText": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "isFloat": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "order": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "privacy": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "selectOptions": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "hint": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "name": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "order": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "value": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  }
+                }
+              }
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "unit": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "value": {
+              "kinds": [
+                "boolean",
+                "integer",
+                "string"
+              ]
+            }
+          },
+          "optional": [
+            "helpText",
+            "selectOptions",
+            "unit",
+            "value"
+          ]
+        }
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "implementation": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "implementationName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "indexerUrls": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "infoLink": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "language": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "legacyUrls": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "priority": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "privacy": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "protocol": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "redirect": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "sortName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "supportsPagination": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsRedirect": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsRss": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsSearch": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "tags": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "integer"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexer/{id}/download": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/v1/indexer/{id}/newznab": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/v1/indexerproxy": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "integer",
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "includeHealthWarnings": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "onHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexerproxy/schema": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "unit": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "optional": [
+              "helpText",
+              "unit",
+              "value"
+            ]
+          }
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "includeHealthWarnings": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "onHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "presets": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "supportsOnHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexerproxy/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "configContract": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "fields": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "advanced": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "isFloat": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "order": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "privacy": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "value": {
+              "kinds": [
+                "integer",
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "implementation": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "implementationName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "includeHealthWarnings": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "infoLink": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "onHealthIssue": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsOnHealthIssue": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "tags": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/indexerstats": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "hosts": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "host": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "numberOfGrabs": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfQueries": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        }
+      },
+      "indexers": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "averageGrabResponseTime": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "averageResponseTime": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "indexerId": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "indexerName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "numberOfAuthQueries": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfFailedAuthQueries": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfFailedGrabs": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfFailedQueries": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfFailedRssQueries": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfGrabs": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfQueries": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfRssQueries": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        }
+      },
+      "userAgents": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "numberOfGrabs": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "numberOfQueries": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "userAgent": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/v1/indexerstatus": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/v1/localization": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "Strings": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/localization/options": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "value": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/log": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "page": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "pageSize": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "records": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "exception": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "exceptionType": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "id": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "level": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "logger": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "message": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "time": {
+              "kinds": [
+                "date"
+              ]
+            }
+          },
+          "optional": [
+            "exception",
+            "exceptionType"
+          ]
+        }
+      },
+      "sortDirection": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "sortKey": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "totalRecords": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/log/file": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "contentsUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "downloadUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "filename": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "lastWriteTime": {
+          "kinds": [
+            "date"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/log/file/update": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/v1/log/file/{filename}": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/v1/notification": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "optional": [
+              "helpText",
+              "selectOptions",
+              "value"
+            ]
+          }
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "includeHealthWarnings": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "includeManualGrabs": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "onApplicationUpdate": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "onGrab": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "onHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "onHealthRestored": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnApplicationUpdate": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnGrab": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnHealthRestored": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/notification/schema": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "configContract": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fields": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "advanced": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "helpLink": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "helpText": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "hidden": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "isFloat": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "order": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "placeholder": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "privacy": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "selectOptions": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "hint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "order": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "value": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "value": {
+                "kinds": [
+                  "array",
+                  "boolean",
+                  "integer",
+                  "string"
+                ],
+                "items": {
+                  "kinds": [
+                    "integer"
+                  ]
+                }
+              }
+            },
+            "optional": [
+              "helpLink",
+              "helpText",
+              "hidden",
+              "placeholder",
+              "selectOptions",
+              "value"
+            ]
+          }
+        },
+        "implementation": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "implementationName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "includeHealthWarnings": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "includeManualGrabs": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "infoLink": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "message": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "message": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "onApplicationUpdate": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "onGrab": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "onHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "onHealthRestored": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "presets": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "supportsOnApplicationUpdate": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnGrab": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnHealthIssue": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "supportsOnHealthRestored": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ]
+        }
+      },
+      "optional": [
+        "message"
+      ]
+    }
+  },
+  "GET /api/v1/notification/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "configContract": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "fields": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "advanced": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "helpText": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "isFloat": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "order": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "privacy": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "selectOptions": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "hint": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "name": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "order": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "value": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  }
+                }
+              }
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "value": {
+              "kinds": [
+                "integer",
+                "string"
+              ]
+            }
+          },
+          "optional": [
+            "helpText",
+            "selectOptions",
+            "value"
+          ]
+        }
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "implementation": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "implementationName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "includeHealthWarnings": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "includeManualGrabs": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "infoLink": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "onApplicationUpdate": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "onGrab": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "onHealthIssue": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "onHealthRestored": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsOnApplicationUpdate": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsOnGrab": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsOnHealthIssue": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "supportsOnHealthRestored": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "tags": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/search": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "age": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "ageHours": {
+          "kinds": [
+            "number"
+          ]
+        },
+        "ageMinutes": {
+          "kinds": [
+            "number"
+          ]
+        },
+        "categories": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "id": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "subCategories": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "id": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "subCategories": {
+                      "kinds": [
+                        "array"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "optional": [
+              "name"
+            ]
+          }
+        },
+        "commentUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "downloadUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "fileName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "files": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "grabs": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "guid": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "imdbId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "indexer": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "indexerFlags": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "indexerId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "infoHash": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "infoUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "leechers": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "protocol": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "publishDate": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "seeders": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "size": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "sortTitle": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "title": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "tmdbId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "tvMazeId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "tvdbId": {
+          "kinds": [
+            "integer"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/system/backup": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "path": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "size": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "time": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "type": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/system/routes": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/v1/system/routes/duplicate": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "array"
+      ],
+      "items": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/system/status": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "appData": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "appName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "authentication": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "branch": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "buildTime": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "databaseType": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "databaseVersion": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "instanceName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "isAdmin": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isContainerized": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isDebug": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isDocker": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isLinux": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isNetCore": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isOsx": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isProduction": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isUserInteractive": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isWindows": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "migrationVersion": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "mode": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "osName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "osVersion": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "packageAuthor": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "packageUpdateMechanism": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "packageVersion": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "runtimeName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "runtimeVersion": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "startTime": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "startupPath": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "urlBase": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "version": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/system/task": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "interval": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "lastDuration": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "lastExecution": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "lastStartTime": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "nextExecution": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "taskName": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/system/task/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "interval": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "lastDuration": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "lastExecution": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "lastStartTime": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "nextExecution": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "taskName": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/tag": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "label": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/tag/detail": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "applicationIds": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "indexerIds": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "integer"
+            ]
+          }
+        },
+        "indexerProxyIds": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "label": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "notificationIds": {
+          "kinds": [
+            "array"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/v1/tag/detail/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "applicationIds": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "indexerIds": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "integer"
+          ]
+        }
+      },
+      "indexerProxyIds": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "label": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "notificationIds": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/tag/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "label": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/v1/update": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "branch": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "changes": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "fixed": {
+              "kinds": [
+                "array"
+              ]
+            },
+            "new": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "fileName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "hash": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "installable": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "installed": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "installedOn": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "latest": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "releaseDate": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "url": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "version": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "optional": [
+        "installedOn"
+      ]
+    }
+  },
+  "GET /ping": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "status": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /{id}/api": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /{id}/download": {
+    "kinds": [
+      "file"
+    ]
+  }
+}

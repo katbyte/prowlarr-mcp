@@ -9,7 +9,8 @@
       "Response": {
         "ContentType": "application/json",
         "Type": {
-          "Type": "RawObject"
+          "Type": "Reference",
+          "ReferenceName": "GetLocalizationAnswer"
         }
       },
       "ExpectedStatusCodes": [
@@ -36,6 +37,22 @@
     }
   ],
   "Models": [
+    {
+      "Name": "GetLocalizationAnswer",
+      "Fields": [
+        {
+          "Name": "Strings",
+          "JsonName": "Strings",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ],
+      "Learned": true
+    },
     {
       "Name": "LocalizationOption",
       "SchemaName": "LocalizationOption",
