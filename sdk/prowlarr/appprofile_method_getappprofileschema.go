@@ -31,7 +31,7 @@ func (r GetAppProfileSchemaResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAppProfileSchemaResponse) Record() (AppProfileResource, error) {
 	if r.Answer == nil {
-		return AppProfileResource{}, errors.New("GetAppProfileSchema answered no AppProfileResource")
+		return AppProfileResource{}, errors.New("no AppProfileResource answered by GetAppProfileSchema")
 	}
 
 	return *r.Answer, nil

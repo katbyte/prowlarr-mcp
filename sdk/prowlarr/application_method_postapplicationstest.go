@@ -39,7 +39,7 @@ func (o PostApplicationsTestOptions) ToQuery() *client.QueryParams {
 func (c Client) PostApplicationsTest(ctx context.Context, input ApplicationResource, forceTest ...bool) (result PostApplicationsTestResponse, err error) {
 	var option PostApplicationsTestOptions
 	if len(forceTest) > 1 {
-		return result, fmt.Errorf("PostApplicationsTest takes one forceTest at most, not %d", len(forceTest))
+		return result, fmt.Errorf("at most one forceTest for PostApplicationsTest, not %d", len(forceTest))
 	}
 	if len(forceTest) == 1 {
 		option.ForceTest = &forceTest[0]

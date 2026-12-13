@@ -51,7 +51,7 @@ func (o GetHistoryIndexerOptions) ToQuery() *client.QueryParams {
 // GetHistoryIndexer calls GET /api/v1/history/indexer.
 func (c Client) GetHistoryIndexer(ctx context.Context, options ...GetHistoryIndexerOptions) (result GetHistoryIndexerResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetHistoryIndexer takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetHistoryIndexer, not %d", len(options))
 	}
 	var option GetHistoryIndexerOptions
 	if len(options) == 1 {

@@ -225,7 +225,7 @@ func (o GetIndexerByIdNewznabOptions) ToQuery() *client.QueryParams {
 // GetIndexerByIdNewznab calls GET /api/v1/indexer/{id}/newznab.
 func (c Client) GetIndexerByIdNewznab(ctx context.Context, id IndexerID, options ...GetIndexerByIdNewznabOptions) (result GetIndexerByIdNewznabResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetIndexerByIdNewznab takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetIndexerByIdNewznab, not %d", len(options))
 	}
 	var option GetIndexerByIdNewznabOptions
 	if len(options) == 1 {

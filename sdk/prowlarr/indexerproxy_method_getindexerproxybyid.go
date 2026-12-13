@@ -33,7 +33,7 @@ func (r GetIndexerProxyByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetIndexerProxyByIdResponse) Record() (IndexerProxyResource, error) {
 	if r.Answer == nil {
-		return IndexerProxyResource{}, errors.New("GetIndexerProxyById answered no IndexerProxyResource")
+		return IndexerProxyResource{}, errors.New("no IndexerProxyResource answered by GetIndexerProxyById")
 	}
 
 	return *r.Answer, nil

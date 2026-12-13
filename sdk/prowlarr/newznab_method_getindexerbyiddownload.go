@@ -105,7 +105,7 @@ func (o GetIndexerByIdDownloadOptions) ToQuery() *client.QueryParams {
 // GetIndexerByIdDownload calls GET /api/v1/indexer/{id}/download.
 func (c Client) GetIndexerByIdDownload(ctx context.Context, id IndexerID, options ...GetIndexerByIdDownloadOptions) (result GetIndexerByIdDownloadResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetIndexerByIdDownload takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetIndexerByIdDownload, not %d", len(options))
 	}
 	var option GetIndexerByIdDownloadOptions
 	if len(options) == 1 {

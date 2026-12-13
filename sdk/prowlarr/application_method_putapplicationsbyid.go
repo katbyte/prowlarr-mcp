@@ -34,7 +34,7 @@ func (r PutApplicationsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutApplicationsByIdResponse) Record() (ApplicationResource, error) {
 	if r.Answer == nil {
-		return ApplicationResource{}, errors.New("PutApplicationsById answered no ApplicationResource")
+		return ApplicationResource{}, errors.New("no ApplicationResource answered by PutApplicationsById")
 	}
 
 	return *r.Answer, nil
@@ -63,7 +63,7 @@ func (o PutApplicationsByIdOptions) ToQuery() *client.QueryParams {
 func (c Client) PutApplicationsById(ctx context.Context, id ApplicationID, input ApplicationResource, forceSave ...bool) (result PutApplicationsByIdResponse, err error) {
 	var option PutApplicationsByIdOptions
 	if len(forceSave) > 1 {
-		return result, fmt.Errorf("PutApplicationsById takes one forceSave at most, not %d", len(forceSave))
+		return result, fmt.Errorf("at most one forceSave for PutApplicationsById, not %d", len(forceSave))
 	}
 	if len(forceSave) == 1 {
 		option.ForceSave = &forceSave[0]

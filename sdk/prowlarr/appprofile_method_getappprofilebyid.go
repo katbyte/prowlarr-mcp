@@ -33,7 +33,7 @@ func (r GetAppProfileByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAppProfileByIdResponse) Record() (AppProfileResource, error) {
 	if r.Answer == nil {
-		return AppProfileResource{}, errors.New("GetAppProfileById answered no AppProfileResource")
+		return AppProfileResource{}, errors.New("no AppProfileResource answered by GetAppProfileById")
 	}
 
 	return *r.Answer, nil

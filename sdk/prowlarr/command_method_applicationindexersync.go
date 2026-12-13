@@ -32,7 +32,7 @@ func (r ApplicationIndexerSyncResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r ApplicationIndexerSyncResponse) Record() (CommandResource, error) {
 	if r.Answer == nil {
-		return CommandResource{}, errors.New("ApplicationIndexerSync answered no CommandResource")
+		return CommandResource{}, errors.New("no CommandResource answered by ApplicationIndexerSync")
 	}
 
 	return *r.Answer, nil
@@ -88,7 +88,7 @@ func (c Client) ApplicationIndexerSyncAndWait(ctx context.Context, input Applica
 		return result, err
 	}
 	if queued.Answer == nil {
-		return result, errors.New("ApplicationIndexerSync answered no command to wait for")
+		return result, errors.New("no command to wait for answered by ApplicationIndexerSync")
 	}
 
 	return c.WaitForCommand(ctx, queued.Answer.Id, wait)

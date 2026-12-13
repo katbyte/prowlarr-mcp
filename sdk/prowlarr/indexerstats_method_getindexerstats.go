@@ -32,7 +32,7 @@ func (r GetIndexerStatsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetIndexerStatsResponse) Record() (IndexerStatsResource, error) {
 	if r.Answer == nil {
-		return IndexerStatsResource{}, errors.New("GetIndexerStats answered no IndexerStatsResource")
+		return IndexerStatsResource{}, errors.New("no IndexerStatsResource answered by GetIndexerStats")
 	}
 
 	return *r.Answer, nil
@@ -76,7 +76,7 @@ func (o GetIndexerStatsOptions) ToQuery() *client.QueryParams {
 // GetIndexerStats calls GET /api/v1/indexerstats.
 func (c Client) GetIndexerStats(ctx context.Context, options ...GetIndexerStatsOptions) (result GetIndexerStatsResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetIndexerStats takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetIndexerStats, not %d", len(options))
 	}
 	var option GetIndexerStatsOptions
 	if len(options) == 1 {

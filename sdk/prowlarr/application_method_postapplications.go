@@ -33,7 +33,7 @@ func (r PostApplicationsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostApplicationsResponse) Record() (ApplicationResource, error) {
 	if r.Answer == nil {
-		return ApplicationResource{}, errors.New("PostApplications answered no ApplicationResource")
+		return ApplicationResource{}, errors.New("no ApplicationResource answered by PostApplications")
 	}
 
 	return *r.Answer, nil
@@ -62,7 +62,7 @@ func (o PostApplicationsOptions) ToQuery() *client.QueryParams {
 func (c Client) PostApplications(ctx context.Context, input ApplicationResource, forceSave ...bool) (result PostApplicationsResponse, err error) {
 	var option PostApplicationsOptions
 	if len(forceSave) > 1 {
-		return result, fmt.Errorf("PostApplications takes one forceSave at most, not %d", len(forceSave))
+		return result, fmt.Errorf("at most one forceSave for PostApplications, not %d", len(forceSave))
 	}
 	if len(forceSave) == 1 {
 		option.ForceSave = &forceSave[0]

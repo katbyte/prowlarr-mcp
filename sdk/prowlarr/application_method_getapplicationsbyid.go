@@ -33,7 +33,7 @@ func (r GetApplicationsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetApplicationsByIdResponse) Record() (ApplicationResource, error) {
 	if r.Answer == nil {
-		return ApplicationResource{}, errors.New("GetApplicationsById answered no ApplicationResource")
+		return ApplicationResource{}, errors.New("no ApplicationResource answered by GetApplicationsById")
 	}
 
 	return *r.Answer, nil

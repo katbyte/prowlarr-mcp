@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/go-kt/version"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -179,7 +180,7 @@ func mustCall(t *testing.T, cs *mcp.ClientSession, name string, args map[string]
 	if res.IsError {
 		t.Fatalf("%s: %v", name, res.Content)
 	}
-	out, ok := res.StructuredContent.(map[string]any)
+	out, ok := acctest.Answer(res.StructuredContent)
 	if !ok {
 		t.Fatalf("%s: structured content is %T", name, res.StructuredContent)
 	}
@@ -306,10 +307,7 @@ func listOf(v any) []any {
 }
 
 func objectOf(v any) map[string]any {
-	m, ok := v.(map[string]any)
-	if !ok {
-		return nil
-	}
+	m, _ := acctest.Answer(v)
 
 	return m
 }

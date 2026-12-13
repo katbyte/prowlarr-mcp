@@ -44,7 +44,7 @@ func (o GetFileSystemTypeOptions) ToQuery() *client.QueryParams {
 func (c Client) GetFileSystemType(ctx context.Context, path ...string) (result GetFileSystemTypeResponse, err error) {
 	var option GetFileSystemTypeOptions
 	if len(path) > 1 {
-		return result, fmt.Errorf("GetFileSystemType takes one path at most, not %d", len(path))
+		return result, fmt.Errorf("at most one path for GetFileSystemType, not %d", len(path))
 	}
 	if len(path) == 1 {
 		option.Path = path[0]

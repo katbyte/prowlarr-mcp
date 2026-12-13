@@ -33,7 +33,7 @@ func (r PostIndexerProxyResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostIndexerProxyResponse) Record() (IndexerProxyResource, error) {
 	if r.Answer == nil {
-		return IndexerProxyResource{}, errors.New("PostIndexerProxy answered no IndexerProxyResource")
+		return IndexerProxyResource{}, errors.New("no IndexerProxyResource answered by PostIndexerProxy")
 	}
 
 	return *r.Answer, nil
@@ -62,7 +62,7 @@ func (o PostIndexerProxyOptions) ToQuery() *client.QueryParams {
 func (c Client) PostIndexerProxy(ctx context.Context, input IndexerProxyResource, forceSave ...bool) (result PostIndexerProxyResponse, err error) {
 	var option PostIndexerProxyOptions
 	if len(forceSave) > 1 {
-		return result, fmt.Errorf("PostIndexerProxy takes one forceSave at most, not %d", len(forceSave))
+		return result, fmt.Errorf("at most one forceSave for PostIndexerProxy, not %d", len(forceSave))
 	}
 	if len(forceSave) == 1 {
 		option.ForceSave = &forceSave[0]

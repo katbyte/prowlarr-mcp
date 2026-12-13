@@ -224,7 +224,7 @@ func (o GetByIdApiOptions) ToQuery() *client.QueryParams {
 // GetByIdApi calls GET /{id}/api.
 func (c Client) GetByIdApi(ctx context.Context, id int, options ...GetByIdApiOptions) (result GetByIdApiResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetByIdApi takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetByIdApi, not %d", len(options))
 	}
 	var option GetByIdApiOptions
 	if len(options) == 1 {

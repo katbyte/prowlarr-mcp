@@ -104,7 +104,7 @@ func (o GetByIdDownloadOptions) ToQuery() *client.QueryParams {
 // GetByIdDownload calls GET /{id}/download.
 func (c Client) GetByIdDownload(ctx context.Context, id int, options ...GetByIdDownloadOptions) (result GetByIdDownloadResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetByIdDownload takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetByIdDownload, not %d", len(options))
 	}
 	var option GetByIdDownloadOptions
 	if len(options) == 1 {

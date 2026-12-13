@@ -32,7 +32,7 @@ func (r PutConfigDevelopmentByIdResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PutConfigDevelopmentByIdResponse) Record() (DevelopmentConfigResource, error) {
 	if r.Answer == nil {
-		return DevelopmentConfigResource{}, errors.New("PutConfigDevelopmentById answered no DevelopmentConfigResource")
+		return DevelopmentConfigResource{}, errors.New("no DevelopmentConfigResource answered by PutConfigDevelopmentById")
 	}
 
 	return *r.Answer, nil

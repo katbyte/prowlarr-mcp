@@ -63,7 +63,7 @@ func (o GetSearchOptions) ToQuery() *client.QueryParams {
 // GetSearch calls GET /api/v1/search.
 func (c Client) GetSearch(ctx context.Context, options ...GetSearchOptions) (result GetSearchResponse, err error) {
 	if len(options) > 1 {
-		return result, fmt.Errorf("GetSearch takes one options struct at most, not %d", len(options))
+		return result, fmt.Errorf("at most one options struct for GetSearch, not %d", len(options))
 	}
 	var option GetSearchOptions
 	if len(options) == 1 {

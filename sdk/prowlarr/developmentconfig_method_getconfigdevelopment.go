@@ -31,7 +31,7 @@ func (r GetConfigDevelopmentResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetConfigDevelopmentResponse) Record() (DevelopmentConfigResource, error) {
 	if r.Answer == nil {
-		return DevelopmentConfigResource{}, errors.New("GetConfigDevelopment answered no DevelopmentConfigResource")
+		return DevelopmentConfigResource{}, errors.New("no DevelopmentConfigResource answered by GetConfigDevelopment")
 	}
 
 	return *r.Answer, nil
