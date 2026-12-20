@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0 (2026-12-20)
+
+### Added
+
+- **A Prowlarr on https with a certificate of its own can be trusted by its fingerprint.** Set `PROWLARR_CERTIFICATE_FINGERPRINT`.
+- **The Go client reads a queued command back as that command.** `AsApplicationIndexerSyncCommand` and the like.
+
+### Changed
+
+- **The server holds a little less memory once it goes quiet.** Built on go-kt 0.9.9.
+
+### Testing
+
+- **The live tool tests drive the built program over stdio,** as a client runs it.
+
 ## 0.7.0 (2026-12-19)
 
 ### Changed
