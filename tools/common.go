@@ -108,72 +108,6 @@ func sameURL(a, b string) bool {
 // fields (baseUrl, apiKey, torrentBaseSettings.seedRatio...), each marked with
 // how private its value is.
 
-// field finds a provider's field by name, ignoring case.
-func field(fields []prowlarr.Field, name string) *prowlarr.Field {
-	for i := range fields {
-		if strings.EqualFold(fields[i].Name, name) {
-			return &fields[i]
-		}
-	}
-
-	return nil
-}
-
-// fieldString is a field's value as text, "" when it is unset.
-func fieldString(fields []prowlarr.Field, name string) string {
-	f := field(fields, name)
-	if f == nil || f.Value == nil {
-		return ""
-	}
-	switch v := f.Value.(type) {
-	case string:
-		return v
-	case float64:
-		return strconv.FormatFloat(v, 'f', -1, 64)
-	default:
-		return fmt.Sprint(v)
-	}
-}
-
-// fieldNumber is a field's value as a number, and whether it is set.
-func fieldNumber(fields []prowlarr.Field, name string) (float64, bool) {
-	f := field(fields, name)
-	if f == nil || f.Value == nil {
-		return 0, false
-	}
-	switch v := f.Value.(type) {
-	case float64:
-		return v, true
-	case int:
-		return float64(v), true
-	case string:
-		n, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
-		return n, err == nil
-	}
-
-	return 0, false
-}
-
-// fieldInts is a field's value as a list of numbers (sync categories).
-func fieldInts(fields []prowlarr.Field, name string) []int {
-	f := field(fields, name)
-	if f == nil {
-		return nil
-	}
-	list, ok := f.Value.([]any)
-	if !ok {
-		return nil
-	}
-	out := make([]int, 0, len(list))
-	for _, v := range list {
-		if n, ok := v.(float64); ok {
-			out = append(out, int(n))
-		}
-	}
-
-	return out
-}
-
 // errEmptyAnswer is Prowlarr answering a read or a create with no record in it, which leaves nothing to send back or to name.
 var errEmptyAnswer = errors.New("the answer from Prowlarr had nothing in it")
 
@@ -214,7 +148,7 @@ func secret(f *prowlarr.Field) bool {
 // without who it signs in as and without the values after its "?", which is
 // where a feed's passkey is. What it is sent to is read with fieldString.
 func shownAddress(fields []prowlarr.Field, name string) string {
-	return blankAddresses(fieldString(fields, name))
+	return blankAddresses(prowlarr.FieldText(fields, name))
 }
 
 // settings are a provider's settings as a map, without the credentials and
@@ -259,83 +193,6 @@ func empty(v any) bool {
 	}
 
 	return false
-}
-
-// setFields writes values into a provider's fields by name, converting each
-// to what the field holds. A name the provider has no field for is an error
-// that lists the ones it has, so a typo cannot silently save nothing.
-func setFields(fields []prowlarr.Field, values map[string]any) error {
-	for _, name := range sortedKeys(values) {
-		f := field(fields, name)
-		if f == nil {
-			have := make([]string, 0, len(fields))
-			for _, x := range fields {
-				if x.Type != "info" && !strings.HasPrefix(x.Name, "info_") {
-					have = append(have, x.Name)
-				}
-			}
-			return fmt.Errorf("no setting %q (have: %s)", name, strings.Join(have, ", "))
-		}
-		v, err := fieldValue(f, values[name])
-		if err != nil {
-			return fmt.Errorf("setting %s: %w", f.Name, err)
-		}
-		f.Value = v
-	}
-
-	return nil
-}
-
-// fieldValue converts a value a caller gave into what a field holds: a
-// number for a number field (from "2.5" as well as 2.5), true or false for a
-// checkbox, a list for a multi-select, the text as it is otherwise. A
-// select takes the option's value or its name.
-func fieldValue(f *prowlarr.Field, v any) (any, error) {
-	if v == nil {
-		return nil, nil
-	}
-	switch strings.ToLower(f.Type) {
-	case "number":
-		switch x := v.(type) {
-		case float64, int:
-			return x, nil
-		case string:
-			if strings.TrimSpace(x) == "" {
-				return nil, nil
-			}
-			n, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
-			if err != nil {
-				return nil, fmt.Errorf("%q is not a number", x)
-			}
-			return n, nil
-		}
-	case "checkbox":
-		switch x := v.(type) {
-		case bool:
-			return x, nil
-		case string:
-			b, err := strconv.ParseBool(strings.TrimSpace(x))
-			if err != nil {
-				return nil, fmt.Errorf("%q is not true or false", x)
-			}
-			return b, nil
-		}
-	case "select":
-		if s, ok := v.(string); ok && len(f.SelectOptions) > 0 {
-			for _, o := range f.SelectOptions {
-				if strings.EqualFold(o.Name, s) || strconv.Itoa(o.Value) == strings.TrimSpace(s) {
-					return o.Value, nil
-				}
-			}
-			names := make([]string, 0, len(f.SelectOptions))
-			for _, o := range f.SelectOptions {
-				names = append(names, o.Name)
-			}
-			return nil, fmt.Errorf("%q is not one of: %s", s, strings.Join(names, ", "))
-		}
-	}
-
-	return v, nil
 }
 
 func sortedKeys[V any](m map[string]V) []string {

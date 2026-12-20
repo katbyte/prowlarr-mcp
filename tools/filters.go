@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -85,10 +86,10 @@ func registerFilterTools(r *registry) {
 
 	type listIn struct {
 		Page string `json:"page,omitempty" jsonschema:"only the filters of one page: indexerIndex, indexerStats, history or releases"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Filters []filterRow `json:"filters" jsonschema:"by page, then label"`
 	}
 	add(r, readTool, &mcp.Tool{
@@ -113,7 +114,7 @@ func registerFilterTools(r *registry) {
 			return strings.Compare(strings.ToLower(a.Label), strings.ToLower(b.Label))
 		})
 		out := listOut{}
-		out.Filters, out.pageOut = paged(rows, in.Limit, in.Offset, defaultLimit)
+		out.Filters, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

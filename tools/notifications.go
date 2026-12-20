@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -96,13 +97,13 @@ func registerNotificationTools(r *registry) {
 	pc := r.client
 
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Notifications []notificationRow `json:"notifications"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "notification_list",
 		Description: "The notifications Prowlarr sends - to Discord, email, Pushover, a webhook and the rest - and what each is sent for: grabs, health issues and their recovery, application updates.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, listOut, error) {
 		res, err := pc.GetNotification(ctx)
 		if err != nil {
 			return nil, listOut{}, err
@@ -111,8 +112,8 @@ func registerNotificationTools(r *registry) {
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		page, where := paged(res.Answer, in.Limit, in.Offset, defaultLimit)
-		out := listOut{pageOut: where}
+		page, where := mcpregistry.Page(res.Answer, in)
+		out := listOut{PageOut: where}
 		for i := range page {
 			out.Notifications = append(out.Notifications, projectNotification(&page[i], tags))
 		}
@@ -165,7 +166,7 @@ func registerNotificationTools(r *registry) {
 		if in.ManualGrabs != nil {
 			n.IncludeManualGrabs = in.ManualGrabs
 		}
-		if err := setFields(n.Fields, in.Settings); err != nil {
+		if err := prowlarr.SetFields(n.Fields, in.Settings); err != nil {
 			return nil, notificationRow{}, fmt.Errorf("%s: %w", n.Name, err)
 		}
 		if n.Tags, err = r.makeTags(ctx, in.Tags); err != nil {
@@ -254,7 +255,7 @@ func registerNotificationTools(r *registry) {
 		if in.ManualGrabs != nil {
 			n.IncludeManualGrabs = in.ManualGrabs
 		}
-		if err := setFields(n.Fields, in.Settings); err != nil {
+		if err := prowlarr.SetFields(n.Fields, in.Settings); err != nil {
 			return nil, notificationRow{}, fmt.Errorf("%s: %w", n.Name, err)
 		}
 		if in.On != nil {

@@ -209,7 +209,7 @@ func registerIndexerEditTools(r *registry) {
 			values["baseSettings.limitsUnit"] = unit
 		}
 		if len(values) > 0 {
-			if err := setFields(i.Fields, values); err != nil {
+			if err := prowlarr.SetFields(i.Fields, values); err != nil {
 				return nil, editOut{}, fmt.Errorf("%s: %w", i.Name, err)
 			}
 			changed = append(changed, sortedKeys(values)...)

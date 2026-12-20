@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -83,20 +84,20 @@ func registerTagTools(r *registry) {
 	pc := r.client
 
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Tags []tagRow `json:"tags"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "tag_list",
 		Description: "Every tag with what carries it - indexers, applications, proxies, notifications. Tags route indexers: an application with tags receives only the indexers sharing one, and an indexer goes through the proxies sharing one.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, listOut, error) {
 		tags, err := r.tagDetails(ctx)
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		page, where := paged(tags, in.Limit, in.Offset, defaultLimit)
+		page, where := mcpregistry.Page(tags, in)
 
-		return nil, listOut{pageOut: where, Tags: page}, nil
+		return nil, listOut{PageOut: where, Tags: page}, nil
 	})
 
 	add(r, writeTool, &mcp.Tool{

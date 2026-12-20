@@ -66,19 +66,19 @@ func registerBackupTools(r *registry) {
 	pc := r.client
 
 	type backupsOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Backups []backupRow `json:"backups" jsonschema:"newest first"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "backup_list",
 		Description: "Prowlarr's backups of its database and settings, newest first, with when each was taken and why (scheduled, manual, before an update). backup_create takes another, and backup_restore puts one back.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, backupsOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, backupsOut, error) {
 		all, err := r.backups(ctx)
 		if err != nil {
 			return nil, backupsOut{}, err
 		}
-		page, where := paged(all, in.Limit, in.Offset, defaultLimit)
-		out := backupsOut{pageOut: where}
+		page, where := mcpregistry.Page(all, in)
+		out := backupsOut{PageOut: where}
 		for i := range page {
 			out.Backups = append(out.Backups, projectBackup(&page[i]))
 		}

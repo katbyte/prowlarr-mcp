@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -73,7 +74,7 @@ func definitionOf(i *prowlarr.IndexerResource) string {
 	if i.DefinitionName != "" {
 		return i.DefinitionName
 	}
-	if f := fieldString(i.Fields, "definitionFile"); f != "" {
+	if f := prowlarr.FieldText(i.Fields, "definitionFile"); f != "" {
 		return f
 	}
 
@@ -110,10 +111,10 @@ func registerIndexerTools(r *registry) {
 
 	type listIn struct {
 		indexerFilter
-		pageIn
+		mcpregistry.PageIn
 	}
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Enabled  int          `json:"enabled"  jsonschema:"of the indexers matching the filters, how many are enabled"`
 		Indexers []indexerRow `json:"indexers" jsonschema:"by name"`
 	}
@@ -142,7 +143,7 @@ func registerIndexerTools(r *registry) {
 			rows = append(rows, row)
 		}
 		slices.SortFunc(rows, func(a, b indexerRow) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
-		out.Indexers, out.pageOut = paged(rows, in.Limit, in.Offset, defaultLimit)
+		out.Indexers, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

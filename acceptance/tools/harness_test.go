@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/go-kt/test/services/arrserver"
 	"github.com/katbyte/go-kt/test/services/newznab"
 	"github.com/katbyte/prowlarr-mcp/internal/fakes/servarr"
@@ -141,7 +142,7 @@ func start() error {
 		return err
 	}
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "prowlarr-mcp", Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "prowlarr-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, sdk, tools.Options{EnableDelete: true}); err != nil {
 		return err
 	}

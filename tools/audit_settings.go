@@ -48,7 +48,7 @@ func registerSettingAudits(r *registry, t *auditTable) {
 			if slices.Contains(generic, i.Implementation) {
 				// the whole address, path included: one Jackett or one
 				// Prowlarr serves many sites from one host, a path each
-				site := siteAddress(fieldString(i.Fields, "baseUrl"), fieldString(i.Fields, "apiPath"))
+				site := siteAddress(prowlarr.FieldText(i.Fields, "baseUrl"), prowlarr.FieldText(i.Fields, "apiPath"))
 				if site == "" {
 					continue
 				}
@@ -93,8 +93,8 @@ func registerSettingAudits(r *registry, t *auditTable) {
 				continue
 			}
 			out.Scanned++
-			_, ratio := fieldNumber(i.Fields, "torrentBaseSettings.seedRatio")
-			_, secs := fieldNumber(i.Fields, "torrentBaseSettings.seedTime")
+			_, ratio := prowlarr.FieldNumber(i.Fields, "torrentBaseSettings.seedRatio")
+			_, secs := prowlarr.FieldNumber(i.Fields, "torrentBaseSettings.seedTime")
 			if ratio || secs {
 				continue
 			}
@@ -121,7 +121,7 @@ func registerSettingAudits(r *registry, t *auditTable) {
 		now := time.Now()
 		out := auditOut{}
 		for _, i := range s.enabled() {
-			raw := fieldString(i.Fields, "vipExpiration")
+			raw := prowlarr.FieldText(i.Fields, "vipExpiration")
 			if raw == "" {
 				continue
 			}
@@ -169,12 +169,12 @@ func registerSettingAudits(r *registry, t *auditTable) {
 			i := &s.indexers[idx]
 			out.Scanned++
 			if i.Implementation == "Cardigann" {
-				file := fieldString(i.Fields, "definitionFile")
+				file := prowlarr.FieldText(i.Fields, "definitionFile")
 				if file == "" {
 					file = i.DefinitionName
 				}
-				if !slices.ContainsFunc(catalog, func(e prowlarr.IndexerResource) bool {
-					return e.Implementation == "Cardigann" && strings.EqualFold(definitionOf(&e), file)
+				if !slices.ContainsFunc(catalog, func(e catalogEntry) bool {
+					return e.implementation == "Cardigann" && strings.EqualFold(e.definition, file)
 				}) {
 					out.report(finding{
 						Subject: i.Name, Kind: "indexer", Problem: "definition_gone",
@@ -196,7 +196,7 @@ func registerSettingAudits(r *registry, t *auditTable) {
 					Detail: "its definition says: " + outsideSaid(i.Message.Message), Fix: "read it; indexer_catalog may list a replacement",
 				})
 			}
-			base := fieldString(i.Fields, "baseUrl")
+			base := prowlarr.FieldText(i.Fields, "baseUrl")
 			urls := nonEmpty(i.IndexerUrls)
 			if base == "" || len(urls) == 0 || slices.Contains(generic, i.Implementation) {
 				continue

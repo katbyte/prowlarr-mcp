@@ -69,13 +69,13 @@ func registerAppTools(r *registry) {
 	pc := r.client
 
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Apps []appRow `json:"apps"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "app_list",
 		Description: "The applications Prowlarr feeds indexers to - Sonarr, Radarr, Lidarr, Readarr and the rest: each one's sync level, tags, address, the address it reaches Prowlarr by, the categories it syncs, and how many indexers it receives and does not.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, listOut, error) {
 		apps, err := pc.GetApplications(ctx)
 		if err != nil {
 			return nil, listOut{}, err
@@ -88,8 +88,8 @@ func registerAppTools(r *registry) {
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		page, where := paged(apps.Answer, in.Limit, in.Offset, defaultLimit)
-		out := listOut{pageOut: where}
+		page, where := mcpregistry.Page(apps.Answer, in)
+		out := listOut{PageOut: where}
 		for i := range page {
 			out.Apps = append(out.Apps, projectApp(&page[i], idx, tags))
 		}
@@ -188,7 +188,7 @@ func registerAppTools(r *registry) {
 			}
 			a.SyncLevel = l
 		}
-		if err := setFields(a.Fields, values); err != nil {
+		if err := prowlarr.SetFields(a.Fields, values); err != nil {
 			return nil, fmt.Errorf("%s: %w", a.Name, err)
 		}
 

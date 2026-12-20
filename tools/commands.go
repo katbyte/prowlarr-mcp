@@ -28,10 +28,10 @@ func registerCommandTools(r *registry) {
 	}
 	type listIn struct {
 		Status string `json:"status,omitempty" jsonschema:"only these: queued, started, completed, failed, aborted or cancelled; running is queued and started"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Commands []commandRow `json:"commands" jsonschema:"newest first"`
 	}
 	add(r, readTool, &mcp.Tool{
@@ -61,7 +61,7 @@ func registerCommandTools(r *registry) {
 		}
 		slices.SortStableFunc(rows, func(a, b commandRow) int { return strings.Compare(b.Queued, a.Queued) })
 		out := listOut{}
-		out.Commands, out.pageOut = paged(rows, in.Limit, in.Offset, defaultLimit)
+		out.Commands, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -44,13 +45,13 @@ func registerProfileTools(r *registry) {
 	pc := r.client
 
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Profiles []profileRow `json:"profiles"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "profile_list",
 		Description: "The sync profiles, which decide what the applications use an indexer for - RSS, automatic search, interactive search - and the fewest seeders a torrent may have, with the indexers using each.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, listOut, error) {
 		res, err := pc.GetAppProfile(ctx)
 		if err != nil {
 			return nil, listOut{}, err
@@ -59,8 +60,8 @@ func registerProfileTools(r *registry) {
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		page, where := paged(res.Answer, in.Limit, in.Offset, defaultLimit)
-		out := listOut{pageOut: where}
+		page, where := mcpregistry.Page(res.Answer, in)
+		out := listOut{PageOut: where}
 		for i := range page {
 			out.Profiles = append(out.Profiles, projectProfile(&page[i], idx))
 		}

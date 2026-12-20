@@ -117,10 +117,10 @@ func registerStatsTools(r *registry) {
 		Successful *bool  `json:"successful,omitempty" jsonschema:"false for only the failures, true for only the successes"`
 		Days       int    `json:"days,omitempty"       jsonschema:"how far back, default 7"`
 		Source     string `json:"source,omitempty"     jsonschema:"only events one application or client caused, matched against its user agent, e.g. Sonarr"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type historyOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Events []historyRow `json:"events" jsonschema:"newest first; total counts the events matching within the days asked for, of at most 5000 read"`
 	}
 	add(r, readTool, &mcp.Tool{
@@ -148,7 +148,7 @@ func registerStatsTools(r *registry) {
 			opts.EventType = []int{code}
 		}
 		cutoff := time.Now().AddDate(0, 0, -daysOr(in.Days, 7))
-		limit, offset := pageArgs(in.Limit, in.Offset, defaultLimit)
+		limit, offset := in.Args()
 		out := historyOut{}
 		err = r.eachHistory(ctx, opts, cutoff, 5000, func(h *prowlarr.HistoryResource) {
 			if in.Source != "" && !strings.Contains(strings.ToLower(data(h, "source")), strings.ToLower(in.Source)) {
@@ -159,8 +159,7 @@ func registerStatsTools(r *registry) {
 				out.Events = append(out.Events, projectHistory(h, names))
 			}
 		})
-		out.Offset = min(offset, out.Total)
-		out.NextOffset = mcpregistry.NextOffset(out.Offset, len(out.Events), out.Total)
+		out.PageOut = mcpregistry.Paged(offset, len(out.Events), out.Total)
 
 		return nil, out, err
 	})
@@ -170,7 +169,7 @@ func registerStatsTools(r *registry) {
 		Protocol string `json:"protocol,omitempty" jsonschema:"usenet or torrent"`
 		Tag      string `json:"tag,omitempty"      jsonschema:"only indexers carrying this tag"`
 		Indexer  string `json:"indexer,omitempty"  jsonschema:"only this indexer, by name or id"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type indexerStat struct {
 		Indexer           string `json:"indexer"`
@@ -199,7 +198,7 @@ func registerStatsTools(r *registry) {
 		Days    int `json:"days"`
 		Queries int `json:"queries" jsonschema:"across every indexer counted, not only the ones on this page"`
 		Grabs   int `json:"grabs"   jsonschema:"across every indexer counted, not only the ones on this page"`
-		pageOut
+		mcpregistry.PageOut
 		Indexers []indexerStat `json:"indexers" jsonschema:"busiest first; total, limit and offset count these"`
 		Sources  []agentStat   `json:"sources"  jsonschema:"which applications do the asking, busiest first"`
 		Hosts    []hostStat    `json:"hosts"`
@@ -257,7 +256,7 @@ func registerStatsTools(r *registry) {
 		slices.SortStableFunc(out.Indexers, func(a, b indexerStat) int {
 			return (b.Queries + b.RSSQueries + b.Grabs) - (a.Queries + a.RSSQueries + a.Grabs)
 		})
-		out.Indexers, out.pageOut = paged(out.Indexers, in.Limit, in.Offset, defaultLimit)
+		out.Indexers, out.PageOut = mcpregistry.Page(out.Indexers, in.PageIn)
 		for _, u := range res.Answer.UserAgents {
 			out.Sources = append(out.Sources, agentStat{Source: u.UserAgent, Queries: u.NumberOfQueries, Grabs: u.NumberOfGrabs})
 		}
@@ -288,35 +287,25 @@ func failedPercent(s *prowlarr.IndexerStatistics) int { return percent(failures(
 // eachHistory walks the history newest first, stopping at the cutoff or
 // after max events.
 func (r *registry) eachHistory(ctx context.Context, opts prowlarr.GetHistoryOptions, cutoff time.Time, maxEvents int, fn func(*prowlarr.HistoryResource)) error {
-	size := 250
-	if opts.PageSize != nil && *opts.PageSize > 0 {
-		size = *opts.PageSize
+	if opts.PageSize == nil || *opts.PageSize <= 0 {
+		opts.PageSize = new(250)
 	}
-	opts.PageSize = &size
 
 	seen := 0
-	for page := 1; ; page++ {
-		opts.Page = &page
-		res, err := r.client.GetHistory(ctx, opts)
+	for h, err := range r.client.GetHistoryEach(ctx, opts) {
 		if err != nil {
 			return err
 		}
-		if res.Answer == nil || len(res.Answer.Records) == 0 {
+		if t := h.Date.Time; !t.IsZero() && t.Before(cutoff) {
 			return nil
 		}
-		for i := range res.Answer.Records {
-			h := &res.Answer.Records[i]
-			if t := h.Date.Time; !t.IsZero() && t.Before(cutoff) {
-				return nil
-			}
-			fn(h)
-			seen++
-			if seen >= maxEvents {
-				return nil
-			}
-		}
-		if len(res.Answer.Records) < size || page*size >= res.Answer.TotalRecords {
+
+		fn(&h)
+		seen++
+		if seen >= maxEvents {
 			return nil
 		}
 	}
+
+	return nil
 }

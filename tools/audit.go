@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -333,8 +334,8 @@ func addAudit[In auditArgs](r *registry, t *auditTable, tool *mcp.Tool, summary 
 			return nil, out, err
 		}
 		// the audit found everything there is to find; the worklist is the page asked for
-		var where pageOut
-		out.Findings, where = paged(out.Findings, in.page().Limit, in.page().Offset, defaultLimit)
+		var where mcpregistry.PageOut
+		out.Findings, where = mcpregistry.Page(out.Findings, mcpregistry.PageIn(in.page()))
 		out.Offset, out.NextOffset = where.Offset, where.NextOffset
 		// a finding's detail quotes what a site, an application or a health
 		// check said; its subject is a name the fixing tool takes, left as it is

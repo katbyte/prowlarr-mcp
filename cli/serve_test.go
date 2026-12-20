@@ -35,7 +35,7 @@ func TestServeOptions(t *testing.T) {
 func TestServeRoutes(t *testing.T) {
 	t.Parallel()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: appName, Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: appName, Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	routes := server.Handler(srv, (&FlagData{AuthToken: testToken}).serveOptions())
 
 	rec := httptest.NewRecorder()

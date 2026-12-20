@@ -78,7 +78,7 @@ func TestIndexerWrites(t *testing.T) {
 	}
 	i := got.Answer
 	if i.Name != torrentName || i.Protocol != prowlarr.DownloadProtocolTorrent || i.Implementation != "Torznab" ||
-		field(i.Fields, "baseUrl") != sites.Indexer(torrentSite).URL() || i.AppProfileId != fx.profile || !slices.Contains(i.Tags, fx.tag) {
+		prowlarr.FieldText(i.Fields, "baseUrl") != sites.Indexer(torrentSite).URL() || i.AppProfileId != fx.profile || !slices.Contains(i.Tags, fx.tag) {
 		t.Errorf("indexer = %+v", i)
 	}
 	// the site's capabilities, read from its caps when it was added
@@ -86,8 +86,8 @@ func TestIndexerWrites(t *testing.T) {
 		t.Errorf("capabilities = %+v", i.Capabilities)
 	}
 	// the API key comes back masked
-	if field(i.Fields, "apiKey") != "********" {
-		t.Errorf("apiKey = %v", field(i.Fields, "apiKey"))
+	if prowlarr.FieldText(i.Fields, "apiKey") != "********" {
+		t.Errorf("apiKey = %v", prowlarr.FieldText(i.Fields, "apiKey"))
 	}
 
 	i.Priority = 12
@@ -193,7 +193,7 @@ func TestApplicationSync(t *testing.T) {
 	need(t)
 
 	app, err := sdk.GetApplicationsById(ctx, fx.app)
-	if err != nil || app.Answer.SyncLevel != prowlarr.ApplicationSyncLevelFullSync || field(app.Answer.Fields, "baseUrl") != apps.URL(fakeSonarr) {
+	if err != nil || app.Answer.SyncLevel != prowlarr.ApplicationSyncLevelFullSync || prowlarr.FieldText(app.Answer.Fields, "baseUrl") != apps.URL(fakeSonarr) {
 		t.Fatalf("application = %+v, %v", app.Answer, err)
 	}
 	if _, err := sdk.PostApplicationsTest(ctx, model(t, app.Answer)); err != nil {
@@ -374,7 +374,7 @@ func TestProvidersReadAndUpdate(t *testing.T) {
 	need(t)
 
 	dc, err := sdk.GetDownloadClientById(ctx, fx.client)
-	if err != nil || dc.Answer.Implementation != "TorrentBlackhole" || field(dc.Answer.Fields, "torrentFolder") != "/downloads/torrent" {
+	if err != nil || dc.Answer.Implementation != "TorrentBlackhole" || prowlarr.FieldText(dc.Answer.Fields, "torrentFolder") != "/downloads/torrent" {
 		t.Fatalf("download client = %+v, %v", dc.Answer, err)
 	}
 	dc.Answer.Priority = 5
@@ -392,7 +392,7 @@ func TestProvidersReadAndUpdate(t *testing.T) {
 	}
 
 	px, err := sdk.GetIndexerProxyById(ctx, fx.proxy)
-	if err != nil || px.Answer.Implementation != "Http" || field(px.Answer.Fields, "host") != "proxy.invalid" {
+	if err != nil || px.Answer.Implementation != "Http" || prowlarr.FieldText(px.Answer.Fields, "host") != "proxy.invalid" {
 		t.Fatalf("proxy = %+v, %v", px.Answer, err)
 	}
 	px.Answer.Name = proxyName + " Renamed"

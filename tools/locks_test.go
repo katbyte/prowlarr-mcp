@@ -120,7 +120,7 @@ func TestEditsOfOneIndexerAtOnceAllHold(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newTestServer()
 	r := queuedFor(client, Options{})
 	registerEvery(t, r, srv)
 

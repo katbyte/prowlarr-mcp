@@ -48,7 +48,7 @@ func TestNotificationAdd(t *testing.T) {
 	if err := json.Unmarshal([]byte(f.sent("POST /api/v1/notification")[0]), &sent); err != nil {
 		t.Fatal(err)
 	}
-	if sent.Name != "Alerts" || !boolv(sent.OnHealthIssue) || !boolv(sent.OnHealthRestored) || boolv(sent.OnGrab) || !boolv(sent.IncludeHealthWarnings) || fieldString(sent.Fields, "webHookUrl") != "https://discord.invalid/hook" {
+	if sent.Name != "Alerts" || !boolv(sent.OnHealthIssue) || !boolv(sent.OnHealthRestored) || boolv(sent.OnGrab) || !boolv(sent.IncludeHealthWarnings) || prowlarr.FieldText(sent.Fields, "webHookUrl") != "https://discord.invalid/hook" {
 		t.Errorf("sent %+v", sent)
 	}
 	// the credential it was given is not in the answer
@@ -127,7 +127,7 @@ func TestNotificationEdit(t *testing.T) {
 	}
 
 	n := sentAfter(map[string]any{"notification": "alerts", "add_on": []string{"health_restored"}, "remove_on": []string{"grab"}, "settings": map[string]any{"username": "Prowlarr"}})
-	if boolv(n.OnGrab) || !boolv(n.OnHealthIssue) || !boolv(n.OnHealthRestored) || fieldString(n.Fields, "username") != "Prowlarr" || n.Name != "Alerts" {
+	if boolv(n.OnGrab) || !boolv(n.OnHealthIssue) || !boolv(n.OnHealthRestored) || prowlarr.FieldText(n.Fields, "username") != "Prowlarr" || n.Name != "Alerts" {
 		t.Errorf("after adding and removing events, sent %+v", n)
 	}
 	if n = sentAfter(map[string]any{"notification": "6", "on": []string{"grab"}}); !boolv(n.OnGrab) || boolv(n.OnHealthIssue) {

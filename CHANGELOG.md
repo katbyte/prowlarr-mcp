@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The server holds less memory.** About a fifth less when idle, and two fifths less at its peak while answering.
+- **A page asked for past the end of a list answers the offset asked for.** It answered the list's length.
+
+### Added
+
+- **The Go client reads and sets a provider's settings by name.** `FieldText`, `SetFields` and the like; built on pandorest 0.17.0 and go-kt 0.9.8.
+
 ## 0.6.0 (2026-12-12)
 
 ### Changed

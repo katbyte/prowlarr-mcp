@@ -66,19 +66,19 @@ func registerDownloadClientTools(r *registry) {
 	}
 
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Clients []downloadClientRow `json:"download_clients"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "downloadclient_list",
 		Description: "Prowlarr's own download clients, which take the releases grabbed from Prowlarr itself (the applications grab to their own): each one's kind, protocol, whether it is enabled, its priority, category mapping, settings without credentials, and the indexers pinned to it.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, listOut, error) {
 		res, err := pc.GetDownloadClient(ctx)
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		page, where := paged(res.Answer, in.Limit, in.Offset, defaultLimit)
-		out := listOut{pageOut: where}
+		page, where := mcpregistry.Page(res.Answer, in)
+		out := listOut{PageOut: where}
 		for i := range page {
 			row, err := project(ctx, &page[i])
 			if err != nil {
@@ -126,7 +126,7 @@ func registerDownloadClientTools(r *registry) {
 		if c.Tags, err = r.makeTags(ctx, in.Tags); err != nil {
 			return nil, downloadClientRow{}, err
 		}
-		if err := setFields(c.Fields, in.Settings); err != nil {
+		if err := prowlarr.SetFields(c.Fields, in.Settings); err != nil {
 			return nil, downloadClientRow{}, fmt.Errorf("%s: %w", c.Name, err)
 		}
 		made, err := forcedAdd(in.Force,
@@ -191,7 +191,7 @@ func registerDownloadClientTools(r *registry) {
 		if in.Priority != 0 {
 			c.Priority = in.Priority
 		}
-		if err := setFields(c.Fields, in.Settings); err != nil {
+		if err := prowlarr.SetFields(c.Fields, in.Settings); err != nil {
 			return nil, downloadClientRow{}, fmt.Errorf("%s: %w", c.Name, err)
 		}
 		res, err := pc.PutDownloadClientById(ctx, c.Id, *c, in.Force)

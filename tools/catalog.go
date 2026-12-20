@@ -11,7 +11,7 @@ import (
 	"time"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
-
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -25,27 +25,63 @@ import (
 // catalogTTL is how long a read of the catalogue is kept.
 const catalogTTL = 10 * time.Minute
 
-// catalogCache is the catalogue as last read, shared by every call.
+// catalogCache is the catalogue as last read, shared by every call. Only what a listing shows is kept, a small part of each definition;
+// indexer_add reads it afresh.
 type catalogCache struct {
 	mu      sync.Mutex
-	entries []prowlarr.IndexerResource
+	entries []catalogEntry
 	read    time.Time
+}
+
+// catalogEntry is what is kept of one entry in the catalogue.
+type catalogEntry struct {
+	// name is the entry's as the catalogue gives it (catalogName), siteName its own
+	name, siteName string
+	// definition is the definition it is added from (definitionOf), definitionName the one Prowlarr gives it
+	definition, definitionName string
+
+	implementation, description, protocol, privacy, language string
+
+	urls, searches, needs []string
+	// categories are all it carries, top the top-level ones alone
+	categories, top []int
+	cloudflare      bool
 }
 
 // catalog reads the catalogue, or answers the read kept from the last few
 // minutes.
-func (r *registry) catalog(ctx context.Context) ([]prowlarr.IndexerResource, error) {
+func (r *registry) catalog(ctx context.Context) ([]catalogEntry, error) {
 	c := &r.catalogCache
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.entries != nil && time.Since(c.read) < catalogTTL {
 		return c.entries, nil
 	}
-	res, err := r.client.GetIndexerSchema(ctx)
-	if err != nil {
+
+	// read an entry at a time, so the whole catalogue is never held
+	var entries []catalogEntry
+	keep := func(e prowlarr.IndexerResource) error {
+		entry := catalogEntry{
+			siteName: e.Name, definition: definitionOf(&e), definitionName: e.DefinitionName, implementation: e.Implementation,
+			description: e.Description, protocol: string(e.Protocol), privacy: string(e.Privacy), language: e.Language, urls: nonEmpty(e.IndexerUrls),
+			categories: indexerCategories(&e), top: topCategories(&e), needs: needs(&e), cloudflare: cloudflare(e.Fields),
+		}
+		for k, ok := range searches(&e) {
+			if ok {
+				entry.searches = append(entry.searches, k)
+			}
+		}
+		slices.Sort(entry.searches)
+		entries = append(entries, entry)
+
+		return nil
+	}
+	if _, err := r.client.GetIndexerSchema(client.EachItem(ctx, keep)); err != nil {
 		return nil, err
 	}
-	c.entries, c.read = res.Answer, time.Now()
+
+	nameCatalog(entries)
+	c.entries, c.read = entries, time.Now()
 
 	return c.entries, nil
 }
@@ -58,50 +94,50 @@ func (r *registry) forgetCatalog() {
 	r.catalogCache.mu.Unlock()
 }
 
-// catalogName is how the catalogue and indexer_add name an entry: its name,
-// and when two entries share one (a native indexer and a definition of the
-// same site), the implementation in brackets after it.
-func catalogName(e *prowlarr.IndexerResource, all []prowlarr.IndexerResource) string {
-	n := 0
-	for i := range all {
-		if all[i].Name == e.Name {
-			n++
-		}
-	}
-	if n > 1 {
-		return e.Name + " (" + e.Implementation + ")"
+// nameCatalog names each entry as the catalogue and indexer_add do: its own name, and when two entries share one (a native indexer and a
+// definition of the same site), the implementation in brackets after it.
+func nameCatalog(entries []catalogEntry) {
+	shared := map[string]int{}
+	for i := range entries {
+		shared[entries[i].siteName]++
 	}
 
-	return e.Name
+	for i := range entries {
+		entries[i].name = entries[i].siteName
+		if shared[entries[i].siteName] > 1 {
+			entries[i].name += " (" + entries[i].implementation + ")"
+		}
+	}
 }
 
-// findCatalog picks a catalogue entry by the name the catalogue gives it,
-// ignoring case, or by its definition name when that is unambiguous.
-func findCatalog(all []prowlarr.IndexerResource, ref string) (*prowlarr.IndexerResource, error) {
+// findCatalog picks a catalogue entry by the name the catalogue gives it, ignoring case, or by its definition name when that is unambiguous,
+// and answers where it is among the entries.
+func findCatalog(entries []catalogEntry, ref string) (int, error) {
 	ref = strings.TrimSpace(ref)
 	var byDefinition []int
-	for i := range all {
-		if strings.EqualFold(catalogName(&all[i], all), ref) {
-			return &all[i], nil
+	for i := range entries {
+		if strings.EqualFold(entries[i].name, ref) {
+			return i, nil
 		}
-		if strings.EqualFold(all[i].DefinitionName, ref) && all[i].Implementation == "Cardigann" {
+		if strings.EqualFold(entries[i].definitionName, ref) && entries[i].implementation == "Cardigann" {
 			byDefinition = append(byDefinition, i)
 		}
 	}
 	if len(byDefinition) == 1 {
-		return &all[byDefinition[0]], nil
+		return byDefinition[0], nil
 	}
+
 	var near []string
-	for i := range all {
-		if strings.Contains(strings.ToLower(all[i].Name), strings.ToLower(ref)) {
-			near = append(near, catalogName(&all[i], all))
+	for i := range entries {
+		if strings.Contains(strings.ToLower(entries[i].siteName), strings.ToLower(ref)) {
+			near = append(near, entries[i].name)
 		}
 	}
 	if len(near) > 0 && len(near) <= 20 {
-		return nil, fmt.Errorf("no definition %q in the catalogue; did you mean: %s", ref, strings.Join(near, ", "))
+		return 0, fmt.Errorf("no definition %q in the catalogue; did you mean: %s", ref, strings.Join(near, ", "))
 	}
 
-	return nil, fmt.Errorf("no definition %q in the catalogue; indexer_catalog searches it", ref)
+	return 0, fmt.Errorf("no definition %q in the catalogue; indexer_catalog searches it", ref)
 }
 
 // needs are the credentials an entry asks for, by field name.
@@ -123,7 +159,7 @@ func needs(e *prowlarr.IndexerResource) []string {
 // cloudflare reports whether a definition says the site sits behind
 // Cloudflare's challenge, which Prowlarr only gets through with FlareSolverr.
 func cloudflare(fields []prowlarr.Field) bool {
-	return field(fields, "info_flaresolverr") != nil
+	return prowlarr.FieldNamed(fields, "info_flaresolverr") != nil
 }
 
 func registerCatalogTools(r *registry) {
@@ -135,7 +171,7 @@ func registerCatalogTools(r *registry) {
 		Privacy  string `json:"privacy,omitempty"  jsonschema:"public, semiPrivate or private"`
 		Language string `json:"language,omitempty" jsonschema:"the site's language, e.g. en or fr-FR"`
 		Category int    `json:"category,omitempty" jsonschema:"only sites carrying this category, e.g. 5000 for TV or 2000 for movies (category_list names them)"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type catalogRow struct {
 		Definition  string   `json:"definition"            jsonschema:"what indexer_add takes"`
@@ -151,7 +187,7 @@ func registerCatalogTools(r *registry) {
 		Added       []string `json:"added,omitempty"       jsonschema:"indexers already added from this definition"`
 	}
 	type catalogOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Entries []catalogRow `json:"entries"`
 	}
 	add(r, readTool, &mcp.Tool{
@@ -167,21 +203,21 @@ func registerCatalogTools(r *registry) {
 			return nil, catalogOut{}, err
 		}
 		words := strings.Fields(strings.ToLower(in.Search))
-		limit, offset := pageArgs(in.Limit, in.Offset, defaultLimit)
+		limit, offset := in.Args()
 		out := catalogOut{}
 		for i := range all {
 			e := &all[i]
-			text := strings.ToLower(e.Name + " " + e.Description + " " + e.DefinitionName)
+			text := strings.ToLower(e.siteName + " " + e.description + " " + e.definitionName)
 			switch {
 			case slices.ContainsFunc(words, func(w string) bool { return !strings.Contains(text, w) }):
 				continue
-			case in.Protocol != "" && !strings.EqualFold(string(e.Protocol), in.Protocol):
+			case in.Protocol != "" && !strings.EqualFold(e.protocol, in.Protocol):
 				continue
-			case in.Privacy != "" && !strings.EqualFold(string(e.Privacy), in.Privacy):
+			case in.Privacy != "" && !strings.EqualFold(e.privacy, in.Privacy):
 				continue
-			case in.Language != "" && !strings.HasPrefix(strings.ToLower(e.Language), strings.ToLower(in.Language)):
+			case in.Language != "" && !strings.HasPrefix(strings.ToLower(e.language), strings.ToLower(in.Language)):
 				continue
-			case in.Category != 0 && !slices.Contains(indexerCategories(e), in.Category):
+			case in.Category != 0 && !slices.Contains(e.categories, in.Category):
 				continue
 			}
 			out.Total++
@@ -189,25 +225,17 @@ func registerCatalogTools(r *registry) {
 				continue
 			}
 			row := catalogRow{
-				Definition: catalogName(e, all), Protocol: string(e.Protocol), Privacy: string(e.Privacy), Language: e.Language,
-				Description: outsideProse(e.Description), URLs: nonEmpty(e.IndexerUrls), Categories: topCategories(e), Needs: needs(e),
-				Cloudflare: cloudflare(e.Fields),
+				Definition: e.name, Protocol: e.protocol, Privacy: e.privacy, Language: e.language, Description: outsideProse(e.description),
+				URLs: e.urls, Categories: e.top, Searches: e.searches, Needs: e.needs, Cloudflare: e.cloudflare,
 			}
-			for k, ok := range searches(e) {
-				if ok {
-					row.Searches = append(row.Searches, k)
-				}
-			}
-			slices.Sort(row.Searches)
 			for _, h := range have {
-				if h.Implementation == e.Implementation && definitionOf(&h) == definitionOf(e) && (e.Implementation == "Cardigann" || h.Name == e.Name) {
+				if h.Implementation == e.implementation && definitionOf(&h) == e.definition && (e.implementation == "Cardigann" || h.Name == e.siteName) {
 					row.Added = append(row.Added, h.Name)
 				}
 			}
 			out.Entries = append(out.Entries, row)
 		}
-		out.Offset = min(offset, out.Total)
-		out.NextOffset = mcpregistry.NextOffset(out.Offset, len(out.Entries), out.Total)
+		out.PageOut = mcpregistry.Paged(offset, len(out.Entries), out.Total)
 
 		return nil, out, nil
 	})
@@ -233,18 +261,30 @@ func registerCatalogTools(r *registry) {
 		Name:        "indexer_add",
 		Description: "Add an indexer from the catalogue (indexer_catalog finds it), with its credentials, URL, tags, sync profile, priority and seed goals. Prowlarr tests it first and refuses one that fails - wrong key, site unreachable, Cloudflare in the way - unless force is set; the applications receive it on the next sync.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in addIn) (*mcp.CallToolResult, addOut, error) {
-		all, err := r.catalog(ctx)
+		// read afresh an entry at a time, keeping the whole of only the entries the name could be
+		ref := strings.TrimSpace(in.Definition)
+		var entries []catalogEntry
+		whole := map[int]prowlarr.IndexerResource{}
+		keep := func(e prowlarr.IndexerResource) error {
+			if strings.EqualFold(e.Name, ref) || strings.EqualFold(e.Name+" ("+e.Implementation+")", ref) || strings.EqualFold(e.DefinitionName, ref) {
+				whole[len(entries)] = e
+			}
+			entries = append(entries, catalogEntry{siteName: e.Name, implementation: e.Implementation, definitionName: e.DefinitionName})
+
+			return nil
+		}
+		if _, err := pc.GetIndexerSchema(client.EachItem(ctx, keep)); err != nil {
+			return nil, addOut{}, err
+		}
+
+		nameCatalog(entries)
+		at, err := findCatalog(entries, ref)
 		if err != nil {
 			return nil, addOut{}, err
 		}
-		e, err := findCatalog(all, in.Definition)
-		if err != nil {
-			return nil, addOut{}, err
-		}
-		i := *e
-		i.Fields = slices.Clone(e.Fields)
+		e := whole[at]
+		i := e
 		i.Presets = nil
-		i.Name = e.Name
 		if in.Name != "" {
 			i.Name = in.Name
 		}
@@ -280,14 +320,14 @@ func registerCatalogTools(r *registry) {
 		switch {
 		case in.BaseURL != "":
 			values["baseUrl"] = in.BaseURL
-		case fieldString(i.Fields, "baseUrl") == "" && field(i.Fields, "baseUrl") != nil:
+		case prowlarr.FieldText(i.Fields, "baseUrl") == "" && prowlarr.FieldNamed(i.Fields, "baseUrl") != nil:
 			urls := nonEmpty(e.IndexerUrls)
 			if len(urls) == 0 {
 				return nil, addOut{}, fmt.Errorf("%s has no address of its own: give it a base_url", e.Name)
 			}
 			values["baseUrl"] = urls[0]
 		}
-		if err := setFields(i.Fields, values); err != nil {
+		if err := prowlarr.SetFields(i.Fields, values); err != nil {
 			return nil, addOut{}, fmt.Errorf("%s: %w", e.Name, err)
 		}
 
@@ -327,13 +367,13 @@ func registerCatalogTools(r *registry) {
 		Parent int    `json:"parent,omitempty"`
 	}
 	type categoriesOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Categories []categoryRow `json:"categories" jsonschema:"each top-level category followed by its subcategories"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "category_list",
 		Description: "The standard Newznab categories Prowlarr files releases under and the applications sync by - 2000 movies, 5000 TV, 3000 audio, 7000 books and their subcategories - for release_search and an application's sync categories.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, categoriesOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, categoriesOut, error) {
 		res, err := pc.GetIndexerCategories(ctx)
 		if err != nil {
 			return nil, categoriesOut{}, err
@@ -345,9 +385,9 @@ func registerCatalogTools(r *registry) {
 				all = append(all, categoryRow{ID: s.Id, Name: s.Name, Parent: c.Id})
 			}
 		}
-		page, where := paged(all, in.Limit, in.Offset, defaultLimit)
+		page, where := mcpregistry.Page(all, in)
 
-		return nil, categoriesOut{pageOut: where, Categories: page}, nil
+		return nil, categoriesOut{PageOut: where, Categories: page}, nil
 	})
 }
 

@@ -278,14 +278,14 @@ func registerIndexerAudits(r *registry, t *auditTable) {
 		threshold := mcpregistry.LimitOr(in.Threshold, 80)
 		out := auditOut{}
 		for _, i := range s.enabled() {
-			queryLimit, hasQ := fieldNumber(i.Fields, "baseSettings.queryLimit")
-			grabLimit, hasG := fieldNumber(i.Fields, "baseSettings.grabLimit")
+			queryLimit, hasQ := prowlarr.FieldNumber(i.Fields, "baseSettings.queryLimit")
+			grabLimit, hasG := prowlarr.FieldNumber(i.Fields, "baseSettings.grabLimit")
 			if (!hasQ || queryLimit <= 0) && (!hasG || grabLimit <= 0) {
 				continue
 			}
 			out.Scanned++
 			window, unit := 24*time.Hour, "day"
-			if u, _ := fieldNumber(i.Fields, "baseSettings.limitsUnit"); u == 1 {
+			if u, _ := prowlarr.FieldNumber(i.Fields, "baseSettings.limitsUnit"); u == 1 {
 				window, unit = time.Hour, "hour"
 			}
 			stats, err := s.statsFor(ctx, window)

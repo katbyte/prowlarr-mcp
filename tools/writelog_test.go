@@ -35,7 +35,7 @@ func TestAWriteIsWrittenDownWithoutWhatItsSettingsWereSetTo(t *testing.T) {
 		lines = append(lines, fmt.Sprintf(format, args...))
 	}}
 	queueTools(r)
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newTestServer()
 	registerEvery(t, r, srv)
 	st, ct := mcp.NewInMemoryTransports()
 	if _, err := srv.Connect(t.Context(), st, nil); err != nil {

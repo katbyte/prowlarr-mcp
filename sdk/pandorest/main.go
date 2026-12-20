@@ -46,6 +46,8 @@ var generator = pandorest.Config{
 		// answer the page's records and the total across every page
 		Paging:       &config.Paging{Start: "page", Limit: "pageSize", Items: "records", Total: "totalRecords", ByPage: true},
 		WrittenWhole: settings,
+		// a provider keeps its settings as a list of named fields, so the package can read and set one by name
+		Settings: "Field",
 		// testing every provider of a kind answers 400 with each one's result
 		// when any of them fails
 		ExpectSameShape: true,

@@ -63,6 +63,9 @@ func TestADeleteChangesNothingWithoutConfirm(t *testing.T) {
 	}
 }
 
+// listTools are the tools that answer a list and are not named for it: *_list and the audits are lists by their names.
+var listTools = []string{"indexer_catalog", "indexer_stats", "release_search", "server_health", "server_logs", "server_log", "server_updates"}
+
 // Every list takes limit and offset and answers a total and next_offset, and
 // every tool that deletes takes confirm and answers what it would delete: a
 // tool added without either is caught here by its name or its kind. The lists
@@ -165,6 +168,9 @@ func TestAListAnswersAPageAndWhereItSits(t *testing.T) {
 	}
 	if out = mustCall(t, cs, "tag_list", nil); num(t, out["total"], "total") != 5 || out["next_offset"] != nil {
 		t.Errorf("with no limit = %v, want all five and no next_offset", out)
+	}
+	if out = mustCall(t, cs, "tag_list", map[string]any{"offset": 9}); len(listOf(out["tags"])) != 0 || num(t, out["total"], "total") != 5 || num(t, out["offset"], "offset") != 9 || out["next_offset"] != nil {
+		t.Errorf("past the end = %v, want no tags, the offset asked for and no next_offset", out)
 	}
 }
 

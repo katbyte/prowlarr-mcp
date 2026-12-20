@@ -38,8 +38,8 @@ var searchNeeds = map[string]string{
 // appCategories are the categories an application syncs: its sync
 // categories, and Sonarr's anime ones.
 func appCategories(app *prowlarr.ApplicationResource) []int {
-	cats := fieldInts(app.Fields, "syncCategories")
-	for _, c := range fieldInts(app.Fields, "animeSyncCategories") {
+	cats := prowlarr.FieldNumbers(app.Fields, "syncCategories")
+	for _, c := range prowlarr.FieldNumbers(app.Fields, "animeSyncCategories") {
 		if !slices.Contains(cats, c) {
 			cats = append(cats, c)
 		}

@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"reflect"
 	"slices"
 	"strings"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -36,41 +36,19 @@ type settingsSection struct {
 // a map so a setting can be named, and written back through the resource so a
 // value of the wrong kind is refused before anything is sent.
 func sectionOf[T any](name, about string, get func(context.Context) (*T, error), put func(context.Context, int, T) error) settingsSection {
-	var names []string
-	for f := range reflect.TypeFor[T]().Fields() {
-		if tag, _, _ := strings.Cut(f.Tag.Get("json"), ","); tag != "" && tag != "id" {
-			names = append(names, tag)
-		}
-	}
-	slices.Sort(names)
-
 	return settingsSection{
-		name: name, about: about, names: names,
+		name: name, about: about, names: slices.DeleteFunc(client.Names[T](), func(n string) bool { return n == "id" }),
 		read: func(ctx context.Context) (map[string]any, error) {
 			v, err := get(ctx)
 			if err != nil {
 				return nil, err
 			}
-			raw, err := json.Marshal(v)
-			if err != nil {
-				return nil, err
-			}
-			out := map[string]any{}
-			if err := json.Unmarshal(raw, &out); err != nil {
-				return nil, err
-			}
 
-			return out, nil
+			return client.ToMap(v)
 		},
 		write: func(ctx context.Context, values map[string]any) error {
-			raw, err := json.Marshal(values)
+			v, err := client.FromMap[T](values)
 			if err != nil {
-				return err
-			}
-			var v T
-			dec := json.NewDecoder(bytes.NewReader(raw))
-			dec.DisallowUnknownFields()
-			if err := dec.Decode(&v); err != nil {
 				return fmt.Errorf("a %s setting was given a value of the wrong kind: %w", name, err)
 			}
 			id, ok := values["id"].(float64)

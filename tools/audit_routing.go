@@ -127,7 +127,7 @@ func registerRoutingAudits(r *registry, t *auditTable) {
 		for a := range s.apps {
 			app := &s.apps[a]
 			out.Scanned++
-			base, prowlarrURL := fieldString(app.Fields, "baseUrl"), fieldString(app.Fields, "prowlarrUrl")
+			base, prowlarrURL := prowlarr.FieldText(app.Fields, "baseUrl"), prowlarr.FieldText(app.Fields, "prowlarrUrl")
 			if h := healthNames(checks, app.Name, "ApplicationStatusCheck", "ApplicationLongTermStatusCheck"); h != nil {
 				out.report(finding{
 					Subject: app.Name, Kind: "app", Problem: "failing",
@@ -160,7 +160,7 @@ func registerRoutingAudits(r *registry, t *auditTable) {
 				})
 			}
 			for b := range a {
-				if other := &s.apps[b]; sameURL(fieldString(other.Fields, "baseUrl"), base) {
+				if other := &s.apps[b]; sameURL(prowlarr.FieldText(other.Fields, "baseUrl"), base) {
 					out.report(finding{
 						Subject: app.Name, Kind: "app", Problem: "duplicate",
 						Detail: fmt.Sprintf("it and %s are the same application at %s: each pushes its own copy of every indexer into it", other.Name, blankAddresses(base)),

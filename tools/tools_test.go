@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -27,10 +28,16 @@ func newTestClient(t *testing.T) *prowlarr.Client {
 	return c
 }
 
+// newTestServer is a server to register the tools on, made as serve makes one: with a tool list that never changes, as building each tool's
+// schemas on its first call needs.
+func newTestServer() *mcp.Server {
+	return mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
+}
+
 func register(t *testing.T, opts Options) []string {
 	t.Helper()
 
-	names, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), opts)
+	names, err := RegisterAll(newTestServer(), newTestClient(t), opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +91,7 @@ func queuedTools(t *testing.T, r *registry) map[string]ToolInfo {
 func TestEveryWriteToolIsHinted(t *testing.T) {
 	t.Parallel()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newTestServer()
 	r := queuedFor(newTestClient(t), Options{EnableDelete: true})
 	kinds := map[string]string{}
 	for name, tool := range queuedTools(t, r) {
@@ -170,7 +177,7 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 		mu     sync.Mutex
 		logged strings.Builder
 	)
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newTestServer()
 	r := &registry{client: newTestClient(t), errorLog: func(format string, args ...any) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -315,10 +322,10 @@ func TestRegisterAllFilters(t *testing.T) {
 		}
 	}
 
-	if _, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), Options{Allow: []string{"bogus_*"}}); err == nil {
+	if _, err := RegisterAll(newTestServer(), newTestClient(t), Options{Allow: []string{"bogus_*"}}); err == nil {
 		t.Error("unknown allow pattern accepted")
 	}
-	if _, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), Options{Deny: []string{"nope"}}); err == nil {
+	if _, err := RegisterAll(newTestServer(), newTestClient(t), Options{Deny: []string{"nope"}}); err == nil {
 		t.Error("unknown deny pattern accepted")
 	}
 }
@@ -375,7 +382,7 @@ func TestToolsetsPartition(t *testing.T) {
 		t.Errorf("all registered %d tools, want %d", len(got), len(register(t, Options{})))
 	}
 
-	if _, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), Options{Toolsets: []string{"nope"}}); err == nil {
+	if _, err := RegisterAll(newTestServer(), newTestClient(t), Options{Toolsets: []string{"nope"}}); err == nil {
 		t.Error("unknown toolset accepted")
 	} else if !strings.Contains(err.Error(), "curation") || !strings.Contains(err.Error(), "indexer") {
 		t.Errorf("the error should name the sets and families: %v", err)
@@ -486,6 +493,15 @@ func TestAuditsAreAllInAuditAll(t *testing.T) {
 	}
 	if len(inTable) != 18 {
 		t.Errorf("%d audits, the README lists 18 beside audit_all: %v", len(inTable), inTable)
+	}
+}
+
+// A tool's schemas are built on its first call, so one that cannot be is found here rather than by a caller.
+func TestEverySchemaBuilds(t *testing.T) {
+	t.Parallel()
+
+	if err := queuedFor(newTestClient(t), Options{}).queued().CheckSchemas(); err != nil {
+		t.Error(err)
 	}
 }
 

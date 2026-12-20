@@ -262,6 +262,9 @@ func (r *registry) queued() *mcpregistry.Registry {
 			// the password typed a second time is a password under a name
 			// that does not end as one
 			SecretArguments: []string{"passwordConfirmation"},
+			// a tool's schemas are built on its first call, so an idle server holds a fraction of the memory; serve makes the server with
+			// server.FixedTools to match
+			SchemasOnFirstCall: true,
 		})
 	}
 

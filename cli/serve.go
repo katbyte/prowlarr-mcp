@@ -34,11 +34,12 @@ lets anyone who can reach the port use every tool, say so with --allow-no-auth
 				return err
 			}
 
+			// the tool list never changes, since a tool's schemas are built on its first call, and tools taking or answering the same type share it
 			srv := mcp.NewServer(&mcp.Implementation{
 				Name:    "prowlarr",
 				Title:   "Prowlarr Indexer Auditor",
 				Version: version.Version,
-			}, &mcp.ServerOptions{Instructions: server.Instructions(tools.Instructions...)})
+			}, &mcp.ServerOptions{Instructions: server.Instructions(tools.Instructions...), Capabilities: server.FixedTools(), SchemaCache: mcp.NewSchemaCache()})
 
 			registered, err := tools.RegisterAll(srv, client, f.ToolOptions())
 			if err != nil {

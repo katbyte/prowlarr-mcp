@@ -148,7 +148,7 @@ func TestFieldValues(t *testing.T) {
 		{Name: "baseSettings.limitsUnit", Type: "select", SelectOptions: []prowlarr.SelectOption{{Value: 0, Name: "Day"}, {Value: 1, Name: "Hour"}}},
 		{Name: "info_note", Type: "info"},
 	}
-	if err := setFields(fields, map[string]any{
+	if err := prowlarr.SetFields(fields, map[string]any{
 		"baseUrl": "https://x/", "torrentBaseSettings.seedRatio": "1.5", "Enabled": "true", "baseSettings.limitsUnit": "hour",
 	}); err != nil {
 		t.Fatal(err)
@@ -158,7 +158,7 @@ func TestFieldValues(t *testing.T) {
 		t.Errorf("values = %v %v %v %v", fields[0].Value, fields[1].Value, fields[2].Value, fields[3].Value)
 	}
 	// the select also takes the option's number
-	if err := setFields(fields, map[string]any{"baseSettings.limitsUnit": "0"}); err != nil || fields[3].Value != 0 {
+	if err := prowlarr.SetFields(fields, map[string]any{"baseSettings.limitsUnit": "0"}); err != nil || fields[3].Value != 0 {
 		t.Errorf("by number = %v, %v", fields[3].Value, err)
 	}
 	for _, bad := range []map[string]any{
@@ -167,7 +167,7 @@ func TestFieldValues(t *testing.T) {
 		{"enabled": "maybe"},
 		{"baseSettings.limitsUnit": "Fortnight"},
 	} {
-		err := setFields(fields, bad)
+		err := prowlarr.SetFields(fields, bad)
 		if err == nil {
 			t.Errorf("%v accepted", bad)
 		}
@@ -176,10 +176,10 @@ func TestFieldValues(t *testing.T) {
 			t.Errorf("unknown setting error = %v", err)
 		}
 	}
-	if n, ok := fieldNumber([]prowlarr.Field{{Name: "x", Value: "3"}}, "x"); !ok || n != 3 {
+	if n, ok := prowlarr.FieldNumber([]prowlarr.Field{{Name: "x", Value: "3"}}, "x"); !ok || n != 3 {
 		t.Error("fieldNumber of a string")
 	}
-	if got := fieldInts([]prowlarr.Field{{Name: "c", Value: []any{float64(2000), "x", float64(2040)}}}, "c"); !slices.Equal(got, []int{2000, 2040}) {
+	if got := prowlarr.FieldNumbers([]prowlarr.Field{{Name: "c", Value: []any{float64(2000), "x", float64(2040)}}}, "c"); !slices.Equal(got, []int{2000, 2040}) {
 		t.Errorf("fieldInts = %v", got)
 	}
 }

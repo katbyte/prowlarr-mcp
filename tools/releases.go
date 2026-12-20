@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"mime"
-	"net/http"
 	"net/url"
 	"slices"
 	"strconv"
@@ -15,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -143,30 +143,6 @@ func downloadOptions(address, title string) (prowlarr.GetIndexerByIdDownloadOpti
 	return prowlarr.GetIndexerByIdDownloadOptions{Link: u.Query().Get("link"), File: cmp.Or(u.Query().Get("file"), title)}, nil
 }
 
-// redirectsHandedBack is the client with a redirect handed back as the answer where it would be refused. It is for the download alone: Prowlarr
-// answers one for a release with no file by sending its caller on to the magnet link.
-func (r *registry) redirectsHandedBack() *prowlarr.Client {
-	base := r.client.Client
-	if base == nil || base.HTTPClient == nil {
-		return r.client
-	}
-
-	handsBack, sender := *base, *base.HTTPClient
-	sender.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	handsBack.HTTPClient = &sender
-
-	return &prowlarr.Client{Client: &handsBack}
-}
-
-// sentOnTo is where an answer sent its caller on to, "" when it did not.
-func sentOnTo(res *http.Response) string {
-	if res == nil || res.StatusCode < http.StatusMultipleChoices || res.StatusCode >= http.StatusBadRequest {
-		return ""
-	}
-
-	return res.Header.Get("Location")
-}
-
 // fileName is the name a downloaded torrent goes out under: the one Prowlarr gave it, or the release's own, made safe to show and with nothing in
 // it that reads as a folder.
 func fileName(given, title string) string {
@@ -184,10 +160,10 @@ func registerReleaseTools(r *registry) {
 		Protocol   string   `json:"protocol,omitempty"    jsonschema:"only usenet or only torrent results"`
 		MinSeeders int      `json:"min_seeders,omitempty" jsonschema:"torrents with fewer seeders are left out"`
 		Sort       string   `json:"sort,omitempty"        jsonschema:"seeders, age (newest first), size or grabs; default seeders for torrents, then age"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type searchOut struct {
-		pageOut
+		mcpregistry.PageOut
 		ByIndexer map[string]int `json:"by_indexer" jsonschema:"how many results each indexer answered with, across every page; an indexer asked that is not here found nothing or failed"`
 		Releases  []releaseRow   `json:"releases"   jsonschema:"the indexers are asked again for every page, so what they answer may have moved between one and the next"`
 	}
@@ -236,7 +212,7 @@ func registerReleaseTools(r *registry) {
 		if err := sortReleases(rows, in.Sort); err != nil {
 			return nil, searchOut{}, err
 		}
-		out.Releases, out.pageOut = paged(rows, in.Limit, in.Offset, defaultLimit)
+		out.Releases, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -342,8 +318,9 @@ func registerReleaseTools(r *registry) {
 		}
 		out := downloadOut{Title: outsideName(rel.title), Indexer: i.Name, InfoHash: rel.infoHash}
 
-		res, err := r.redirectsHandedBack().GetIndexerByIdDownload(ctx, i.Id, opts)
-		to := sentOnTo(res.HttpResponse)
+		// a redirect is handed back where it would be refused: Prowlarr answers one for a release with no file by sending its caller on to the magnet link
+		res, err := r.client.GetIndexerByIdDownload(client.HandBackRedirects(ctx), i.Id, opts)
+		to := client.RedirectTo(err)
 		if strings.HasPrefix(strings.ToLower(to), "magnet:") {
 			out.Magnet, out.Note = to, "this release has no file, only a magnet link, which a torrent client takes as it is; the history records a grab"
 

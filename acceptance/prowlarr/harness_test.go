@@ -357,17 +357,6 @@ func setField(fields []prowlarr.Field, name string, value any) {
 	}
 }
 
-// field reads a provider setting by name.
-func field(fields []prowlarr.Field, name string) any {
-	for _, f := range fields {
-		if f.Name == name {
-			return f.Value
-		}
-	}
-
-	return nil
-}
-
 // commandWait is how long a command is given to finish.
 const commandWait = time.Minute
 

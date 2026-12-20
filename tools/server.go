@@ -151,7 +151,7 @@ func registerServerTools(r *registry) {
 	})
 
 	type healthOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Checks []healthRow `json:"checks" jsonschema:"errors first; empty when Prowlarr has nothing to report"`
 	}
 	add(r, readTool, &mcp.Tool{
@@ -159,7 +159,7 @@ func registerServerTools(r *registry) {
 		Description: "What Prowlarr's own health checks report - failing indexers and applications, obsolete definitions, expiring VIP, updates - errors first, each with its wiki link and the audit or tool that deals with it. check=true runs the checks again first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in struct {
 		Check bool `json:"check,omitempty" jsonschema:"run Prowlarr's health checks again before reading them, rather than reading the last run"`
-		pageIn
+		mcpregistry.PageIn
 	},
 	) (*mcp.CallToolResult, healthOut, error) {
 		if in.Check {
@@ -172,9 +172,9 @@ func registerServerTools(r *registry) {
 			return nil, healthOut{}, err
 		}
 
-		page, where := paged(projectHealth(res.Answer), in.Limit, in.Offset, defaultLimit)
+		page, where := mcpregistry.Page(projectHealth(res.Answer), in.PageIn)
 
-		return nil, healthOut{pageOut: where, Checks: page}, nil
+		return nil, healthOut{PageOut: where, Checks: page}, nil
 	})
 
 	type taskRow struct {
@@ -186,19 +186,19 @@ func registerServerTools(r *registry) {
 		NextRun         string `json:"next_run,omitempty"`
 	}
 	type tasksOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Tasks []taskRow `json:"tasks"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "task_list",
 		Description: "Prowlarr's scheduled tasks - indexer sync to the applications, health checks, backups, definition updates, housekeeping - with how often each runs, when it last ran and for how long, and when it runs next.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, tasksOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, tasksOut, error) {
 		res, err := pc.GetSystemTask(ctx)
 		if err != nil {
 			return nil, tasksOut{}, err
 		}
-		page, where := paged(res.Answer, in.Limit, in.Offset, defaultLimit)
-		out := tasksOut{pageOut: where}
+		page, where := mcpregistry.Page(res.Answer, in)
+		out := tasksOut{PageOut: where}
 		for _, t := range page {
 			out.Tasks = append(out.Tasks, taskRow{
 				Name: t.TaskName, Title: t.Name, IntervalMinutes: t.Interval,
@@ -248,13 +248,13 @@ func registerServerTools(r *registry) {
 		Modified string `json:"modified"`
 	}
 	type logsOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Files []logFile `json:"files" jsonschema:"newest first; server_log reads one"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "server_logs",
 		Description: "Prowlarr's log files, its own and its updater's, newest first; server_log reads one.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, logsOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, logsOut, error) {
 		app, err := pc.GetLogFile(ctx)
 		if err != nil {
 			return nil, logsOut{}, err
@@ -271,7 +271,7 @@ func registerServerTools(r *registry) {
 			out.Files = append(out.Files, logFile{Name: f.Filename, Kind: "update", Modified: shownTime(f.LastWriteTime)})
 		}
 		slices.SortStableFunc(out.Files, func(a, b logFile) int { return strings.Compare(b.Modified, a.Modified) })
-		out.Files, out.pageOut = paged(out.Files, in.Limit, in.Offset, defaultLimit)
+		out.Files, out.PageOut = mcpregistry.Page(out.Files, in)
 
 		return nil, out, nil
 	})
@@ -280,7 +280,7 @@ func registerServerTools(r *registry) {
 		File     string `json:"file,omitempty"     jsonschema:"a log file from server_logs, read from the end; default is Prowlarr's recorded log entries instead"`
 		Level    string `json:"level,omitempty"    jsonschema:"recorded entries only: the lowest level to include, info, warn (default) or error"`
 		Contains string `json:"contains,omitempty" jsonschema:"only lines or entries containing this text, e.g. an indexer's name"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type logEntry struct {
 		Time      string `json:"time,omitempty"`
@@ -290,14 +290,14 @@ func registerServerTools(r *registry) {
 		Exception string `json:"exception,omitempty" jsonschema:"the first line of the exception, when there is one"`
 	}
 	type logOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Entries []logEntry `json:"entries" jsonschema:"newest first; total counts the lines or entries matching among those read, a whole file or the newest 4000 recorded entries"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "server_log",
 		Description: "Read Prowlarr's log: by default its recorded warnings and errors, newest first; with file, the end of one log file from server_logs. contains narrows it to one indexer's or application's lines, which is where the reason an indexer failed is written.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in logIn) (*mcp.CallToolResult, logOut, error) {
-		limit, offset := pageArgs(in.Limit, in.Offset, defaultLimit)
+		limit, offset := in.Args()
 		out := logOut{}
 		if in.File != "" {
 			// the newest lines up to the end of the page asked for, oldest
@@ -307,11 +307,10 @@ func registerServerTools(r *registry) {
 			if err != nil {
 				return nil, logOut{}, err
 			}
-			out.Total, out.Offset = total, min(offset, total)
 			for _, line := range slices.Backward(lines[:max(len(lines)-offset, 0)]) {
 				out.Entries = append(out.Entries, logEntry{Message: outsideSaid(line)})
 			}
-			out.NextOffset = mcpregistry.NextOffset(out.Offset, len(out.Entries), out.Total)
+			out.PageOut = mcpregistry.Paged(offset, len(out.Entries), total)
 
 			return nil, out, nil
 		}
@@ -320,31 +319,26 @@ func registerServerTools(r *registry) {
 		if err != nil {
 			return nil, logOut{}, err
 		}
-		// every page of the newest 4000 is read, so the count is of all that
+		// all of the newest 4000 are read, so the count is of all that
 		// match and not only of the ones answered
-		for page := 1; page <= 20; page++ {
-			res, err := pc.GetLog(ctx, prowlarr.GetLogOptions{Page: new(page), PageSize: new(200), SortKey: "time", SortDirection: prowlarr.SortDirectionDescending})
+		read := 0
+		for e, err := range pc.GetLogEach(ctx, prowlarr.GetLogOptions{PageSize: new(200), SortKey: "time", SortDirection: prowlarr.SortDirectionDescending}) {
 			if err != nil {
 				return nil, logOut{}, err
 			}
-			for _, e := range res.Answer.Records {
-				if !wanted[strings.ToLower(e.Level)] {
-					continue
-				}
-				if in.Contains != "" && !strings.Contains(strings.ToLower(e.Message+" "+e.Exception), strings.ToLower(in.Contains)) {
-					continue
-				}
+
+			read++
+			if wanted[strings.ToLower(e.Level)] && (in.Contains == "" || strings.Contains(strings.ToLower(e.Message+" "+e.Exception), strings.ToLower(in.Contains))) {
 				out.Total++
 				if out.Total > offset && len(out.Entries) < limit {
 					out.Entries = append(out.Entries, logEntry{Time: shownTime(e.Time), Level: e.Level, Logger: e.Logger, Message: outsideSaid(e.Message), Exception: outsideSaid(text.FirstLine(e.Exception))})
 				}
 			}
-			if len(res.Answer.Records) < 200 {
+			if read == 4000 {
 				break
 			}
 		}
-		out.Offset = min(offset, out.Total)
-		out.NextOffset = mcpregistry.NextOffset(out.Offset, len(out.Entries), out.Total)
+		out.PageOut = mcpregistry.Paged(offset, len(out.Entries), out.Total)
 
 		return nil, out, nil
 	})
@@ -361,14 +355,14 @@ func registerServerTools(r *registry) {
 		Current         string `json:"current"`
 		UpdateAvailable bool   `json:"update_available"`
 		Mechanism       string `json:"mechanism,omitempty" jsonschema:"how this install is updated; docker means pull a newer image rather than update in place"`
-		pageOut
+		mcpregistry.PageOut
 		Updates     []updateRow `json:"updates"               jsonschema:"newest first"`
 		Unavailable string      `json:"unavailable,omitempty" jsonschema:"why the list is empty: Prowlarr could not reach its update service"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "server_updates",
 		Description: "The Prowlarr releases newer than, and up to, the one installed, with what each added and fixed, and whether this install is behind.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, updatesOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, updatesOut, error) {
 		st, err := pc.GetSystemStatus(ctx)
 		if err != nil {
 			return nil, updatesOut{}, err
@@ -394,7 +388,7 @@ func registerServerTools(r *registry) {
 			}
 			out.Updates = append(out.Updates, row)
 		}
-		out.Updates, out.pageOut = paged(out.Updates, in.Limit, in.Offset, defaultLimit)
+		out.Updates, out.PageOut = mcpregistry.Page(out.Updates, in)
 
 		return nil, out, nil
 	})
@@ -458,7 +452,7 @@ func (r *registry) logTail(ctx context.Context, name, contains string, limit int
 			if err != nil {
 				return nil, 0, err
 			}
-			body = res.HttpResponse.Body
+			body, _ = res.Reader()
 		}
 	}
 	for _, f := range upd.Answer {
@@ -468,7 +462,7 @@ func (r *registry) logTail(ctx context.Context, name, contains string, limit int
 			if err != nil {
 				return nil, 0, err
 			}
-			body = res.HttpResponse.Body
+			body, _ = res.Reader()
 		}
 	}
 	if body == nil {

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -52,13 +53,13 @@ func registerProxyTools(r *registry) {
 	pc := r.client
 
 	type listOut struct {
-		pageOut
+		mcpregistry.PageOut
 		Proxies []proxyRow `json:"proxies"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "proxy_list",
 		Description: "The proxies indexers send their requests through - FlareSolverr for sites behind Cloudflare, HTTP and SOCKS proxies - with each one's address, its tags, and the indexers that use it by sharing one.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, listOut, error) {
 		res, err := pc.GetIndexerProxy(ctx)
 		if err != nil {
 			return nil, listOut{}, err
@@ -71,8 +72,8 @@ func registerProxyTools(r *registry) {
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		page, where := paged(res.Answer, in.Limit, in.Offset, defaultLimit)
-		out := listOut{pageOut: where}
+		page, where := mcpregistry.Page(res.Answer, in)
+		out := listOut{PageOut: where}
 		for i := range page {
 			out.Proxies = append(out.Proxies, projectProxy(&page[i], idx, tags))
 		}
@@ -127,7 +128,7 @@ func registerProxyTools(r *registry) {
 		if in.Port != 0 {
 			values["port"] = in.Port
 		}
-		if err := setFields(p.Fields, values); err != nil {
+		if err := prowlarr.SetFields(p.Fields, values); err != nil {
 			return nil, proxyRow{}, fmt.Errorf("%s: %w", p.Name, err)
 		}
 		// a proxy is on when it has tags: a forced add creates it without
@@ -212,7 +213,7 @@ func registerProxyTools(r *registry) {
 			}
 			p.Tags = editTags(p.Tags, set, addIDs, removeIDs, in.Tags != nil)
 		}
-		if err := setFields(p.Fields, in.Settings); err != nil {
+		if err := prowlarr.SetFields(p.Fields, in.Settings); err != nil {
 			return nil, proxyRow{}, fmt.Errorf("%s: %w", p.Name, err)
 		}
 		res, err := pc.PutIndexerProxyById(ctx, p.Id, *p, in.Force)

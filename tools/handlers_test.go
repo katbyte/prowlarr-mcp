@@ -151,7 +151,7 @@ func session(t *testing.T, f *fakeServer, opts Options) *mcp.ClientSession {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newTestServer()
 	opts.Toolsets = []string{"all"}
 	if _, err := RegisterAll(srv, client, opts); err != nil {
 		t.Fatal(err)
@@ -710,9 +710,9 @@ func TestIndexerEditSendsTheWholeIndexer(t *testing.T) {
 	if err := json.Unmarshal([]byte(sent[0]), &got); err != nil {
 		t.Fatal(err)
 	}
-	ratio, _ := fieldNumber(got.Fields, "torrentBaseSettings.seedRatio")
-	unit, _ := fieldNumber(got.Fields, "baseSettings.limitsUnit")
-	if got.Priority != 10 || ratio != 1.5 || unit != 1 || fieldString(got.Fields, "apiKey") != "********" || got.Name != "Edit Me" {
+	ratio, _ := prowlarr.FieldNumber(got.Fields, "torrentBaseSettings.seedRatio")
+	unit, _ := prowlarr.FieldNumber(got.Fields, "baseSettings.limitsUnit")
+	if got.Priority != 10 || ratio != 1.5 || unit != 1 || prowlarr.FieldText(got.Fields, "apiKey") != "********" || got.Name != "Edit Me" {
 		t.Errorf("sent %s", sent[0])
 	}
 	if q := f.requested("PUT /api/v1/indexer/4"); !strings.Contains(q[0], "forceSave=false") {

@@ -93,7 +93,7 @@ func TestWhatFailedIsShownWithoutTheIndexersKey(t *testing.T) {
 	shown("a row of testing one", row.Problems[0])
 
 	// and a tool's own error, which is Prowlarr's words as often as not
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newTestServer()
 	r := &registry{client: newTestClient(t)}
 	type none struct{}
 	add(r, writeTool, &mcp.Tool{Name: "zzyzx_refused"}, func(context.Context, *mcp.CallToolRequest, none) (*mcp.CallToolResult, none, error) {
