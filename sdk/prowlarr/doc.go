@@ -65,7 +65,6 @@
 //   - prowlarr-test-all-records
 //   - prowlarr-test-all-results
 //   - prowlarr-command-body
-//   - prowlarr-command-own-fields
 //   - prowlarr-commands
 //   - prowlarr-restore-upload-body
 //   - prowlarr-bulk-answer-lists

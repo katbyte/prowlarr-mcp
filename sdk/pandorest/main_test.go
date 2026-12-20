@@ -173,8 +173,8 @@ func TestWorkarounds(t *testing.T) {
 	if err := workarounds.Verify(generator.Workarounds, load); err != nil {
 		t.Error(err)
 	}
-	if len(generator.Workarounds) != 13 {
-		t.Errorf("%d workarounds, the docs count 13", len(generator.Workarounds))
+	if len(generator.Workarounds) != 12 {
+		t.Errorf("%d workarounds, the docs count 12", len(generator.Workarounds))
 	}
 }
 

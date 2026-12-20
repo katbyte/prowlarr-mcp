@@ -48,8 +48,6 @@ var generator = pandorest.Config{
 		WrittenWhole: settings,
 		// a provider keeps its settings as a list of named fields, so the package can read and set one by name
 		Settings: "Field",
-		// a command read back keeps its own fields beside the ones every command has (prowlarr-command-own-fields)
-		ExtraKeys: true,
 		// testing every provider of a kind answers 400 with each one's result
 		// when any of them fails
 		ExpectSameShape: true,
