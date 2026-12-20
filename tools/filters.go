@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -138,12 +139,12 @@ func registerFilterTools(r *registry) {
 		if err := checkConditions(in.Filters); err != nil {
 			return nil, filterRow{}, err
 		}
-		res, err := pc.PostCustomFilter(ctx, prowlarr.CustomFilterResource{Label: strings.TrimSpace(in.Label), Type: filterPages[i], Filters: in.Filters})
+		made, err := client.Record(pc.PostCustomFilter(ctx, prowlarr.CustomFilterResource{Label: strings.TrimSpace(in.Label), Type: filterPages[i], Filters: in.Filters}))
 		if err != nil {
 			return nil, filterRow{}, err
 		}
 
-		return nil, projectFilter(res.Answer), nil
+		return nil, projectFilter(&made), nil
 	})
 
 	type editIn struct {
@@ -172,13 +173,9 @@ func registerFilterTools(r *registry) {
 		unlock := editing[prowlarr.CustomFilterResource](r, found.Id, false)
 		defer unlock()
 
-		read, err := pc.GetCustomFilterById(ctx, found.Id)
+		f, err := client.Record(pc.GetCustomFilterById(ctx, found.Id))
 		if err != nil {
 			return nil, filterRow{}, err
-		}
-		f := read.Answer
-		if f == nil {
-			return nil, filterRow{}, errEmptyAnswer
 		}
 
 		if label := strings.TrimSpace(in.Label); label != "" {
@@ -190,12 +187,12 @@ func registerFilterTools(r *registry) {
 			}
 			f.Filters = in.Filters
 		}
-		res, err := pc.PutCustomFilterById(ctx, f.Id, *f)
+		saved, err := client.Record(pc.PutCustomFilterById(ctx, f.Id, f))
 		if err != nil {
 			return nil, filterRow{}, err
 		}
 
-		return nil, projectFilter(res.Answer), nil
+		return nil, projectFilter(&saved), nil
 	})
 
 	add(r, deleteTool, &mcp.Tool{

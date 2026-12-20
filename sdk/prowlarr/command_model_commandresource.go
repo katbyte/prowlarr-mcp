@@ -2,6 +2,8 @@
 
 package prowlarr
 
+import "github.com/katbyte/pandorest/client"
+
 // CommandResource is the "CommandResource" schema.
 type CommandResource struct {
 	Body                *Command        `json:"body,omitempty"`
@@ -29,3 +31,18 @@ func (m CommandResource) GetName() string { return m.Name }
 
 // GetId is the record's Id, for code that handles records of several types alike.
 func (m CommandResource) GetId() int { return m.Id }
+
+// AsApplicationIndexerSyncCommand reads the body the command was queued with as the ApplicationIndexerSync command, or an error for another command.
+func (m CommandResource) AsApplicationIndexerSyncCommand() (ApplicationIndexerSyncCommand, error) {
+	return client.CommandAs[ApplicationIndexerSyncCommand](m.Name, "ApplicationIndexerSync", m.Body)
+}
+
+// AsBackupCommand reads the body the command was queued with as the Backup command, or an error for another command.
+func (m CommandResource) AsBackupCommand() (BackupCommand, error) {
+	return client.CommandAs[BackupCommand](m.Name, "Backup", m.Body)
+}
+
+// AsCheckHealthCommand reads the body the command was queued with as the CheckHealth command, or an error for another command.
+func (m CommandResource) AsCheckHealthCommand() (CheckHealthCommand, error) {
+	return client.CommandAs[CheckHealthCommand](m.Name, "CheckHealth", m.Body)
+}

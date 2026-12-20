@@ -1,11 +1,18 @@
 package cli
 
 import (
+	"crypto/sha256"
+	"io"
+	"log"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/katbyte/go-kt/httpc"
+	"github.com/katbyte/pandorest/client"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -131,6 +138,7 @@ func TestEnvironmentBindings(t *testing.T) {
 	}{
 		{"PROWLARR_SERVER", testServer, func(f *FlagData) bool { return f.Server == testServer }},
 		{"PROWLARR_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
+		{"PROWLARR_CERTIFICATE_FINGERPRINT", "AB:CD", func(f *FlagData) bool { return f.CertificateFingerprint == "AB:CD" }},
 		{"PROWLARR_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
 		{"PROWLARR_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
 		{"PROWLARR_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
@@ -164,6 +172,45 @@ func TestNewClientValidation(t *testing.T) {
 	}
 	if _, err := (&FlagData{Server: testServer, Token: "t"}).NewClient(); err != nil {
 		t.Errorf("a complete configuration was refused: %v", err)
+	}
+}
+
+// A Prowlarr on https with a certificate of its own is reached when that certificate's fingerprint is given, and refused when another is, or
+// none, or one that does not read.
+func TestNewClientTrustsACertificateByItsFingerprint(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"appName":"Prowlarr","version":"2.6.5"}`))
+	}))
+	// the handshakes refused below are the point, not news
+	srv.Config.ErrorLog = log.New(io.Discard, "", 0)
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+	own, other := sha256.Sum256(srv.Certificate().Raw), sha256.Sum256([]byte("another certificate"))
+
+	for _, c := range []struct {
+		name, fingerprint string
+		reached           bool
+	}{
+		{"its own", httpc.Fingerprint(own[:]), true},
+		{"another", httpc.Fingerprint(other[:]), false},
+		{"no", "", false},
+	} {
+		pc, err := (&FlagData{Server: srv.URL, Token: "t", CertificateFingerprint: c.fingerprint}).NewClient()
+		if err != nil {
+			t.Fatalf("%s fingerprint: %v", c.name, err)
+		}
+
+		st, err := client.Record(pc.GetSystemStatus(t.Context()))
+		if reached := err == nil && st.Version == "2.6.5"; reached != c.reached {
+			t.Errorf("with %s fingerprint, reached = %v (%v)", c.name, reached, err)
+		}
+	}
+
+	if _, err := (&FlagData{Server: srv.URL, Token: "t", CertificateFingerprint: "not one"}).NewClient(); err == nil {
+		t.Error("a fingerprint that does not read was taken")
 	}
 }
 

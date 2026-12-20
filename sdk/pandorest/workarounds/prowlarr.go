@@ -4,6 +4,7 @@
 package workarounds
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -102,6 +103,7 @@ var All = []workarounds.Workaround{
 	workarounds.DeclaredSchemas(about("prowlarr-test-all-records", "the document has no record for the result of testing a provider, or for a reason one failed, though testing every provider of a kind answers a list of them"), testAllSchemas()),
 	workarounds.AlsoAnswers(about("prowlarr-test-all-results", "POST .../testall is documented as answering nothing, but answers each provider's result, with 400 instead of 200 when any provider fails"), testAllAnswers()),
 	prowlarrCommandBody{},
+	prowlarrCommandOwnFields{},
 	workarounds.Commands(about("prowlarr-commands", "a command is queued by its name in a body the document gives no shape, so nothing says which commands there are, what each takes, or when one has finished"), workarounds.CommandSet{
 		Post:     "POST /api/v1/command",
 		Get:      "GET /api/v1/command/{id}",
@@ -114,6 +116,8 @@ var All = []workarounds.Workaround{
 			"Backup":                 {},
 			"CheckHealth":            {},
 		},
+		// a command read back carries what it was queued with, so it can be read as its own command
+		Body: "body",
 	}),
 	prowlarrRestoreUploadBody{},
 
@@ -191,6 +195,28 @@ func (prowlarrCommandBody) Apply(spec *openapi.Spec) error {
 		}
 		media.Schema = &openapi.Schema{Type: openapi.TypeObject, Description: "the command: its name and its own fields, at the top level"}
 	}
+
+	return nil
+}
+
+// prowlarrCommandOwnFields keeps a command's own fields when it is read back.
+type prowlarrCommandOwnFields struct{}
+
+func (prowlarrCommandOwnFields) Name() string    { return "prowlarr-command-own-fields" }
+func (prowlarrCommandOwnFields) Service() string { return prowlarr }
+func (prowlarrCommandOwnFields) Bug() string {
+	return "Command, the body a queued command is read back with, lists only the fields every command has, but each carries its own beside them (an application sync's forceSync), which a client built from the document drops"
+}
+
+func (prowlarrCommandOwnFields) Apply(spec *openapi.Spec) error {
+	s := spec.Components.Schemas["Command"]
+	if s == nil {
+		return errors.New("the document has no Command")
+	}
+	if _, open := s.Additional(); open {
+		return errors.New("the Command record already takes fields beyond its own")
+	}
+	s.AdditionalProperties = json.RawMessage("true")
 
 	return nil
 }

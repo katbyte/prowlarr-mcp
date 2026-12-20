@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/go-kt/clog"
+	"github.com/katbyte/go-kt/httpc"
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/katbyte/prowlarr-mcp/tools"
@@ -17,30 +18,32 @@ import (
 )
 
 type FlagData struct {
-	Server       string   `mapstructure:"server"`
-	Token        string   `mapstructure:"token"`
-	ReadOnly     bool     `mapstructure:"read-only"`
-	EnableDelete bool     `mapstructure:"enable-delete"`
-	Toolsets     []string `mapstructure:"toolsets"`
-	AllowTools   []string `mapstructure:"allow-tools"`
-	DenyTools    []string `mapstructure:"deny-tools"`
-	Listen       string   `mapstructure:"listen"`
-	AuthToken    string   `mapstructure:"auth-token"`
-	AllowNoAuth  bool     `mapstructure:"allow-no-auth"`
+	Server                 string   `mapstructure:"server"`
+	Token                  string   `mapstructure:"token"`
+	CertificateFingerprint string   `mapstructure:"certificate-fingerprint"`
+	ReadOnly               bool     `mapstructure:"read-only"`
+	EnableDelete           bool     `mapstructure:"enable-delete"`
+	Toolsets               []string `mapstructure:"toolsets"`
+	AllowTools             []string `mapstructure:"allow-tools"`
+	DenyTools              []string `mapstructure:"deny-tools"`
+	Listen                 string   `mapstructure:"listen"`
+	AuthToken              string   `mapstructure:"auth-token"`
+	AllowNoAuth            bool     `mapstructure:"allow-no-auth"`
 }
 
 // envNames binds each flag to its environment variable.
 var envNames = map[string]string{ //nolint:gosec // G101: these are env var names, not credentials
-	"server":        "PROWLARR_SERVER",
-	"token":         "PROWLARR_TOKEN",
-	"read-only":     "PROWLARR_READ_ONLY",
-	"enable-delete": "PROWLARR_ENABLE_DELETE",
-	"toolsets":      "PROWLARR_TOOLSETS",
-	"allow-tools":   "PROWLARR_ALLOW_TOOLS",
-	"deny-tools":    "PROWLARR_DENY_TOOLS",
-	"listen":        "PROWLARR_LISTEN",
-	"auth-token":    "PROWLARR_AUTH_TOKEN",
-	"allow-no-auth": "PROWLARR_ALLOW_NO_AUTH",
+	"server":                  "PROWLARR_SERVER",
+	"token":                   "PROWLARR_TOKEN",
+	"certificate-fingerprint": "PROWLARR_CERTIFICATE_FINGERPRINT",
+	"read-only":               "PROWLARR_READ_ONLY",
+	"enable-delete":           "PROWLARR_ENABLE_DELETE",
+	"toolsets":                "PROWLARR_TOOLSETS",
+	"allow-tools":             "PROWLARR_ALLOW_TOOLS",
+	"deny-tools":              "PROWLARR_DENY_TOOLS",
+	"listen":                  "PROWLARR_LISTEN",
+	"auth-token":              "PROWLARR_AUTH_TOKEN",
+	"allow-no-auth":           "PROWLARR_ALLOW_NO_AUTH",
 }
 
 // persistent is the flag set configureFlags bound, for the settings that
@@ -52,6 +55,7 @@ func configureFlags(root *cobra.Command) error {
 
 	pflags.StringP("server", "s", "", "Prowlarr's url, e.g. http://nas:9696 (with its URL base, if it has one)")
 	pflags.StringP("token", "t", "", "Prowlarr's API key (consider exporting to PROWLARR_TOKEN instead)")
+	pflags.String("certificate-fingerprint", "", "for a Prowlarr on https with a certificate of its own: trust only the certificate with this SHA-256 fingerprint, whatever name is on it")
 	pflags.Bool("read-only", false, "register only tools that never change Prowlarr's state")
 	pflags.Bool("enable-delete", false, "register the tools that delete indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups")
 	pflags.StringSlice("toolsets", nil, "groups of tools to register: all, core (default), curation, setup, grab, admin, or a resource family like indexer (core is always included)")
@@ -157,11 +161,19 @@ func GetFlags() *FlagData {
 	return &f
 }
 
-// NewClient is a client for the configured server, which says what it sends
-// and is sent to the process's log at the level PROWLARR_LOG sets, with the
-// API key hidden.
+// NewClient is a client for the configured server, which says what it sends and is sent to the process's log at the level PROWLARR_LOG sets,
+// with the API key hidden. Given a fingerprint, it speaks only to a server showing that certificate.
 func (f *FlagData) NewClient() (*prowlarr.Client, error) {
-	return prowlarr.New(f.Server, f.Token, client.WithLog(clog.Log))
+	opts := []client.Option{client.WithLog(clog.Log)}
+	if f.CertificateFingerprint != "" {
+		pinned, err := httpc.Certificate{Fingerprint: f.CertificateFingerprint}.TLS()
+		if err != nil {
+			return nil, fmt.Errorf("the certificate fingerprint (--certificate-fingerprint / PROWLARR_CERTIFICATE_FINGERPRINT): %w", err)
+		}
+		opts = append(opts, client.WithTLS(pinned))
+	}
+
+	return prowlarr.New(f.Server, f.Token, opts...)
 }
 
 // DefaultToolsets is what the binary registers when neither --toolsets nor

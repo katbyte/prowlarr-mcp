@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -84,12 +85,12 @@ func registerProfileTools(r *registry) {
 			Name: in.Name, EnableRss: new(true), EnableAutomaticSearch: new(true), EnableInteractiveSearch: new(true), MinimumSeeders: 1,
 		}
 		in.apply(&p)
-		res, err := pc.PostAppProfile(ctx, p)
+		made, err := client.Record(pc.PostAppProfile(ctx, p))
 		if err != nil {
 			return nil, profileRow{}, err
 		}
 
-		return nil, projectProfile(res.Answer, nil), nil
+		return nil, projectProfile(&made, nil), nil
 	})
 
 	type editIn struct {
@@ -111,20 +112,16 @@ func registerProfileTools(r *registry) {
 		unlock := editing[prowlarr.AppProfileResource](r, int(found.Id), false)
 		defer unlock()
 
-		read, err := pc.GetAppProfileById(ctx, found.Id)
+		p, err := client.Record(pc.GetAppProfileById(ctx, found.Id))
 		if err != nil {
 			return nil, profileRow{}, err
-		}
-		p := read.Answer
-		if p == nil {
-			return nil, profileRow{}, errEmptyAnswer
 		}
 
 		if in.Name != "" {
 			p.Name = in.Name
 		}
-		in.apply(p)
-		res, err := pc.PutAppProfileById(ctx, p.Id, *p)
+		in.apply(&p)
+		saved, err := client.Record(pc.PutAppProfileById(ctx, p.Id, p))
 		if err != nil {
 			return nil, profileRow{}, err
 		}
@@ -133,7 +130,7 @@ func registerProfileTools(r *registry) {
 			return nil, profileRow{}, err
 		}
 
-		return nil, projectProfile(res.Answer, idx), nil
+		return nil, projectProfile(&saved, idx), nil
 	})
 
 	add(r, deleteTool, &mcp.Tool{

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -141,14 +142,12 @@ func registerProxyTools(r *registry) {
 					p.Tags = tagged
 				}
 			},
-			func() (*prowlarr.IndexerProxyResource, error) {
-				res, addErr := pc.PostIndexerProxy(ctx, *p, in.Force)
-				return res.Answer, addErr
+			func() (prowlarr.IndexerProxyResource, error) {
+				return client.Record(pc.PostIndexerProxy(ctx, *p, in.Force))
 			},
-			func(created *prowlarr.IndexerProxyResource) (*prowlarr.IndexerProxyResource, error) {
+			func(created prowlarr.IndexerProxyResource) (prowlarr.IndexerProxyResource, error) {
 				p.Id = created.Id
-				res, saveErr := pc.PutIndexerProxyById(ctx, created.Id, *p, true)
-				return res.Answer, saveErr
+				return client.Record(pc.PutIndexerProxyById(ctx, created.Id, *p, true))
 			})
 		if err != nil {
 			return nil, proxyRow{}, saveError("the proxy", err)
@@ -162,7 +161,7 @@ func registerProxyTools(r *registry) {
 			return nil, proxyRow{}, err
 		}
 
-		return nil, projectProxy(made, idx, tags), nil
+		return nil, projectProxy(&made, idx, tags), nil
 	})
 
 	type editIn struct {
@@ -188,13 +187,9 @@ func registerProxyTools(r *registry) {
 		unlock := editing[prowlarr.IndexerProxyResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 
-		read, err := pc.GetIndexerProxyById(ctx, found.Id)
+		p, err := client.Record(pc.GetIndexerProxyById(ctx, found.Id))
 		if err != nil {
 			return nil, proxyRow{}, err
-		}
-		p := read.Answer
-		if p == nil {
-			return nil, proxyRow{}, errEmptyAnswer
 		}
 
 		if in.Name != "" {
@@ -216,7 +211,7 @@ func registerProxyTools(r *registry) {
 		if err := prowlarr.SetFields(p.Fields, in.Settings); err != nil {
 			return nil, proxyRow{}, fmt.Errorf("%s: %w", p.Name, err)
 		}
-		res, err := pc.PutIndexerProxyById(ctx, p.Id, *p, in.Force)
+		saved, err := client.Record(pc.PutIndexerProxyById(ctx, p.Id, p, in.Force))
 		if err != nil {
 			return nil, proxyRow{}, saveError(p.Name, err)
 		}
@@ -229,7 +224,7 @@ func registerProxyTools(r *registry) {
 			return nil, proxyRow{}, err
 		}
 
-		return nil, projectProxy(res.Answer, idx, tags), nil
+		return nil, projectProxy(&saved, idx, tags), nil
 	})
 
 	type testOut struct {

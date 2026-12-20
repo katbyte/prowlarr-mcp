@@ -8,6 +8,7 @@ All options can be passed as command-line flags, environment variables, or via a
 |---|---|---|
 | `PROWLARR_SERVER` | `--server`, `-s` | Prowlarr URL, e.g. `http://nas:9696` |
 | `PROWLARR_TOKEN` | `--token`, `-t` | API key (Settings → General → Security → API Key) |
+| `PROWLARR_CERTIFICATE_FINGERPRINT` | `--certificate-fingerprint` | for a Prowlarr on `https` with a certificate of its own: trust only the certificate with this SHA-256 fingerprint, whatever name is on it |
 | `PROWLARR_READ_ONLY` | `--read-only` | register only tools that never change Prowlarr's state |
 | `PROWLARR_ENABLE_DELETE` | `--enable-delete` | register the eight tools that delete: indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups |
 | `PROWLARR_TOOLSETS` | `--toolsets` | groups of tools to register, default `core`: `all`, `core`, `curation`, `setup`, `grab`, `admin`, or a resource family like `indexer` (`core` is always included) |

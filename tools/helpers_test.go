@@ -311,8 +311,8 @@ func TestForcedAdd(t *testing.T) {
 
 	var steps []string
 	on := func(v bool) { steps = append(steps, map[bool]string{true: "on", false: "off"}[v]) }
-	create := func() (*int, error) { steps = append(steps, "create"); return new(1), nil }
-	update := func(made *int) (*int, error) { steps = append(steps, "update"); return made, nil }
+	create := func() (int, error) { steps = append(steps, "create"); return 1, nil }
+	update := func(made int) (int, error) { steps = append(steps, "update"); return made, nil }
 
 	if _, err := forcedAdd(true, on, create, update); err != nil || !slices.Equal(steps, []string{"off", "create", "on", "update"}) {
 		t.Errorf("forced = %v, %v", steps, err)
@@ -322,7 +322,7 @@ func TestForcedAdd(t *testing.T) {
 		t.Errorf("unforced = %v, %v", steps, err)
 	}
 	steps = nil
-	if _, err := forcedAdd(true, on, func() (*int, error) { return nil, errors.New("refused") }, update); err == nil || slices.Contains(steps, "update") {
+	if _, err := forcedAdd(true, on, func() (int, error) { return 0, errors.New("refused") }, update); err == nil || slices.Contains(steps, "update") {
 		t.Errorf("a failed create went on to update: %v", steps)
 	}
 }

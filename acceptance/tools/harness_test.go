@@ -21,21 +21,21 @@ import (
 	"time"
 
 	"github.com/katbyte/go-kt/mcp/acctest"
-	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/go-kt/test/services/arrserver"
 	"github.com/katbyte/go-kt/test/services/newznab"
 	"github.com/katbyte/prowlarr-mcp/internal/fakes/servarr"
 	"github.com/katbyte/prowlarr-mcp/lib/testenv"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
-	"github.com/katbyte/prowlarr-mcp/tools"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 var (
 	// suite drives the tools through an MCP session; until start connects
 	// it, every call skips
-	suite   = &acctest.Suite{NotReady: testenv.NotConfigured}
-	sdk     *prowlarr.Client
+	suite = &acctest.Suite{NotReady: testenv.NotConfigured}
+	sdk   *prowlarr.Client
+	// scratch is where the suite builds and runs prowlarr-mcp
+	scratch string
 	sitesUp *newznab.Server
 	appsUp  *servarr.Server
 	// home is the server Prowlarr calls home to, as the suite plays it: the
@@ -75,6 +75,8 @@ func runSuite(m *testing.M) int {
 			http.Error(w, "the site is down", http.StatusServiceUnavailable)
 		}))
 	}
+	// last of all, as the coverage check below lists its tools
+	defer stopServing()
 	if err := start(); err != nil {
 		stop()
 		fmt.Fprintln(os.Stderr, "acceptance/tools setup:", err)
@@ -142,14 +144,19 @@ func start() error {
 		return err
 	}
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "prowlarr-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
-	if _, err := tools.RegisterAll(srv, sdk, tools.Options{EnableDelete: true}); err != nil {
+	// the tools are driven through the program a client runs, over stdio, with every one of them loaded
+	if scratch, err = os.MkdirTemp("", "prowlarr-mcp-acceptance-"); err != nil {
 		return err
 	}
-	connected, err := acctest.Connect(context.Background(), srv)
+	if built, err = buildBinary(context.Background(), scratch); err != nil {
+		return err
+	}
+	cmd, stderr := built.commandIn(context.Background(), scratch, nil, "serve", "--toolsets", "all", "--enable-delete")
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "acceptance", Version: "0"}, nil).Connect(context.Background(), &mcp.CommandTransport{Command: cmd}, nil)
 	if err != nil {
-		return err
+		return fmt.Errorf("starting prowlarr-mcp: %w\n%s", err, stderr)
 	}
+	connected := acctest.Over(context.Background(), session)
 	connected.NotReady = testenv.NotConfigured
 	suite = connected
 	// every key the suite gives Prowlarr, and Prowlarr's own: nothing a
@@ -163,6 +170,17 @@ func start() error {
 	}
 
 	return seed()
+}
+
+// stopServing ends prowlarr-mcp once nothing else is to be asked of it: closing the session ends the process, which writes its coverage as it
+// exits.
+func stopServing() {
+	if suite.Session != nil {
+		_ = suite.Session.Close()
+	}
+	if scratch != "" {
+		_ = os.RemoveAll(scratch)
+	}
 }
 
 func stop() {

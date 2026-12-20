@@ -10,6 +10,7 @@ import (
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -253,14 +254,12 @@ func registerAppTools(r *registry) {
 					a.SyncLevel = level
 				}
 			},
-			func() (*prowlarr.ApplicationResource, error) {
-				res, addErr := pc.PostApplications(ctx, *a, in.Force)
-				return res.Answer, addErr
+			func() (prowlarr.ApplicationResource, error) {
+				return client.Record(pc.PostApplications(ctx, *a, in.Force))
 			},
-			func(created *prowlarr.ApplicationResource) (*prowlarr.ApplicationResource, error) {
+			func(created prowlarr.ApplicationResource) (prowlarr.ApplicationResource, error) {
 				a.Id = created.Id
-				res, saveErr := pc.PutApplicationsById(ctx, created.Id, *a, true)
-				return res.Answer, saveErr
+				return client.Record(pc.PutApplicationsById(ctx, created.Id, *a, true))
 			})
 		if err != nil {
 			return nil, appOut{}, saveError("the application", err)
@@ -279,7 +278,7 @@ func registerAppTools(r *registry) {
 			next = fmt.Sprintf("it was told to reach Prowlarr at %s, which from where it runs is itself unless it shares Prowlarr's host: give prowlarr_url as the application sees Prowlarr (app_edit); ", in.ProwlarrURL) + next
 		}
 
-		return nil, appOut{App: projectApp(made, idx, tags), Next: next}, nil
+		return nil, appOut{App: projectApp(&made, idx, tags), Next: next}, nil
 	})
 
 	type editIn struct {
@@ -308,16 +307,12 @@ func registerAppTools(r *registry) {
 		unlock := editing[prowlarr.ApplicationResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 
-		read, err := pc.GetApplicationsById(ctx, found.Id)
+		a, err := client.Record(pc.GetApplicationsById(ctx, found.Id))
 		if err != nil {
 			return nil, editOut{}, err
 		}
-		a := read.Answer
-		if a == nil {
-			return nil, editOut{}, errEmptyAnswer
-		}
 
-		changed, err := apply(a, &in.appIn)
+		changed, err := apply(&a, &in.appIn)
 		if err != nil {
 			return nil, editOut{}, err
 		}
@@ -345,7 +340,7 @@ func registerAppTools(r *registry) {
 		if len(changed) == 0 {
 			return nil, editOut{}, errors.New("nothing to change: name a setting to edit")
 		}
-		res, err := pc.PutApplicationsById(ctx, a.Id, *a, in.Force)
+		saved, err := client.Record(pc.PutApplicationsById(ctx, a.Id, a, in.Force))
 		if err != nil {
 			return nil, editOut{}, saveError(a.Name, err)
 		}
@@ -358,7 +353,7 @@ func registerAppTools(r *registry) {
 			return nil, editOut{}, err
 		}
 
-		return nil, editOut{App: projectApp(res.Answer, idx, tags), Changed: changed}, nil
+		return nil, editOut{App: projectApp(&saved, idx, tags), Changed: changed}, nil
 	})
 
 	type testIn struct {

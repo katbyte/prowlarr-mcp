@@ -59,14 +59,14 @@ func (s *seedIn) values() map[string]any {
 // off, which is not tested, and switches it on with an update. setOn switches
 // what is being added on or off, however that kind says it: an indexer's
 // enable flag, an application's sync level, a proxy's tags.
-func forcedAdd[T any](force bool, setOn func(on bool), create func() (*T, error), update func(created *T) (*T, error)) (*T, error) {
+func forcedAdd[T any](force bool, setOn func(on bool), create func() (T, error), update func(created T) (T, error)) (T, error) {
 	if !force {
 		return create()
 	}
 	setOn(false)
 	made, err := create()
 	if err != nil {
-		return nil, err
+		return made, err
 	}
 	setOn(true)
 
@@ -124,13 +124,9 @@ func registerIndexerEditTools(r *registry) {
 		unlock := editing[prowlarr.IndexerResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 
-		read, err := pc.GetIndexerById(ctx, found.Id)
+		i, err := client.Record(pc.GetIndexerById(ctx, found.Id))
 		if err != nil {
 			return nil, editOut{}, err
-		}
-		i := read.Answer
-		if i == nil {
-			return nil, editOut{}, errEmptyAnswer
 		}
 
 		var changed []string
@@ -218,7 +214,7 @@ func registerIndexerEditTools(r *registry) {
 			return nil, editOut{}, errors.New("nothing to change: name a setting to edit")
 		}
 
-		res, err := pc.PutIndexerById(ctx, i.Id, *i, in.Force)
+		saved, err := client.Record(pc.PutIndexerById(ctx, i.Id, i, in.Force))
 		if err != nil {
 			// Prowlarr reads a Newznab or Torznab site's capabilities afresh
 			// whenever it saves one that is enabled, force or no force
@@ -232,7 +228,7 @@ func registerIndexerEditTools(r *registry) {
 			return nil, editOut{}, err
 		}
 
-		return nil, editOut{Indexer: l.indexerRow(res.Answer), Changed: changed}, nil
+		return nil, editOut{Indexer: l.indexerRow(&saved), Changed: changed}, nil
 	})
 
 	type bulkIn struct {

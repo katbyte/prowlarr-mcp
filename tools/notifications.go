@@ -181,14 +181,12 @@ func registerNotificationTools(r *registry) {
 		// is sent for with the update
 		made, err := forcedAdd(in.Force,
 			func(on bool) { _ = sendFor(n, in.On, on) },
-			func() (*prowlarr.NotificationResource, error) {
-				res, addErr := pc.PostNotification(ctx, *n, in.Force)
-				return res.Answer, addErr
+			func() (prowlarr.NotificationResource, error) {
+				return client.Record(pc.PostNotification(ctx, *n, in.Force))
 			},
-			func(created *prowlarr.NotificationResource) (*prowlarr.NotificationResource, error) {
+			func(created prowlarr.NotificationResource) (prowlarr.NotificationResource, error) {
 				n.Id = created.Id
-				res, saveErr := pc.PutNotificationById(ctx, created.Id, *n, true)
-				return res.Answer, saveErr
+				return client.Record(pc.PutNotificationById(ctx, created.Id, *n, true))
 			})
 		if err != nil {
 			return nil, notificationRow{}, sendError("the notification", err)
@@ -198,7 +196,7 @@ func registerNotificationTools(r *registry) {
 			return nil, notificationRow{}, err
 		}
 
-		return nil, projectNotification(made, tags), nil
+		return nil, projectNotification(&made, tags), nil
 	})
 
 	type editIn struct {
@@ -233,13 +231,9 @@ func registerNotificationTools(r *registry) {
 		unlock := editing[prowlarr.NotificationResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 
-		read, err := pc.GetNotificationById(ctx, found.Id)
+		n, err := client.Record(pc.GetNotificationById(ctx, found.Id))
 		if err != nil {
 			return nil, notificationRow{}, err
-		}
-		n := read.Answer
-		if n == nil {
-			return nil, notificationRow{}, errEmptyAnswer
 		}
 
 		changed := in.Name != "" || len(in.Settings) > 0 || in.On != nil || len(in.AddOn)+len(in.RemoveOn) > 0 || in.HealthWarnings != nil || in.ManualGrabs != nil || in.Tags != nil || len(in.AddTags)+len(in.RemoveTags) > 0
@@ -259,17 +253,17 @@ func registerNotificationTools(r *registry) {
 			return nil, notificationRow{}, fmt.Errorf("%s: %w", n.Name, err)
 		}
 		if in.On != nil {
-			if err := sendFor(n, sentFor(n), false); err != nil {
+			if err := sendFor(&n, sentFor(&n), false); err != nil {
 				return nil, notificationRow{}, err
 			}
-			if err := sendFor(n, in.On, true); err != nil {
+			if err := sendFor(&n, in.On, true); err != nil {
 				return nil, notificationRow{}, err
 			}
 		}
-		if err := sendFor(n, in.AddOn, true); err != nil {
+		if err := sendFor(&n, in.AddOn, true); err != nil {
 			return nil, notificationRow{}, err
 		}
-		if err := sendFor(n, in.RemoveOn, false); err != nil {
+		if err := sendFor(&n, in.RemoveOn, false); err != nil {
 			return nil, notificationRow{}, err
 		}
 		if in.Tags != nil || in.AddTags != nil || in.RemoveTags != nil {
@@ -286,7 +280,7 @@ func registerNotificationTools(r *registry) {
 			n.Tags = editTags(n.Tags, set, addIDs, removeIDs, in.Tags != nil)
 		}
 
-		res, err := pc.PutNotificationById(ctx, n.Id, *n, in.Force)
+		saved, err := client.Record(pc.PutNotificationById(ctx, n.Id, n, in.Force))
 		if err != nil {
 			return nil, notificationRow{}, sendError(n.Name, err)
 		}
@@ -295,7 +289,7 @@ func registerNotificationTools(r *registry) {
 			return nil, notificationRow{}, err
 		}
 
-		return nil, projectNotification(res.Answer, tags), nil
+		return nil, projectNotification(&saved, tags), nil
 	})
 
 	type testOut struct {

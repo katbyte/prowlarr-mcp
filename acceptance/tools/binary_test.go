@@ -2,13 +2,9 @@
 
 package tools_test
 
-// The binary itself. Everything else in this suite drives the tools through
-// an in-memory session, which runs the same server code but not the command
-// around it: these start prowlarr-mcp as a client does, over stdio and over
-// HTTP, and check what only the process can get wrong. Its flags and
-// environment reaching the server, a stray line on stdout breaking the stdio
-// stream, the bearer check on the endpoint, shutting down cleanly, and
-// refusing to start with a message that says why.
+// The binary itself. The rest of this suite drives one built prowlarr-mcp over stdio with every tool loaded: these start more of it, as a client
+// does, over stdio and over HTTP, and check what only the process can get wrong. Its flags and environment reaching the server, a stray line on
+// stdout breaking the stdio stream, the bearer check on the endpoint, shutting down cleanly, and refusing to start with a message that says why.
 
 import (
 	"bytes"
@@ -33,13 +29,13 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// buildBinary builds prowlarr-mcp from this checkout. Under a coverage run it
-// is built with coverage on and writes its counters beside the suite's own,
-// so make cover counts what the process ran.
-func buildBinary(t *testing.T) (bin, coverDir string) {
-	t.Helper()
+// built is the prowlarr-mcp the suite runs, built once as it starts.
+var built binary
 
-	bin = filepath.Join(t.TempDir(), "prowlarr-mcp")
+// buildBinary builds prowlarr-mcp from this checkout into dir. Under a coverage run it is built with coverage on and writes its counters beside
+// the suite's own, so make cover counts what the process ran.
+func buildBinary(ctx context.Context, dir string) (binary, error) {
+	bin, coverDir := filepath.Join(dir, "prowlarr-mcp"), ""
 	args := []string{"build", "-o", bin}
 	if f := flag.Lookup("test.gocoverdir"); f != nil && f.Value.String() != "" {
 		coverDir = f.Value.String()
@@ -47,14 +43,14 @@ func buildBinary(t *testing.T) (bin, coverDir string) {
 		// and writes no counters at all
 		args = append(args, "-cover", "-coverpkg=.,./tools/...,./sdk/...,./lib/...,./cli/...,./internal/...")
 	}
-	cmd := exec.CommandContext(t.Context(), "go", append(args, ".")...) //nolint:gosec // go build of this checkout
+	cmd := exec.CommandContext(ctx, "go", append(args, ".")...) //nolint:gosec // go build of this checkout
 	// from the module root
 	cmd.Dir = "../.."
 	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("building prowlarr-mcp: %v\n%s", err, out)
+		return binary{}, fmt.Errorf("building prowlarr-mcp: %w\n%s", err, out)
 	}
 
-	return bin, coverDir
+	return binary{path: bin, coverDir: coverDir}, nil
 }
 
 // lockedBuffer collects a process's stderr, which it writes while the test
@@ -83,15 +79,17 @@ type binary struct {
 	path, coverDir string
 }
 
-// command runs the binary in a directory and $HOME of its own, so a
-// .prowlarr-mcp config on the machine running the tests is not read, with the
-// connection from the suite's environment and no other PROWLARR_ setting
-// unless given.
+// command runs the binary in a directory and $HOME of the test's own; see commandIn.
 func (b binary) command(t *testing.T, env []string, args ...string) (*exec.Cmd, *lockedBuffer) {
 	t.Helper()
 
-	dir := t.TempDir()
-	cmd := exec.CommandContext(context.WithoutCancel(t.Context()), b.path, args...) //nolint:gosec // the binary this test built
+	return b.commandIn(context.WithoutCancel(t.Context()), t.TempDir(), env, args...)
+}
+
+// commandIn runs the binary in dir, which is its $HOME too, so a .prowlarr-mcp config on the machine running the tests is not read, with the
+// connection from the suite's environment and no other PROWLARR_ setting unless given.
+func (b binary) commandIn(ctx context.Context, dir string, env []string, args ...string) (*exec.Cmd, *lockedBuffer) {
+	cmd := exec.CommandContext(ctx, b.path, args...) //nolint:gosec // the binary this suite built
 	cmd.Dir = dir
 	for _, kv := range os.Environ() {
 		if name, _, _ := strings.Cut(kv, "="); !strings.HasPrefix(name, "PROWLARR_") || slices.Contains([]string{"PROWLARR_SERVER", "PROWLARR_TOKEN"}, name) {
@@ -176,8 +174,7 @@ func TestTheBinary(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(testenv.NotConfigured)
 	}
-	path, coverDir := buildBinary(t)
-	bin := binary{path: path, coverDir: coverDir}
+	bin := built
 
 	t.Run("version and info", func(t *testing.T) {
 		cmd, stderr := bin.command(t, nil, "version")

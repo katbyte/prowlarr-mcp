@@ -168,7 +168,8 @@
           "aborted",
           "cancelled",
           "orphaned"
-        ]
+        ],
+        "Body": "body"
       }
     }
   ],
@@ -319,7 +320,8 @@
             "Type": "Boolean"
           }
         }
-      ]
+      ],
+      "ExtraKeys": true
     },
     {
       "Name": "CommandResource",

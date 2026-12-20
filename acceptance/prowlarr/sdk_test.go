@@ -209,6 +209,14 @@ func TestApplicationSync(t *testing.T) {
 	if cmd.CommandName == "" {
 		t.Fatalf("sync = %+v", cmd)
 	}
+	// prowlarr-commands: a command read back carries what it was queued with, as its own command and no other
+	if sync, err := cmd.AsApplicationIndexerSyncCommand(); err != nil || sync.ForceSync == nil || !*sync.ForceSync {
+		t.Errorf("read back as a sync = %+v, %v", sync, err)
+	}
+	if _, err := cmd.AsBackupCommand(); err == nil {
+		t.Error("a sync read back as a backup")
+	}
+
 	var names []string
 	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(500 * time.Millisecond) {
 		names = names[:0]

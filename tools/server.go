@@ -90,11 +90,10 @@ func registerServerTools(r *registry) {
 		Name:        "server_info",
 		Description: "Prowlarr's version, platform and database, how many indexers it has (enabled, failing, usenet and torrent), how many applications, download clients and proxies, and what its own health checks report. Start here.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ any) (*mcp.CallToolResult, infoOut, error) {
-		st, err := pc.GetSystemStatus(ctx)
+		s, err := client.Record(pc.GetSystemStatus(ctx))
 		if err != nil {
 			return nil, infoOut{}, err
 		}
-		s := st.Answer
 		out := infoOut{
 			ProwlarrMCPVersion: version.Version,
 			Version:            s.Version, InstanceName: s.InstanceName, Branch: s.Branch,
@@ -363,11 +362,11 @@ func registerServerTools(r *registry) {
 		Name:        "server_updates",
 		Description: "The Prowlarr releases newer than, and up to, the one installed, with what each added and fixed, and whether this install is behind.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpregistry.PageIn) (*mcp.CallToolResult, updatesOut, error) {
-		st, err := pc.GetSystemStatus(ctx)
+		st, err := client.Record(pc.GetSystemStatus(ctx))
 		if err != nil {
 			return nil, updatesOut{}, err
 		}
-		out := updatesOut{Current: st.Answer.Version, Mechanism: string(st.Answer.PackageUpdateMechanism)}
+		out := updatesOut{Current: st.Version, Mechanism: string(st.PackageUpdateMechanism)}
 		res, err := pc.GetUpdate(ctx)
 		if err != nil {
 			// Prowlarr asks its update service on every read, and answers a
@@ -383,7 +382,7 @@ func registerServerTools(r *registry) {
 			if u.Changes != nil {
 				row.New, row.Fixed = outsideLines(u.Changes.New), outsideLines(u.Changes.Fixed)
 			}
-			if row.Latest && !row.Installed && u.Version != st.Answer.Version {
+			if row.Latest && !row.Installed && u.Version != st.Version {
 				out.UpdateAvailable = true
 			}
 			out.Updates = append(out.Updates, row)

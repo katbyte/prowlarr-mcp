@@ -333,17 +333,15 @@ func registerCatalogTools(r *registry) {
 
 		res, err := forcedAdd(in.Force && !in.Disabled,
 			func(on bool) { i.Enable = new(on) },
-			func() (*prowlarr.IndexerResource, error) {
-				made, addErr := pc.PostIndexer(ctx, i, in.Force)
-				return made.Answer, addErr
+			func() (prowlarr.IndexerResource, error) {
+				return client.Record(pc.PostIndexer(ctx, i, in.Force))
 			},
-			func(made *prowlarr.IndexerResource) (*prowlarr.IndexerResource, error) {
+			func(made prowlarr.IndexerResource) (prowlarr.IndexerResource, error) {
 				// the update writes back what it is sent, so it carries the
 				// date the create stamped rather than the catalogue entry's
 				// zero one
 				i.Id, i.Added = made.Id, made.Added
-				saved, saveErr := pc.PutIndexerById(ctx, made.Id, i, true)
-				return saved.Answer, saveErr
+				return client.Record(pc.PutIndexerById(ctx, made.Id, i, true))
 			})
 		if err != nil {
 			return nil, addOut{}, saveError(i.Name, err)
@@ -358,7 +356,7 @@ func registerCatalogTools(r *registry) {
 			next = "the site is behind Cloudflare: give it a tag a FlareSolverr proxy carries (audit_proxies checks); " + next
 		}
 
-		return nil, addOut{Indexer: l.indexerRow(res), Next: next}, nil
+		return nil, addOut{Indexer: l.indexerRow(&res), Next: next}, nil
 	})
 
 	type categoryRow struct {

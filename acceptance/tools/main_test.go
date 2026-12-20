@@ -20,8 +20,13 @@
 package tools_test
 
 import (
+	"flag"
 	"os"
 	"testing"
 )
 
-func TestMain(m *testing.M) { os.Exit(runSuite(m)) }
+func TestMain(m *testing.M) {
+	// read before the suite starts, so its build of prowlarr-mcp sees a coverage run
+	flag.Parse()
+	os.Exit(runSuite(m))
+}

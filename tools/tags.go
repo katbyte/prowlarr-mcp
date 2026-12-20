@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -124,12 +125,12 @@ func registerTagTools(r *registry) {
 		if slices.ContainsFunc(res.Answer, func(t prowlarr.TagResource) bool { return strings.EqualFold(t.Label, label) }) {
 			return nil, tagRow{}, fmt.Errorf("tag %q already exists", label)
 		}
-		made, err := pc.PostTag(ctx, prowlarr.TagResource{Label: label})
+		made, err := client.Record(pc.PostTag(ctx, prowlarr.TagResource{Label: label}))
 		if err != nil {
 			return nil, tagRow{}, err
 		}
 
-		return nil, tagRow{ID: int(made.Answer.Id), Label: made.Answer.Label, Unused: true}, nil
+		return nil, tagRow{ID: int(made.Id), Label: made.Label, Unused: true}, nil
 	})
 
 	add(r, writeTool, &mcp.Tool{

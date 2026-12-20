@@ -2,6 +2,8 @@
 
 package prowlarr
 
+import "github.com/katbyte/pandorest/client"
+
 // Command is the "Command" schema.
 type Command struct {
 	ClientUserAgent     string         `json:"clientUserAgent,omitempty"`
@@ -16,4 +18,23 @@ type Command struct {
 	SuppressMessages    bool           `json:"suppressMessages"`
 	Trigger             CommandTrigger `json:"trigger,omitempty"`
 	UpdateScheduledTask bool           `json:"updateScheduledTask"`
+
+	// Extra holds the keys the record has beyond the fields above, read and written with the rest; a key a field has is the
+	// field's. A number read is a json.Number, so it is written back as it came.
+	Extra map[string]any `json:"-" pandorest:"extra"`
+}
+
+// MarshalJSON writes the record's fields and its Extra keys.
+func (m Command) MarshalJSON() ([]byte, error) {
+	type plain Command
+
+	return client.MarshalExtra(plain(m), m.Extra)
+}
+
+// UnmarshalJSON reads the record's fields, and the keys no field has into Extra.
+func (m *Command) UnmarshalJSON(data []byte) (err error) {
+	type plain Command
+	m.Extra, err = client.UnmarshalExtra(data, (*plain)(m))
+
+	return err
 }

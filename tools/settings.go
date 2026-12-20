@@ -35,7 +35,7 @@ type settingsSection struct {
 // sectionOf makes a section of one of the SDK's settings resources: read into
 // a map so a setting can be named, and written back through the resource so a
 // value of the wrong kind is refused before anything is sent.
-func sectionOf[T any](name, about string, get func(context.Context) (*T, error), put func(context.Context, int, T) error) settingsSection {
+func sectionOf[T any](name, about string, get func(context.Context) (T, error), put func(context.Context, int, T) error) settingsSection {
 	return settingsSection{
 		name: name, about: about, names: slices.DeleteFunc(client.Names[T](), func(n string) bool { return n == "id" }),
 		read: func(ctx context.Context) (map[string]any, error) {
@@ -67,27 +67,24 @@ func (r *registry) settingsSections() []settingsSection {
 
 	return []settingsSection{
 		sectionOf("host", "how Prowlarr is reached and who may sign in, its own proxy, its logs, backups, history clean-up and updates",
-			func(ctx context.Context) (*prowlarr.HostConfigResource, error) {
-				res, err := pc.GetConfigHost(ctx)
-				return res.Answer, err
+			func(ctx context.Context) (prowlarr.HostConfigResource, error) {
+				return client.Record(pc.GetConfigHost(ctx))
 			},
 			func(ctx context.Context, id int, v prowlarr.HostConfigResource) error {
 				_, err := pc.PutConfigHostById(ctx, id, v)
 				return err
 			}),
 		sectionOf("ui", "how the web interface shows dates and times, its language and its theme",
-			func(ctx context.Context) (*prowlarr.UiConfigResource, error) {
-				res, err := pc.GetConfigUi(ctx)
-				return res.Answer, err
+			func(ctx context.Context) (prowlarr.UiConfigResource, error) {
+				return client.Record(pc.GetConfigUi(ctx))
 			},
 			func(ctx context.Context, id int, v prowlarr.UiConfigResource) error {
 				_, err := pc.PutConfigUiById(ctx, id, v)
 				return err
 			}),
 		sectionOf("development", "what Prowlarr's logs record beyond the usual: each indexer's answers, its SQL, and how many log files it keeps",
-			func(ctx context.Context) (*prowlarr.DevelopmentConfigResource, error) {
-				res, err := pc.GetConfigDevelopment(ctx)
-				return res.Answer, err
+			func(ctx context.Context) (prowlarr.DevelopmentConfigResource, error) {
+				return client.Record(pc.GetConfigDevelopment(ctx))
 			},
 			func(ctx context.Context, id int, v prowlarr.DevelopmentConfigResource) error {
 				_, err := pc.PutConfigDevelopmentById(ctx, id, v)

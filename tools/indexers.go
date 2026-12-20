@@ -223,14 +223,14 @@ func registerIndexerTools(r *registry) {
 			out.Message, _ = json.Marshal(i.Message)
 		}
 		if i.DownloadClientId > 0 {
-			dc, clientErr := pc.GetDownloadClientById(ctx, i.DownloadClientId)
+			dc, clientErr := client.Record(pc.GetDownloadClientById(ctx, i.DownloadClientId))
 			switch {
 			case client.IsNotFound(clientErr):
 				out.DownloadClient = fmt.Sprintf("id %d, which no longer exists", i.DownloadClientId)
 			case clientErr != nil:
 				return nil, getOut{}, clientErr
 			default:
-				out.DownloadClient = dc.Answer.Name
+				out.DownloadClient = dc.Name
 			}
 		}
 		proxies, err := pc.GetIndexerProxy(ctx)

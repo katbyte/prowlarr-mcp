@@ -9,6 +9,7 @@ import (
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -131,19 +132,17 @@ func registerDownloadClientTools(r *registry) {
 		}
 		made, err := forcedAdd(in.Force,
 			func(on bool) { c.Enable = new(on) },
-			func() (*prowlarr.DownloadClientResource, error) {
-				res, addErr := pc.PostDownloadClient(ctx, *c, in.Force)
-				return res.Answer, addErr
+			func() (prowlarr.DownloadClientResource, error) {
+				return client.Record(pc.PostDownloadClient(ctx, *c, in.Force))
 			},
-			func(created *prowlarr.DownloadClientResource) (*prowlarr.DownloadClientResource, error) {
+			func(created prowlarr.DownloadClientResource) (prowlarr.DownloadClientResource, error) {
 				c.Id = created.Id
-				res, saveErr := pc.PutDownloadClientById(ctx, created.Id, *c, true)
-				return res.Answer, saveErr
+				return client.Record(pc.PutDownloadClientById(ctx, created.Id, *c, true))
 			})
 		if err != nil {
 			return nil, downloadClientRow{}, saveError("the download client", err)
 		}
-		row, err := project(ctx, made)
+		row, err := project(ctx, &made)
 
 		return nil, row, err
 	})
@@ -173,13 +172,9 @@ func registerDownloadClientTools(r *registry) {
 		unlock := editing[prowlarr.DownloadClientResource](r, int(found.Id), false)
 		defer unlock()
 
-		read, err := pc.GetDownloadClientById(ctx, found.Id)
+		c, err := client.Record(pc.GetDownloadClientById(ctx, found.Id))
 		if err != nil {
 			return nil, downloadClientRow{}, err
-		}
-		c := read.Answer
-		if c == nil {
-			return nil, downloadClientRow{}, errEmptyAnswer
 		}
 
 		if in.Name != "" {
@@ -194,11 +189,11 @@ func registerDownloadClientTools(r *registry) {
 		if err := prowlarr.SetFields(c.Fields, in.Settings); err != nil {
 			return nil, downloadClientRow{}, fmt.Errorf("%s: %w", c.Name, err)
 		}
-		res, err := pc.PutDownloadClientById(ctx, c.Id, *c, in.Force)
+		saved, err := client.Record(pc.PutDownloadClientById(ctx, c.Id, c, in.Force))
 		if err != nil {
 			return nil, downloadClientRow{}, saveError(c.Name, err)
 		}
-		row, err := project(ctx, res.Answer)
+		row, err := project(ctx, &saved)
 
 		return nil, row, err
 	})

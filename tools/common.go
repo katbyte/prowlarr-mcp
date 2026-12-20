@@ -108,9 +108,6 @@ func sameURL(a, b string) bool {
 // fields (baseUrl, apiKey, torrentBaseSettings.seedRatio...), each marked with
 // how private its value is.
 
-// errEmptyAnswer is Prowlarr answering a read or a create with no record in it, which leaves nothing to send back or to name.
-var errEmptyAnswer = errors.New("the answer from Prowlarr had nothing in it")
-
 // secretNames are the settings a definition names that hold a credential.
 // Prowlarr marks the privacy of its native indexers' fields, but a catalogue
 // definition's own settings (a password, a cookie, an API key, a 2FA code)
@@ -398,15 +395,12 @@ func (r *registry) resolveTags(ctx context.Context, refs []string, create bool) 
 				slices.Sort(have)
 				return nil, fmt.Errorf("no tag %q (have: %s)", ref, strings.Join(have, ", "))
 			}
-			made, err := r.client.PostTag(ctx, prowlarr.TagResource{Label: strings.ToLower(ref)})
+			made, err := client.Record(r.client.PostTag(ctx, prowlarr.TagResource{Label: strings.ToLower(ref)}))
 			if err != nil {
 				return nil, fmt.Errorf("creating tag %q: %w", ref, err)
 			}
-			if made.Answer == nil {
-				return nil, fmt.Errorf("creating tag %q: %w", ref, errEmptyAnswer)
-			}
-			id = made.Answer.Id
-			res.Answer = append(res.Answer, *made.Answer)
+			id = made.Id
+			res.Answer = append(res.Answer, made)
 		}
 		if !slices.Contains(out, id) {
 			out = append(out, id)
@@ -484,20 +478,19 @@ func (r *registry) runCommand(ctx context.Context, name string, fields map[strin
 	if err != nil {
 		return commandOut{}, err
 	}
-	res, err := r.client.PostCommand(ctx, raw)
+	cmd, err := client.Record(r.client.PostCommand(ctx, raw))
 	if err != nil {
 		return commandOut{}, fmt.Errorf("queueing %s: %w", name, err)
 	}
-	cmd := res.Answer
 	if wait <= 0 {
-		return projectCommand(cmd), nil
+		return projectCommand(&cmd), nil
 	}
 
 	got, err := r.client.WaitForCommand(ctx, cmd.Id, wait)
 	if got.Answer != nil {
-		cmd = got.Answer
+		cmd = *got.Answer
 	}
-	out := projectCommand(cmd)
+	out := projectCommand(&cmd)
 
 	switch {
 	case err == nil, errors.Is(err, client.ErrCommandRunning):

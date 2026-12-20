@@ -9,6 +9,7 @@ import (
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -76,21 +77,20 @@ func registerCommandTools(r *registry) {
 		ID int `json:"id" jsonschema:"the command's id, from command_list"`
 	},
 	) (*mcp.CallToolResult, cancelOut, error) {
-		got, err := pc.GetCommandById(ctx, in.ID)
+		c, err := client.Record(pc.GetCommandById(ctx, in.ID))
 		if err != nil {
 			return nil, cancelOut{}, fmt.Errorf("no command %d: %w", in.ID, err)
 		}
-		c := got.Answer
 		switch {
 		case commandDone(c.Status):
-			return nil, cancelOut{}, fmt.Errorf("command %d (%s) has already %s: there is nothing to cancel", c.Id, projectCommand(c).Name, c.Status)
+			return nil, cancelOut{}, fmt.Errorf("command %d (%s) has already %s: there is nothing to cancel", c.Id, projectCommand(&c).Name, c.Status)
 		case c.Status == prowlarr.CommandStatusStarted:
-			return nil, cancelOut{}, fmt.Errorf("command %d (%s) has started, and Prowlarr only cancels one still queued", c.Id, projectCommand(c).Name)
+			return nil, cancelOut{}, fmt.Errorf("command %d (%s) has started, and Prowlarr only cancels one still queued", c.Id, projectCommand(&c).Name)
 		}
 		if _, err := pc.DeleteCommandById(ctx, c.Id); err != nil {
-			return nil, cancelOut{}, fmt.Errorf("cancelling command %d (%s), which may have started in the meantime: %w", c.Id, projectCommand(c).Name, err)
+			return nil, cancelOut{}, fmt.Errorf("cancelling command %d (%s), which may have started in the meantime: %w", c.Id, projectCommand(&c).Name, err)
 		}
-		out := projectCommand(c)
+		out := projectCommand(&c)
 		out.Status = string(prowlarr.CommandStatusCancelled)
 
 		return nil, cancelOut{Cancelled: out}, nil
@@ -110,7 +110,7 @@ func registerCommandTools(r *registry) {
 		Wait int `json:"wait,omitempty" jsonschema:"seconds to wait for it to answer again, default 60"`
 	},
 	) (*mcp.CallToolResult, restartOut, error) {
-		before, err := pc.GetSystemStatus(ctx)
+		before, err := client.Record(pc.GetSystemStatus(ctx))
 		if err != nil {
 			return nil, restartOut{}, err
 		}
@@ -134,11 +134,11 @@ func registerCommandTools(r *registry) {
 				return nil, out, ctx.Err()
 			case <-time.After(commandPoll):
 			}
-			now, err := pc.GetSystemStatus(ctx)
-			if err != nil || now.Answer.StartTime.Equal(before.Answer.StartTime.Time) {
+			now, err := client.Record(pc.GetSystemStatus(ctx))
+			if err != nil || now.StartTime.Equal(before.StartTime.Time) {
 				continue
 			}
-			out.Restarted, out.StartTime, out.Version = true, shownTime(now.Answer.StartTime), now.Answer.Version
+			out.Restarted, out.StartTime, out.Version = true, shownTime(now.StartTime), now.Version
 			break
 		}
 		out.Waited = int(time.Since(began).Seconds())

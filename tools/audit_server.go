@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -95,11 +96,11 @@ func registerServerAudits(r *registry, t *auditTable) {
 		if err != nil {
 			return auditOut{}, err
 		}
-		host, err := s.r.client.GetConfigHost(ctx)
+		host, err := client.Record(s.r.client.GetConfigHost(ctx))
 		if err != nil {
 			return auditOut{}, err
 		}
-		interval := max(host.Answer.BackupInterval, 1)
+		interval := max(host.BackupInterval, 1)
 		if len(backups) == 0 {
 			out.report(finding{
 				Subject: "backups", Kind: "backup", Problem: "no_backup",

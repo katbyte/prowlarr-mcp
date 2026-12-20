@@ -10,6 +10,7 @@ import (
 	"github.com/katbyte/go-kt/text"
 
 	"github.com/katbyte/go-kt/version"
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/tools"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -141,26 +142,25 @@ Needs no server: it reports what would be registered, not what a server accepts.
 			cmd.SilenceUsage = true
 			out := cmd.OutOrStdout()
 
-			client, err := GetFlags().NewClient()
+			pc, err := GetFlags().NewClient()
 			if err != nil {
 				return err
 			}
 
-			st, err := client.GetSystemStatus(cmd.Context())
+			s, err := client.Record(pc.GetSystemStatus(cmd.Context()))
 			if err != nil {
 				return err
 			}
-			idx, err := client.GetIndexer(cmd.Context())
+			idx, err := pc.GetIndexer(cmd.Context())
 			if err != nil {
 				return err
 			}
-			apps, err := client.GetApplications(cmd.Context())
+			apps, err := pc.GetApplications(cmd.Context())
 			if err != nil {
 				return err
 			}
 
-			s := st.Answer
-			_, _ = fmt.Fprintf(out, "%s %s on %s %s at %s\n", s.AppName, s.Version, s.OsName, s.OsVersion, client.Client.BaseURL)
+			_, _ = fmt.Fprintf(out, "%s %s on %s %s at %s\n", s.AppName, s.Version, s.OsName, s.OsVersion, pc.Client.BaseURL)
 			for _, i := range idx.Answer {
 				state := "enabled"
 				if i.Enable == nil || !*i.Enable {
