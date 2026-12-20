@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 (2026-12-20)
+
+### Changed
+
+- **Built on pandorest 0.17.1.** Nothing changes for the tools or the Go client.
+
 ## 0.8.0 (2026-12-20)
 
 ### Added
