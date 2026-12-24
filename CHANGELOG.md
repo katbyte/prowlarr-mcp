@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A mistyped settings line is no longer logged.** The error names the file, not the line, which may hold a key.
+
 ## 0.8.1 (2026-12-20)
 
 ### Changed

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"io"
 	"log"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/katbyte/go-kt/clog"
 	"github.com/katbyte/go-kt/httpc"
 	"github.com/katbyte/pandorest/client"
 	"github.com/spf13/cobra"
@@ -303,5 +305,35 @@ func TestConfigFlagNamingNoFileIsAnError(t *testing.T) {
 	}
 	if err := loadConfig(); err == nil || !strings.Contains(err.Error(), "reading the settings file") || !strings.Contains(err.Error(), "no-such-file") {
 		t.Errorf("a named file that is not there = %v", err)
+	}
+}
+
+// A line the settings file's reader cannot read is said to be wrong without being repeated, whether the file was found or named: it may be the
+// one holding the API key.
+func TestABadConfigLineIsNotRepeated(t *testing.T) {
+	const key = "Q_CFNjTuj7aj-not-a-real-token"
+	const bad = "SERVER=" + testServer + "\nauth-token=" + key + "\n"
+
+	var logged bytes.Buffer
+	was := clog.Log.Out
+	clog.Log.SetOutput(&logged)
+	t.Cleanup(func() { clog.Log.SetOutput(was) })
+
+	home := t.TempDir()
+	write(t, home, bad)
+	load(t, home, t.TempDir())
+	if said := logged.String(); !strings.Contains(said, filepath.Join(home, ".prowlarr-mcp")) || !strings.Contains(said, "each line is NAME=value") || strings.Contains(said, key) {
+		t.Errorf("logged %q", said)
+	}
+
+	named := filepath.Join(t.TempDir(), "settings")
+	if err := os.WriteFile(named, []byte(bad), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+	t.Setenv(configEnv, named)
+	if err := loadConfig(); err == nil || !strings.Contains(err.Error(), "each line is NAME=value") || strings.Contains(err.Error(), key) {
+		t.Errorf("a named file: %v", err)
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/katbyte/go-kt/clog"
@@ -118,7 +119,7 @@ func loadConfig() error {
 	if path := configPath(); path != "" {
 		viper.SetConfigFile(path)
 		if err := viper.ReadInConfig(); err != nil {
-			return fmt.Errorf("reading the settings file %s (--config / %s): %w", path, configEnv, err)
+			return fmt.Errorf("reading the settings file %s (--config / %s): %s", path, configEnv, unquoted(err))
 		}
 	} else {
 		viper.SetConfigName(".prowlarr-mcp")
@@ -130,7 +131,7 @@ func loadConfig() error {
 		}
 		if err := viper.ReadInConfig(); err != nil {
 			if _, ok := errors.AsType[viper.ConfigFileNotFoundError](err); !ok {
-				clog.Log.Errorf("Error reading config file: %v", err)
+				clog.Log.Errorf("Error reading config file %s: %s", viper.ConfigFileUsed(), unquoted(err))
 			}
 		}
 	}
@@ -200,4 +201,17 @@ func (f *FlagData) ToolOptions() tools.Options {
 		Allow:        f.AllowTools,
 		Deny:         f.DenyTools,
 	}
+}
+
+// aLine is how a config file's reader quotes a line it cannot read, which may be the one holding the API key.
+var aLine = regexp.MustCompile("line `[^`]*`")
+
+// unquoted is why a config file could not be read, without the line it could not read: the error says that line whole.
+func unquoted(err error) string {
+	said := err.Error()
+	if !aLine.MatchString(said) {
+		return said
+	}
+
+	return aLine.ReplaceAllString(said, "a line") + ": each line is NAME=value, a setting of two words written as the environment writes it, as AUTH_TOKEN"
 }
