@@ -30,6 +30,9 @@ type Options struct {
 	// profiles, proxies, download clients, notifications, saved filters and
 	// backups. Off unless the operator opts in.
 	EnableDelete bool
+	// Ask has the person at the client say yes to each call of a tool that changes or deletes before it runs. It loads no tool itself, and cannot
+	// go with ReadOnly, as there would be nothing to ask about.
+	Ask bool
 	// Toolsets, when set, restricts registration to the named groups (see
 	// Toolsets). "core" is always included, so a set can be asked for on its
 	// own.
@@ -140,6 +143,8 @@ type registry struct {
 	opts   Options
 	// tools holds every tool queued, made when the first is (see queued)
 	tools *mcpregistry.Registry
+	// asked is each tool's own say over one call before the person is asked about it (--ask), added as the tool is (see beforeAsk)
+	asked map[string]sayBeforeAsk
 	// locks keep the calls of one turn from undoing each other (see
 	// locks.go): a set of this server's own
 	locks lock.Set
@@ -249,6 +254,7 @@ var toolHints = map[string]mcpregistry.Hints{
 // when the first tool is.
 func (r *registry) queued() *mcpregistry.Registry {
 	if r.tools == nil {
+		r.asked = map[string]sayBeforeAsk{}
 		r.tools = mcpregistry.New(mcpregistry.Config{
 			Toolsets:  Toolsets,
 			Essential: EssentialTools,
@@ -265,6 +271,10 @@ func (r *registry) queued() *mcpregistry.Registry {
 			// a tool's schemas are built on its first call, so an idle server holds a fraction of the memory; serve makes the server with
 			// server.FixedTools to match
 			SchemasOnFirstCall: true,
+			// a call without confirm changes nothing, so with --ask it is not put to the person; server_settings_edit waits for confirm on some
+			// calls only, and says which (beforeAsk)
+			Confirm:   "confirm",
+			BeforeAsk: r.asked,
 		})
 	}
 
@@ -312,6 +322,7 @@ func (o *Options) selection() mcpregistry.Selection {
 	return mcpregistry.Selection{
 		ReadOnly:     o.ReadOnly,
 		EnableDelete: o.EnableDelete,
+		Ask:          o.Ask,
 		Toolsets:     o.Toolsets,
 		Allow:        o.Allow,
 		Deny:         o.Deny,

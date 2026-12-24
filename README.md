@@ -58,6 +58,7 @@ There are 75 tools, 83 with the ones that delete. They cover indexers, applicati
 - **Names work everywhere.** A tool takes a thing's name or its id.
 - **Lists page the same way,** with `limit` and `offset`.
 - **A delete asks first.** Without `confirm` nothing changes, and the answer says what would be lost.
+- **`--ask` asks you.** Each call of a tool that changes or deletes then waits for your yes at the client.
 - **The default is small.** Six read-only tools load unless `PROWLARR_TOOLSETS` asks for more. `curation` loads every audit and what fixes its findings; `all` loads everything.
 
 The full list, the toolsets and how to allow or deny single tools are in [docs/tools.md](docs/tools.md).

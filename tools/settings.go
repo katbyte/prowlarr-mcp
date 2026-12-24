@@ -276,6 +276,7 @@ func registerSettingsTools(r *registry) {
 
 		return nil, out, nil
 	})
+	r.beforeAsk("server_settings_edit", settingsAsked)
 }
 
 // sameJSON reports whether two values are the same once written as JSON,

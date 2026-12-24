@@ -74,6 +74,7 @@ Needs no server: it reports what would be registered, not what a server accepts.
   prowlarr-mcp tools --toolsets all         # every tool
   prowlarr-mcp tools --toolsets curation    # audits and the tools that fix what they find
   prowlarr-mcp tools --read-only            # only the tools that never change state
+  prowlarr-mcp tools --toolsets all --ask   # every tool but the deletes, each that changes asking first
   prowlarr-mcp tools -q                     # names only`,
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
@@ -83,6 +84,9 @@ Needs no server: it reports what would be registered, not what a server accepts.
 			quiet, _ := cmd.Flags().GetBool("quiet")
 
 			f := GetFlags()
+			if err := f.CheckAsk(); err != nil {
+				return err
+			}
 			list, err := tools.Describe(f.ToolOptions())
 			if err != nil {
 				return err
@@ -100,10 +104,19 @@ Needs no server: it reports what would be registered, not what a server accepts.
 				byset[t.Toolset] = append(byset[t.Toolset], t)
 			}
 			counts := map[string]int{}
+			asks := 0
 			for _, t := range list {
 				counts[t.Kind]++
+				if t.Asks {
+					asks++
+				}
 			}
 
+			// a tool that asks the person first says so beside its kind
+			width := 6
+			if asks > 0 {
+				width = 12
+			}
 			for _, set := range toolsetOrder {
 				in := byset[set]
 				if len(in) == 0 {
@@ -111,11 +124,18 @@ Needs no server: it reports what would be registered, not what a server accepts.
 				}
 				_, _ = fmt.Fprintf(out, "\n%s (%d)\n", set, len(in))
 				for _, t := range in {
-					_, _ = fmt.Fprintf(out, "  %-32s %-6s %s\n", t.Name, t.Kind, text.FirstSentence(t.Description))
+					kind := t.Kind
+					if t.Asks {
+						kind += ", asks"
+					}
+					_, _ = fmt.Fprintf(out, "  %-32s %-*s %s\n", t.Name, width, kind, text.FirstSentence(t.Description))
 				}
 			}
 			_, _ = fmt.Fprintf(out, "\n%d tools: %d read, %d write, %d delete\n",
 				len(list), counts["read"], counts["write"], counts["delete"])
+			if asks > 0 {
+				_, _ = fmt.Fprintf(out, "%d ask the person at the client before each call (--ask)\n", asks)
+			}
 			if !f.EnableDelete {
 				_, _ = fmt.Fprintln(out, "delete tools are hidden; --enable-delete registers them")
 			}

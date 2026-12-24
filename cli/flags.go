@@ -24,6 +24,7 @@ type FlagData struct {
 	CertificateFingerprint string   `mapstructure:"certificate-fingerprint"`
 	ReadOnly               bool     `mapstructure:"read-only"`
 	EnableDelete           bool     `mapstructure:"enable-delete"`
+	Ask                    bool     `mapstructure:"ask"`
 	Toolsets               []string `mapstructure:"toolsets"`
 	AllowTools             []string `mapstructure:"allow-tools"`
 	DenyTools              []string `mapstructure:"deny-tools"`
@@ -39,6 +40,7 @@ var envNames = map[string]string{ //nolint:gosec // G101: these are env var name
 	"certificate-fingerprint": "PROWLARR_CERTIFICATE_FINGERPRINT",
 	"read-only":               "PROWLARR_READ_ONLY",
 	"enable-delete":           "PROWLARR_ENABLE_DELETE",
+	"ask":                     "PROWLARR_ASK",
 	"toolsets":                "PROWLARR_TOOLSETS",
 	"allow-tools":             "PROWLARR_ALLOW_TOOLS",
 	"deny-tools":              "PROWLARR_DENY_TOOLS",
@@ -59,6 +61,7 @@ func configureFlags(root *cobra.Command) error {
 	pflags.String("certificate-fingerprint", "", "for a Prowlarr on https with a certificate of its own: trust only the certificate with this SHA-256 fingerprint, whatever name is on it")
 	pflags.Bool("read-only", false, "register only tools that never change Prowlarr's state")
 	pflags.Bool("enable-delete", false, "register the tools that delete indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups")
+	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, and run it only on a yes. It loads no tool itself: the deletes still need --enable-delete, and it cannot go with --read-only. A client that cannot ask is refused those calls")
 	pflags.StringSlice("toolsets", nil, "groups of tools to register: all, core (default), curation, setup, grab, admin, or a resource family like indexer (core is always included)")
 	pflags.StringSlice("allow-tools", nil, "register these tools as well as the toolsets asked for, or only these when no toolset is: names, prefix globs like indexer_*, or the essential preset")
 	pflags.StringSlice("deny-tools", nil, "never register these tools, whatever asked for them: names or prefix globs like *_delete")
@@ -185,6 +188,15 @@ func (f *FlagData) NewClient() (*prowlarr.Client, error) {
 // everything.
 var DefaultToolsets = []string{"core"}
 
+// CheckAsk refuses --ask beside --read-only: with no tool that changes or deletes there is nothing to ask about.
+func (f *FlagData) CheckAsk() error {
+	if f.Ask && f.ReadOnly {
+		return errors.New("--ask asks before each call of a tool that changes or deletes, and --read-only loads none: drop --read-only to be asked about writes, or drop --ask")
+	}
+
+	return nil
+}
+
 // ToolOptions maps the flags onto the tool registration options. The default
 // toolsets are for a binary told nothing about which tools it is to serve:
 // an allow list with no toolsets beside it is only the tools it names.
@@ -197,6 +209,7 @@ func (f *FlagData) ToolOptions() tools.Options {
 	return tools.Options{
 		ReadOnly:     f.ReadOnly,
 		EnableDelete: f.EnableDelete,
+		Ask:          f.Ask,
 		Toolsets:     sets,
 		Allow:        f.AllowTools,
 		Deny:         f.DenyTools,

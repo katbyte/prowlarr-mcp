@@ -143,6 +143,7 @@ func TestEnvironmentBindings(t *testing.T) {
 		{"PROWLARR_CERTIFICATE_FINGERPRINT", "AB:CD", func(f *FlagData) bool { return f.CertificateFingerprint == "AB:CD" }},
 		{"PROWLARR_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
 		{"PROWLARR_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
+		{"PROWLARR_ASK", on, func(f *FlagData) bool { return f.Ask }},
 		{"PROWLARR_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
 		{"PROWLARR_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.AuthToken == "bearer" }},
 		{"PROWLARR_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.AllowNoAuth }},

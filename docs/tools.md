@@ -29,6 +29,8 @@ Tools are named resource-first (`indexer_*`, `app_*`, `audit_*`, `server_*`...) 
 
 The eight tools that delete (`indexer_delete`, `app_delete`, `profile_delete`, `proxy_delete`, `downloadclient_delete`, `notification_delete`, `filter_delete` and `backup_delete`) are only registered when `--enable-delete` / `PROWLARR_ENABLE_DELETE` is set, and each still asks for `confirm`. `--read-only` registers the 48 read tools and nothing else, so a write tool is absent from `tools/list` rather than refused when called.
 
+With `--ask` / `PROWLARR_ASK`, each call of a tool that changes or deletes runs only when the person at the client says yes. A call that only shows what it would do is not asked about. It loads no tool itself, and a client that cannot ask is refused those calls.
+
 ## Choosing which tools load
 
 **The default is `core`: six read-only tools, about 1,300 tokens.** The whole surface is around 15,000 tokens of tool definitions before anyone asks a question, which is a poor way to spend a client's context by default. `--toolsets` / `PROWLARR_TOOLSETS` loads the groups a session actually needs, and `core` comes along with whatever else is asked for, because nothing else can find an indexer or read the history.

@@ -11,6 +11,7 @@ All options can be passed as command-line flags, environment variables, or via a
 | `PROWLARR_CERTIFICATE_FINGERPRINT` | `--certificate-fingerprint` | for a Prowlarr on `https` with a certificate of its own: trust only the certificate with this SHA-256 fingerprint, whatever name is on it |
 | `PROWLARR_READ_ONLY` | `--read-only` | register only tools that never change Prowlarr's state |
 | `PROWLARR_ENABLE_DELETE` | `--enable-delete` | register the eight tools that delete: indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups |
+| `PROWLARR_ASK` | `--ask` | ask the person at the client before each call of a tool that changes or deletes; not with `--read-only` |
 | `PROWLARR_TOOLSETS` | `--toolsets` | groups of tools to register, default `core`: `all`, `core`, `curation`, `setup`, `grab`, `admin`, or a resource family like `indexer` (`core` is always included) |
 | `PROWLARR_ALLOW_TOOLS` | `--allow-tools` | register these tools as well as the toolsets asked for, or only these when no toolset is (names, `indexer_*` globs, or `essential`) |
 | `PROWLARR_DENY_TOOLS` | `--deny-tools` | never register these tools, whatever asked for them (names or globs such as `*_delete`) |

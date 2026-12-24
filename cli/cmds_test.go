@@ -135,6 +135,28 @@ func TestToolsCommandToolsets(t *testing.T) {
 	}
 }
 
+// --ask marks each tool that changes as asking first and loads none itself, and beside --read-only it is refused, as nothing is left to ask about.
+//
+//nolint:paralleltest // viper is global state; Make mutates it
+func TestToolsCommandWithAsk(t *testing.T) {
+	out, err := run(t, "tools", "--toolsets", "all", "--ask")
+	if err != nil {
+		t.Fatalf("tools --toolsets all --ask: %v", err)
+	}
+	if !strings.Contains(out, "write, asks") || strings.Contains(out, "read, asks") || strings.Contains(out, "indexer_delete") || !strings.Contains(out, "ask the person at the client before each call (--ask)") {
+		t.Errorf("--ask did not mark the tools that change, and those alone:\n%s", out)
+	}
+
+	out, err = run(t, "tools", "--toolsets", "all", "--ask", "--enable-delete")
+	if err != nil || !strings.Contains(out, "delete, asks") {
+		t.Errorf("--ask --enable-delete did not mark the deletes: %v\n%s", err, out)
+	}
+
+	if _, err := run(t, "tools", "--ask", "--read-only"); err == nil || !strings.Contains(err.Error(), "--read-only loads none") {
+		t.Errorf("--ask beside --read-only: %v, want it refused", err)
+	}
+}
+
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestToolsCommandRejectsAnUnknownToolset(t *testing.T) {
 	_, err := run(t, "tools", "--toolsets", "nope")
