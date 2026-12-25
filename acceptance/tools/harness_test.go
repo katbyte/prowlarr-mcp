@@ -142,7 +142,7 @@ func start() error {
 	if built, err = buildBinary(context.Background(), scratch); err != nil {
 		return err
 	}
-	cmd, stderr := built.commandIn(context.Background(), scratch, nil, "serve", "--toolsets", "all", "--enable-delete")
+	cmd, stderr := built.commandIn(context.Background(), scratch, nil, "serve", "--toolsets", "all", "--enable-write", "--enable-delete")
 	session, err := mcp.NewClient(&mcp.Implementation{Name: "acceptance", Version: "0"}, nil).Connect(context.Background(), &mcp.CommandTransport{Command: cmd}, nil)
 	if err != nil {
 		return fmt.Errorf("starting prowlarr-mcp: %w\n%s", err, stderr)

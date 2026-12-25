@@ -18,7 +18,7 @@ func TestCommandCancelOnlyWhatIsQueued(t *testing.T) {
 	for _, id := range []string{"3", "4", "5"} {
 		f.answerOK("DELETE /api/v1/command/"+id, map[string]any{})
 	}
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "command_cancel", map[string]any{"id": 3})
 	cancelled := objectOf(out["cancelled"])
@@ -46,7 +46,7 @@ func TestCommandList(t *testing.T) {
 		map[string]any{"id": 2, "commandName": "Backup", "status": "started", "trigger": "manual", "queued": "2026-10-01T00:05:00Z"},
 		map[string]any{"id": 3, "commandName": "Application Indexer Sync", "status": "queued", "trigger": "manual", "queued": "2026-10-01T00:06:00Z"},
 	})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "command_list", nil)
 	rows := listOf(out["commands"])
@@ -75,7 +75,7 @@ func TestServerRestartWaitsForANewStart(t *testing.T) {
 
 	f := newFakeServer(t)
 	f.answerOK("POST /api/v1/system/restart", map[string]any{"restarting": true})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	// it comes back after a moment, as a later start
 	var once sync.Once

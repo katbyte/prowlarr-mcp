@@ -15,7 +15,7 @@ func TestBackupRestoreAsksFirst(t *testing.T) {
 		map[string]any{"id": 10, "name": "new.zip", "type": "manual", "time": "2026-10-01T00:00:00Z", "size": 200},
 	})
 	f.answerOK("POST /api/v1/system/backup/restore/9", map[string]any{"restartRequired": true})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "backup_restore", map[string]any{"backup": "old.zip"})
 	overwrites := listOf(out["overwrites"])

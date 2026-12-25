@@ -124,7 +124,7 @@ func TestASettingThatIsACredentialInItselfIsNotShown(t *testing.T) {
 		torznab(1, "Mouse", "private", setting("mamId", "textbox", "mam-session-id"), setting("twoFactorAuthCode", "textbox", "two-factor-code"), setting("apiPath", "textbox", "/api")),
 		map[string]any{"id": 2, "name": "Feed", "implementation": "TorrentRssIndexer", "definitionName": "TorrentRssIndexer", "protocol": "torrent", "privacy": "private", "enable": true, "priority": 25, "appProfileId": 1, "tags": []int{}, "added": "2020-01-01T00:00:00Z", "fields": []any{setting("baseUrl", "textbox", "https://feed.invalid/rss.php?passkey=feed-pass-key&cat=5")}},
 	})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	answers := map[string]map[string]any{
 		"notification_list": mustCall(t, cs, "notification_list", map[string]any{}),

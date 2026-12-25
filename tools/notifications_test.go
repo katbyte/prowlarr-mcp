@@ -34,7 +34,7 @@ func TestNotificationAdd(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/notification/schema", []any{discord(0, "")})
 	f.answer("POST /api/v1/notification", discord(6, "Alerts", "health_issue", "health_restored"))
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "notification_add", map[string]any{"kind": "discord", "name": "Alerts", "on": []string{"health_issue", "health_restored"}, "settings": map[string]any{"webHookUrl": "https://discord.invalid/hook"}, "health_warnings": true})
 	on := listOf(out["on"])
@@ -80,7 +80,7 @@ func TestNotificationAddForced(t *testing.T) {
 	f.answer("GET /api/v1/notification/schema", []any{discord(0, "")})
 	f.answer("POST /api/v1/notification", discord(6, "Discord"))
 	f.answer("PUT /api/v1/notification/6", discord(6, "Discord", "grab"))
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	mustCall(t, cs, "notification_add", map[string]any{"kind": "Discord", "on": []string{"grab"}, "force": true})
 	var created, updated prowlarr.NotificationResource
@@ -106,7 +106,7 @@ func TestNotificationEdit(t *testing.T) {
 	f.answer("GET /api/v1/notification", []any{discord(6, "Alerts", "grab", "health_issue")})
 	f.answer("GET /api/v1/notification/6", discord(6, "Alerts", "grab", "health_issue"))
 	f.answer("PUT /api/v1/notification/6", discord(6, "Alerts", "health_issue", "health_restored"))
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	sentAfter := func(args map[string]any) prowlarr.NotificationResource {
 		t.Helper()
@@ -147,7 +147,7 @@ func TestNotificationTestEveryOneWhenOneCannotBeSent(t *testing.T) {
 	refused := map[string]any{"message": "One or more errors occurred. (Connection refused)"}
 	f.answerStatus("POST /api/v1/notification/testall", http.StatusInternalServerError, refused)
 	f.answerStatus("POST /api/v1/notification/test", http.StatusInternalServerError, refused)
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "notification_test", nil)
 	rows := listOf(out["results"])

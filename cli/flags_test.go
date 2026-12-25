@@ -66,14 +66,14 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 		return out
 	}
 
-	if got := names(FlagData{AllowTools: []string{editTool}}); !slices.Equal(got, []string{editTool}) {
+	if got := names(FlagData{EnableWrite: true, AllowTools: []string{editTool}}); !slices.Equal(got, []string{editTool}) {
 		t.Errorf("--allow-tools indexer_edit registered %v, want that tool alone", got)
 	}
 
 	core := slices.Clone(tools.Toolsets[coreSet])
 	slices.Sort(core)
 	want := slices.Sorted(slices.Values(append(slices.Clone(core), editTool)))
-	if got := names(FlagData{Toolsets: []string{coreSet}, AllowTools: []string{editTool}}); !slices.Equal(got, want) {
+	if got := names(FlagData{EnableWrite: true, Toolsets: []string{coreSet}, AllowTools: []string{editTool}}); !slices.Equal(got, want) {
 		t.Errorf("--toolsets core --allow-tools indexer_edit registered %v, want core and the edit", got)
 	}
 
@@ -83,13 +83,13 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 	}
 
 	// an allow list lets nothing past the gates
-	if got := names(FlagData{AllowTools: []string{deleteTool, editTool, listTool}, ReadOnly: true}); !slices.Equal(got, []string{listTool}) {
-		t.Errorf("a read-only allow list registered %v, want the one read tool it names", got)
+	if got := names(FlagData{AllowTools: []string{deleteTool, editTool, listTool}}); !slices.Equal(got, []string{listTool}) {
+		t.Errorf("an allow list with writes off registered %v, want the one read tool it names", got)
 	}
-	if got := names(FlagData{AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{listTool}) {
+	if got := names(FlagData{EnableWrite: true, AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{listTool}) {
 		t.Errorf("an allow list naming a delete tool, with deletes off, registered %v", got)
 	}
-	if got := names(FlagData{AllowTools: []string{deleteTool, listTool}, EnableDelete: true}); !slices.Equal(got, []string{deleteTool, listTool}) {
+	if got := names(FlagData{EnableWrite: true, EnableDelete: true, AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{deleteTool, listTool}) {
 		t.Errorf("an allow list naming a delete tool, with deletes on, registered %v", got)
 	}
 }
@@ -98,9 +98,9 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 func TestExplicitToolsetsOverrideTheDefault(t *testing.T) {
 	t.Parallel()
 
-	f := FlagData{Toolsets: []string{"all"}, EnableDelete: true, ReadOnly: true, AllowTools: []string{"a"}, DenyTools: []string{"b"}}
+	f := FlagData{Toolsets: []string{"all"}, EnableWrite: true, EnableDelete: true, AllowTools: []string{"a"}, DenyTools: []string{"b"}}
 	opts := f.ToolOptions()
-	if !opts.EnableDelete || !opts.ReadOnly || len(opts.Allow) != 1 || len(opts.Deny) != 1 {
+	if !opts.EnableDelete || !opts.EnableWrite || len(opts.Allow) != 1 || len(opts.Deny) != 1 {
 		t.Errorf("options lost a flag: %+v", opts)
 	}
 	got, err := tools.Describe(tools.Options{Toolsets: opts.Toolsets})

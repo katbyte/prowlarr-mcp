@@ -23,6 +23,7 @@ type FlagData struct {
 	Token                  string   `mapstructure:"token"`
 	CertificateFingerprint string   `mapstructure:"certificate-fingerprint"`
 	ReadOnly               bool     `mapstructure:"read-only"`
+	EnableWrite            bool     `mapstructure:"enable-write"`
 	EnableDelete           bool     `mapstructure:"enable-delete"`
 	Ask                    bool     `mapstructure:"ask"`
 	Toolsets               []string `mapstructure:"toolsets"`
@@ -39,6 +40,7 @@ var envNames = map[string]string{ //nolint:gosec // G101: these are env var name
 	"token":                   "PROWLARR_TOKEN",
 	"certificate-fingerprint": "PROWLARR_CERTIFICATE_FINGERPRINT",
 	"read-only":               "PROWLARR_READ_ONLY",
+	"enable-write":            "PROWLARR_ENABLE_WRITE",
 	"enable-delete":           "PROWLARR_ENABLE_DELETE",
 	"ask":                     "PROWLARR_ASK",
 	"toolsets":                "PROWLARR_TOOLSETS",
@@ -58,9 +60,10 @@ func configureFlags(root *cobra.Command) error {
 	pflags.StringP("server", "s", "", "Prowlarr's url, e.g. http://nas:9696 (with its URL base, if it has one)")
 	pflags.StringP("token", "t", "", "Prowlarr's API key (consider exporting to PROWLARR_TOKEN instead)")
 	pflags.String("certificate-fingerprint", "", "for a Prowlarr on https with a certificate of its own: trust only the certificate with this SHA-256 fingerprint, whatever name is on it")
-	pflags.Bool("read-only", false, "register only tools that never change Prowlarr's state")
-	pflags.Bool("enable-delete", false, "register the tools that delete indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups")
-	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, and run it only on a yes. It loads no tool itself: the deletes still need --enable-delete, and it cannot go with --read-only. A client that cannot ask is refused those calls")
+	pflags.Bool("enable-write", false, "register the tools that change something; without it every tool only reads")
+	pflags.Bool("enable-delete", false, "register the tools that delete indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups; needs --enable-write")
+	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, refusing a client that cannot ask; needs --enable-write")
+	pflags.Bool("read-only", false, "register only tools that never change anything: the default, said out loud, and refused beside --enable-write or --ask")
 	pflags.StringSlice("toolsets", nil, "groups of tools to register: all, core (default), curation, setup, grab, admin, or a resource family like indexer (core is always included)")
 	pflags.StringSlice("allow-tools", nil, "register these tools as well as the toolsets asked for, or only these when no toolset is: names, prefix globs like indexer_*, or the essential preset")
 	pflags.StringSlice("deny-tools", nil, "never register these tools, whatever asked for them: names or prefix globs like *_delete")
@@ -176,10 +179,15 @@ func (f *FlagData) NewClient() (*prowlarr.Client, error) {
 // context on by default. Ask for more with --toolsets, or --toolsets all for everything.
 var DefaultToolsets = []string{"core"}
 
-// CheckAsk refuses --ask beside --read-only: with no tool that changes or deletes there is nothing to ask about.
-func (f *FlagData) CheckAsk() error {
-	if f.Ask && f.ReadOnly {
-		return errors.New("--ask asks before each call of a tool that changes or deletes, and --read-only loads none: drop --read-only to be asked about writes, or drop --ask")
+// check refuses flags that cannot go together, before anything is served or listed. A session only reads unless --enable-write says otherwise, so
+// --read-only says what is already so, and is taken because the other katbyte MCP servers are started with it: beside --enable-write or --ask it is a
+// contradiction.
+func (f *FlagData) check() error {
+	if f.ReadOnly && f.EnableWrite {
+		return errors.New("--read-only and --enable-write contradict each other: give one")
+	}
+	if f.ReadOnly && f.Ask {
+		return errors.New("--read-only and --ask contradict each other: give one")
 	}
 
 	return nil
@@ -194,7 +202,7 @@ func (f *FlagData) ToolOptions() tools.Options {
 	}
 
 	return tools.Options{
-		ReadOnly:     f.ReadOnly,
+		EnableWrite:  f.EnableWrite,
 		EnableDelete: f.EnableDelete,
 		Ask:          f.Ask,
 		Toolsets:     sets,

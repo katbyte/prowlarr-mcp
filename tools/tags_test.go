@@ -13,7 +13,7 @@ func TestTagEditRenames(t *testing.T) {
 	f.answer("GET /api/v1/tag", []any{map[string]any{"id": 1, "label": "tv"}, map[string]any{"id": 2, "label": "films"}})
 	f.answer("GET /api/v1/tag/detail", []any{map[string]any{"id": 1, "label": "shows"}, map[string]any{"id": 2, "label": "films"}})
 	f.answer("PUT /api/v1/tag/1", map[string]any{"id": 1, "label": "shows"})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "tag_edit", map[string]any{"tag": "TV", "label": " Shows "})
 	sent := f.sent("PUT /api/v1/tag/1")

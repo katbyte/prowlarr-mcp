@@ -18,7 +18,7 @@ func TestFilterCreateChecksWhatItSaves(t *testing.T) {
 
 	f := newFakeServer(t)
 	f.answer("POST /api/v1/customfilter", privateFilter(8, "Private", "indexerIndex"))
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	conditions := []any{map[string]any{"key": "privacy", "type": "equal", "value": "private"}}
 	out := mustCall(t, cs, "filter_create", map[string]any{"label": " Private ", "page": "indexerindex", "filters": conditions})
@@ -62,7 +62,7 @@ func TestFilterEditAndList(t *testing.T) {
 	f.answer("GET /api/v1/customfilter", []any{privateFilter(8, "Private", "indexerIndex"), privateFilter(9, "Private", "history"), privateFilter(10, "Failed", "history")})
 	f.answer("GET /api/v1/customfilter/10", privateFilter(10, "Failed", "history"))
 	f.answer("PUT /api/v1/customfilter/10", privateFilter(10, "Failures", "history"))
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "filter_list", map[string]any{"page": "history"})
 	if rows := listOf(out["filters"]); num(t, out["total"], "total") != 2 || len(rows) != 2 {

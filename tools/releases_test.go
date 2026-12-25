@@ -24,7 +24,7 @@ func TestReleaseGrabOneOrSeveral(t *testing.T) {
 		map[string]any{"id": 2, "indexerId": 1, "date": "2026-10-10T00:00:02Z", "eventType": "releaseGrabbed", "data": map[string]any{"grabTitle": "Second.Show.S01E02"}},
 		map[string]any{"id": 1, "indexerId": 1, "date": "2026-10-10T00:00:01Z", "eventType": "releaseGrabbed", "data": map[string]any{"grabTitle": "First.Show.S01E01"}},
 	})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "release_grab", map[string]any{"indexer": "Site", "guid": "g1"})
 	if grabbed := listOf(out["grabbed"]); len(grabbed) != 1 || grabbed[0] != "Second.Show.S01E02" || len(f.requested("POST /api/v1/search")) != 1 || len(f.requested("POST /api/v1/search/bulk")) != 0 {
@@ -67,7 +67,7 @@ func TestReleaseDownloadAttachesTheTorrent(t *testing.T) {
 		w.Header().Set("Content-Disposition", `attachment; filename="Some.Show.S01E01.torrent"`)
 		_, _ = w.Write([]byte(torrent))
 	})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	// a release no search has turned up is not fetched
 	if msg := callError(t, cs, "release_download", map[string]any{"indexer": "Site", "guid": "g1"}); !strings.Contains(msg, "release_search") || len(f.requested("GET /api/v1/indexer/1/download")) != 0 {
@@ -125,7 +125,7 @@ func TestReleaseDownloadWithoutAFileToAttach(t *testing.T) {
 		http.Redirect(w, r, f.srv.URL+"/site/file.torrent?passkey=SITEKEY", http.StatusMovedPermanently)
 	})
 	f.handle("GET /api/v1/indexer/3/download", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(make([]byte, maxDownload+1)) })
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	mustCall(t, cs, "release_search", map[string]any{"query": "show"})
 
 	res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{Name: "release_download", Arguments: map[string]any{"indexer": "Site", "guid": "g1"}})
@@ -166,7 +166,7 @@ func TestReleaseDownloadNamesTheFile(t *testing.T) {
 		_, _ = w.Write([]byte("d4:infod4:name4:showee"))
 	})
 	f.handle("GET /api/v1/indexer/2/download", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, magnet, http.StatusMovedPermanently) })
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	mustCall(t, cs, "release_search", map[string]any{"query": "show"})
 
 	// the guid is taken with the space a careless copy leaves around it
@@ -207,7 +207,7 @@ func TestReleaseDownloadRefusals(t *testing.T) {
 		_, _ = w.Write(make([]byte, maxDownload+1))
 	})
 	f.answerStatus("GET /api/v1/indexer/3/download", http.StatusInternalServerError, map[string]any{"message": "the site did not answer"})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	mustCall(t, cs, "release_search", map[string]any{"query": "show"})
 
 	if msg := callError(t, cs, "release_download", map[string]any{"indexer": "Nobody", "guid": "g1"}); !strings.Contains(msg, "Nobody") {

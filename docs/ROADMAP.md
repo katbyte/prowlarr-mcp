@@ -26,7 +26,8 @@ Design rules, in priority order:
 
 ## Guarded
 
-- The eight tools that delete (`indexer_delete`, `app_delete`, `profile_delete`, `proxy_delete`, `downloadclient_delete`, `notification_delete`, `filter_delete`, `backup_delete`) are only registered when `--enable-delete` (`PROWLARR_ENABLE_DELETE`) is set, and each asks for `confirm`.
+- Every tool only reads unless `--enable-write` (`PROWLARR_ENABLE_WRITE`) is set.
+- The eight tools that delete (`indexer_delete`, `app_delete`, `profile_delete`, `proxy_delete`, `downloadclient_delete`, `notification_delete`, `filter_delete`, `backup_delete`) are only registered when `--enable-delete` (`PROWLARR_ENABLE_DELETE`) is set beside it, and each asks for `confirm`.
 - `backup_restore` asks for `confirm` and says what it writes over.
 - `server_settings_edit` asks for `confirm` before it changes the port, the address, the URL base, SSL, the API key, or how and as whom anyone signs in: a wrong value there cuts prowlarr-mcp off from Prowlarr, and nothing here can put it back.
 

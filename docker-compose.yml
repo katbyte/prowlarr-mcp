@@ -33,5 +33,5 @@ services:
       - "PROWLARR_LISTEN=:8080"
       - "PROWLARR_LOG=INFO"
       # - "PROWLARR_TOOLSETS=curation"  # the audits and everything that fixes what they find; default core
-      # - "PROWLARR_READ_ONLY=true"     # only register tools that never change server state
-      # - "PROWLARR_ENABLE_DELETE=true" # opt in to indexer_delete, app_delete and the other deletes
+      # - "PROWLARR_ENABLE_WRITE=true"  # register the tools that change something; every tool only reads without it
+      # - "PROWLARR_ENABLE_DELETE=true" # opt in to indexer_delete, app_delete and the other deletes; needs PROWLARR_ENABLE_WRITE

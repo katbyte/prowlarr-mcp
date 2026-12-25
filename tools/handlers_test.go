@@ -337,7 +337,7 @@ func TestAuditVIPExpiredAndUnreadable(t *testing.T) {
 		torznab(4, "Garbled", "private", vipField("next tuesday")),
 		torznab(5, "None", "private"),
 	})
-	out := mustCall(t, session(t, f, Options{}), "audit_vip", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_vip", nil)
 	if got, want := problems(t, out), []string{"Garbled/vip_unreadable", "Gone/vip_expired", "Soon/vip_expiring"}; !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
@@ -362,7 +362,7 @@ func TestAuditFailingHeldBack(t *testing.T) {
 		"indexerId": 1, "eventType": "indexerQuery", "successful": false, "date": time.Now().UTC().Format(time.RFC3339),
 		"data": map[string]string{"url": "https://broken.example/api?t=search&apikey=SECRET&q=x"},
 	}})
-	out := mustCall(t, session(t, f, Options{}), "audit_failing", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_failing", nil)
 	detail := detailOf(t, out, "Broken", "held_back_after_failures")
 	if !strings.Contains(detail, "(3 days)") || !strings.Contains(detail, "REDACTED") || strings.Contains(detail, "SECRET") {
 		t.Errorf("detail = %q", detail)
@@ -389,7 +389,7 @@ func TestAuditUnreliableKindsAndOrder(t *testing.T) {
 		stat(3, "Fine", map[string]any{"numberOfQueries": 100, "numberOfFailedQueries": 1}),
 		stat(4, "Quiet", map[string]any{"numberOfQueries": 2, "numberOfFailedQueries": 2}),
 	}})
-	out := mustCall(t, session(t, f, Options{}), "audit_unreliable", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_unreliable", nil)
 	order := found(t, out)
 	// worst first: half of Logins' requests failed, a fifth of Grabs'; Quiet has too few requests to judge, Fine too few failures
 	if want := []string{"Logins/logins_failing", "Grabs/grabs_failing"}; !slices.Equal(order, want) {
@@ -410,7 +410,7 @@ func TestAuditSlowQueriesAndGrabs(t *testing.T) {
 		stat(1, "Sluggish", map[string]any{"numberOfQueries": 50, "averageResponseTime": 9000, "numberOfGrabs": 3, "averageGrabResponseTime": 12000}),
 		stat(2, "Snappy", map[string]any{"numberOfQueries": 50, "averageResponseTime": 300}),
 	}})
-	out := mustCall(t, session(t, f, Options{}), "audit_slow", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_slow", nil)
 	if got, want := problems(t, out), []string{"Sluggish/slow_grabs", "Sluggish/slow_queries"}; !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
@@ -429,7 +429,7 @@ func TestAuditUnusedAgesAndWindows(t *testing.T) {
 	f.answer("GET /api/v1/indexerstats", map[string]any{"indexers": []any{
 		stat(2, "Busy", map[string]any{"numberOfQueries": 50}),
 	}})
-	out := mustCall(t, session(t, f, Options{}), "audit_unused", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_unused", nil)
 	if got, want := problems(t, out), []string{"Busy/never_grabbed", "Idle/never_queried"}; !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
@@ -441,7 +441,7 @@ func TestAuditUnusedAgesAndWindows(t *testing.T) {
 		t.Errorf("note = %v", out["note"])
 	}
 	// judged from the day it was added, once it is old enough
-	out = mustCall(t, session(t, f, Options{}), "audit_unused", map[string]any{"min_age_days": 1})
+	out = mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_unused", map[string]any{"min_age_days": 1})
 	if !strings.Contains(detailOf(t, out, "Young", "never_queried"), "in 2 days") {
 		t.Errorf("young detail = %q", detailOf(t, out, "Young", "never_queried"))
 	}
@@ -462,7 +462,7 @@ func TestAuditLimitsNearAndHourly(t *testing.T) {
 	f.answer("GET /api/v1/indexerstats", map[string]any{"indexers": []any{
 		stat(1, "Capped", map[string]any{"numberOfQueries": 6, "numberOfRssQueries": 3, "numberOfGrabs": 4}),
 	}})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	out := mustCall(t, cs, "audit_limits", nil)
 	if got, want := problems(t, out), []string{"Capped/grab_limit_near", "Capped/query_limit_near"}; !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
@@ -483,7 +483,7 @@ func TestAuditLimitsNearAndHourly(t *testing.T) {
 			map[string]any{"name": "baseSettings.queryLimit", "value": 9, "type": "number"},
 			map[string]any{"name": "baseSettings.grabLimit", "value": 4, "type": "number"}),
 	})
-	out = mustCall(t, session(t, f, Options{}), "audit_limits", nil)
+	out = mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_limits", nil)
 	if got, want := problems(t, out), []string{"Capped/grab_limit_reached", "Capped/query_limit_reached"}; !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
@@ -518,7 +518,7 @@ func TestAuditAppsCanned(t *testing.T) {
 	})
 	f.answer("GET /api/v1/health", []any{map[string]any{"source": "ApplicationStatusCheck", "type": "warning", "message": "Applications unavailable due to failures: Paused"}})
 	want := []string{"Empty/no_sync_categories", "Paused/failing", "Paused/sync_disabled", "Sonarr Again/duplicate"}
-	if got := problems(t, mustCall(t, session(t, f, Options{}), "audit_apps", nil)); !slices.Equal(got, want) {
+	if got := problems(t, mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_apps", nil)); !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
 }
@@ -551,7 +551,7 @@ func TestAuditDefinitionsCanned(t *testing.T) {
 		map[string]any{"name": "Mirror", "implementation": "Cardigann", "definitionName": "mirror"},
 	})
 	f.answer("GET /api/v1/health", []any{map[string]any{"source": "OutdatedDefinitionCheck", "type": "warning", "message": "Indexers are obsolete or have been updated: Old Site. Obsolete and/or changed indexers"}})
-	out := mustCall(t, session(t, f, Options{}), "audit_definitions", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_definitions", nil)
 	want := []string{"Mirror/unlisted_url", "Moved/retired_url", "Old Site/definition_notice", "Old Site/definition_obsolete", "Vanished/definition_gone"}
 	if got := problems(t, out); !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
@@ -575,7 +575,7 @@ func TestAuditDownloadClientsCanned(t *testing.T) {
 	})
 	f.answer("GET /api/v1/health", []any{map[string]any{"source": "DownloadClientStatusCheck", "type": "warning", "message": "Download clients are unavailable due to failures: SAB"}})
 	want := []string{"Hole/blackhole_takes_no_usenet", "Pinned/pinned_client_missing", "SAB/client_failing"}
-	if got := problems(t, mustCall(t, session(t, f, Options{}), "audit_download_clients", nil)); !slices.Equal(got, want) {
+	if got := problems(t, mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_download_clients", nil)); !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
 }
@@ -591,7 +591,7 @@ func TestAuditTagsAndProfilesCanned(t *testing.T) {
 	})
 	f.answer("GET /api/v1/applications", []any{app(7, "Radarr 4K", "Radarr", "http://r:7878", "http://p:9696", "fullSync", []int{2000}, []int{2, 3})})
 	f.answer("GET /api/v1/indexer", []any{torznab(1, "Films", "private")})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	if got, want := problems(t, mustCall(t, cs, "audit_tags", nil)), []string{"4k/app_tag_matches_nothing", "stray/tag_unused"}; !slices.Equal(got, want) {
 		t.Errorf("tags = %v, want %v", got, want)
 	}
@@ -612,7 +612,7 @@ func TestAuditAllCanned(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/indexer", []any{torznab(1, "A", "private"), torznab(2, "A Copy", "private")})
 	f.answer("GET /api/v1/indexer/schema", []any{})
-	out := mustCall(t, session(t, f, Options{}), "audit_all", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "audit_all", nil)
 	rows, ok := out["audits"].([]any)
 	if !ok || len(rows) != 18 {
 		t.Fatalf("audits = %v", out["audits"])
@@ -648,7 +648,7 @@ func TestServerInfoReportsItsOwnBuild(t *testing.T) {
 		map[string]any{"source": "AllowedHostsCheck", "type": "warning", "message": "Allowed Hosts is not configured"},
 		map[string]any{"source": "IndexerStatusCheck", "type": "error", "message": "Indexers unavailable due to failures: On"},
 	})
-	out := mustCall(t, session(t, f, Options{}), "server_info", nil)
+	out := mustCall(t, session(t, f, Options{EnableWrite: true}), "server_info", nil)
 	if out["version"] != "2.6.5.5623" || out["indexers"] != float64(2) || out["indexers_enabled"] != float64(1) || out["indexers_failing"] != float64(1) {
 		t.Errorf("server_info = %v", out)
 	}
@@ -683,7 +683,7 @@ func TestIndexerEditSendsTheWholeIndexer(t *testing.T) {
 	f.answer("GET /api/v1/indexer", []any{idx})
 	f.answer("GET /api/v1/indexer/4", idx)
 	f.answer("PUT /api/v1/indexer/4", idx)
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	mustCall(t, cs, "indexer_edit", map[string]any{"indexer": "edit me", "priority": 10, "seed_ratio": 1.5, "settings": map[string]any{"baseSettings.limitsUnit": "hour"}})
 	sent := f.sent("PUT /api/v1/indexer/4")
@@ -726,7 +726,7 @@ func TestIndexerAddForced(t *testing.T) {
 	made["enable"], made["added"] = false, "2026-09-19T12:00:00Z"
 	f.answer("POST /api/v1/indexer", made)
 	f.answer("PUT /api/v1/indexer/7", torznab(7, "Generic Torznab", "private"))
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	mustCall(t, cs, "indexer_add", map[string]any{"definition": "Generic Torznab", "base_url": "https://down.example/", "force": true})
 	var posted, put prowlarr.IndexerResource

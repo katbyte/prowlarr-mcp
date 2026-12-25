@@ -22,7 +22,7 @@ func TestOutsideTextIsCleanedAndWhatIsHandedBackIsNot(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/search", []map[string]any{{"guid": guid, "title": name, "indexer": "Site", "indexerId": 1, "protocol": "torrent", "size": 1, "seeders": 1}})
 	f.answer("GET /api/v1/log", map[string]any{"page": 1, "pageSize": 200, "totalRecords": 1, "records": []map[string]any{{"time": "2026-10-10T00:00:00Z", "level": "warn", "logger": "Torznab", "message": "Site said: do\u200bthis\tnow", "exception": "Boom\u202e: gone\nat X"}}})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "release_search", map[string]any{"query": "show"})
 	rows := listOf(out["releases"])

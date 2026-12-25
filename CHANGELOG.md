@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- **Every tool only reads unless `--enable-write` is given.** Add `PROWLARR_ENABLE_WRITE=true` to keep the writes; `--enable-delete` and `--ask` need it too.
+
 ### Added
 
 - **`--ask` asks you before each change.** Each call of a tool that changes or deletes runs only on your yes at the client.

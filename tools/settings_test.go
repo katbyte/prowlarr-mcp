@@ -22,7 +22,7 @@ func TestServerSettingsShowNoCredentials(t *testing.T) {
 	f.answer("GET /api/v1/config/host", hostSettings())
 	f.answer("GET /api/v1/config/ui", map[string]any{"id": 1, "theme": "auto", "firstDayOfWeek": 0})
 	f.answer("GET /api/v1/config/development", map[string]any{"id": 1, "logRotate": 50, "consoleLogLevel": ""})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "server_settings", nil)
 	raw, err := json.Marshal(out)
@@ -64,7 +64,7 @@ func TestServerSettingsEditSendsTheWholeSection(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/config/host", hostSettings())
 	f.answer("PUT /api/v1/config/host/1", hostSettings())
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	// the canned server answers the section as it was whatever it is sent, which is a server that took the change and did not keep it: said as such,
 	// read back, rather than reported as changed
@@ -112,7 +112,7 @@ func TestServerSettingsEditAsksBeforeCuttingItselfOff(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/config/host", hostSettings())
 	f.answer("PUT /api/v1/config/host/1", hostSettings())
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	args := map[string]any{"section": "host", "settings": map[string]any{"port": 9797, "apiKey": "ffffffffffffffff", "logLevel": "debug"}}
 	out := mustCall(t, cs, "server_settings_edit", args)

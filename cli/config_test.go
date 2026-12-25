@@ -138,6 +138,7 @@ func TestEnvironmentBindings(t *testing.T) {
 		{"PROWLARR_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
 		{"PROWLARR_CERTIFICATE_FINGERPRINT", "AB:CD", func(f *FlagData) bool { return f.CertificateFingerprint == "AB:CD" }},
 		{"PROWLARR_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
+		{"PROWLARR_ENABLE_WRITE", on, func(f *FlagData) bool { return f.EnableWrite }},
 		{"PROWLARR_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
 		{"PROWLARR_ASK", on, func(f *FlagData) bool { return f.Ask }},
 		{"PROWLARR_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
@@ -212,15 +213,15 @@ func TestNewClientTrustsACertificateByItsFingerprint(t *testing.T) {
 	}
 }
 
-// A settings file spells a setting the way the environment does, less the prefix: READ_ONLY for --read-only. viper matches a key only when it is
+// A settings file spells a setting the way the environment does, less the prefix: ENABLE_WRITE for --enable-write. viper matches a key only when it is
 // spelled as the flag is, so every two-word setting in a file was ignored without a word.
 func TestConfigFileTwoWordKeys(t *testing.T) {
 	home := t.TempDir()
-	write(t, home, "SERVER=http://from-home\nREAD_ONLY=true\nDENY_TOOLS=indexer_delete\nAUTH_TOKEN=from-home\n")
+	write(t, home, "SERVER=http://from-home\nENABLE_WRITE=true\nDENY_TOOLS=indexer_delete\nAUTH_TOKEN=from-home\n")
 
 	f := load(t, home, t.TempDir())
-	if !f.ReadOnly || len(f.DenyTools) != 1 || f.DenyTools[0] != "indexer_delete" || f.AuthToken != "from-home" {
-		t.Errorf("read only %v, deny %v, auth token %q: want each from the file", f.ReadOnly, f.DenyTools, f.AuthToken)
+	if !f.EnableWrite || len(f.DenyTools) != 1 || f.DenyTools[0] != "indexer_delete" || f.AuthToken != "from-home" {
+		t.Errorf("writes %v, deny %v, auth token %q: want each from the file", f.EnableWrite, f.DenyTools, f.AuthToken)
 	}
 
 	// and the environment still beats the file

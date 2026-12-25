@@ -18,7 +18,7 @@ func TestAuditNotificationsCanned(t *testing.T) {
 		discord(1, "Quiet"),
 		discord(2, "Grabs", "grab"),
 	})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	if got, want := problems(t, mustCall(t, cs, "audit_notifications", nil)), []string{"Quiet/sent_for_nothing", "notifications/no_health_notification"}; !slices.Equal(got, want) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
@@ -60,7 +60,7 @@ func TestAuditBackupsCanned(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/config/host", hostSettings())
 	f.answer("GET /api/v1/system/backup", []any{})
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 	if got, want := problems(t, mustCall(t, cs, "audit_backups", nil)), []string{"backups/no_backup"}; !slices.Equal(got, want) {
 		t.Errorf("with none = %v, want %v", got, want)
 	}

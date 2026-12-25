@@ -65,7 +65,7 @@ func TestAsk(t *testing.T) {
 			f.answer("GET /api/v1/tag", []any{map[string]any{"id": 1, "label": "tv"}})
 			f.answer("GET /api/v1/tag/detail", []any{map[string]any{"id": 1, "label": "shows"}})
 			f.answer("PUT /api/v1/tag/1", map[string]any{"id": 1, "label": "shows"})
-			cs, asked := askingSession(t, f, Options{Ask: true}, reply)
+			cs, asked := askingSession(t, f, Options{EnableWrite: true, Ask: true}, reply)
 
 			mustCall(t, cs, "tag_list", nil)
 			if got := asked(); len(got) != 0 {
@@ -101,7 +101,7 @@ func TestAskLeavesAPreviewAlone(t *testing.T) {
 	t.Parallel()
 
 	f := newFakeServer(t)
-	cs, asked := askingSession(t, f, Options{Ask: true, EnableDelete: true}, "decline")
+	cs, asked := askingSession(t, f, Options{EnableWrite: true, Ask: true, EnableDelete: true}, "decline")
 
 	mustCall(t, cs, "profile_delete", map[string]any{"profile": "Standard"})
 	mustCall(t, cs, "server_settings_edit", map[string]any{"section": "host", "settings": map[string]any{"port": 9797, "ApiKey": "ffffffffffffffff"}})
@@ -135,7 +135,7 @@ func TestAskNeedsAClientThatAsks(t *testing.T) {
 
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/tag", []any{map[string]any{"id": 1, "label": "tv"}})
-	cs := session(t, f, Options{Ask: true})
+	cs := session(t, f, Options{EnableWrite: true, Ask: true})
 
 	if msg := callError(t, cs, "tag_edit", map[string]any{"tag": "tv", "label": "shows"}); !strings.Contains(msg, "cannot ask its user") {
 		t.Errorf("a client that cannot ask was told %q", msg)

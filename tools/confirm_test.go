@@ -37,7 +37,7 @@ func TestADeleteChangesNothingWithoutConfirm(t *testing.T) {
 			f := newFakeServer(t)
 			f.answer(tc.list, tc.rows)
 			f.answerOK(tc.remove, map[string]any{})
-			cs := session(t, f, Options{EnableDelete: true})
+			cs := session(t, f, Options{EnableWrite: true, EnableDelete: true})
 
 			out := mustCall(t, cs, tc.tool, map[string]any{tc.arg: tc.name})
 			if out["would_delete"] != tc.name || out["deleted"] != nil {
@@ -70,11 +70,11 @@ func TestEveryListPagesAndEveryDeleteConfirms(t *testing.T) {
 	t.Parallel()
 
 	f := newFakeServer(t)
-	res, err := session(t, f, Options{EnableDelete: true}).ListTools(t.Context(), nil)
+	res, err := session(t, f, Options{EnableWrite: true, EnableDelete: true}).ListTools(t.Context(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	kinds := queuedTools(t, queuedFor(newTestClient(t), Options{EnableDelete: true}))
+	kinds := queuedTools(t, queuedFor(newTestClient(t), Options{EnableWrite: true, EnableDelete: true}))
 	properties := func(schema any) map[string]any {
 		raw, err := json.Marshal(schema)
 		if err != nil {
@@ -146,7 +146,7 @@ func TestAListAnswersAPageAndWhereItSits(t *testing.T) {
 		tags = append(tags, map[string]any{"id": i + 1, "label": label})
 	}
 	f.answer("GET /api/v1/tag/detail", tags)
-	cs := session(t, f, Options{})
+	cs := session(t, f, Options{EnableWrite: true})
 
 	out := mustCall(t, cs, "tag_list", map[string]any{"limit": 2, "offset": 2})
 	rows := listOf(out["tags"])
@@ -176,7 +176,7 @@ func TestSeveralIndexersAreDeletedAtOnce(t *testing.T) {
 	f := newFakeServer(t)
 	f.answer("GET /api/v1/indexer", []any{torznab(4, "Gone Soon", "private"), torznab(5, "Gone Too", "public")})
 	f.answerOK("DELETE /api/v1/indexer/bulk", map[string]any{})
-	cs := session(t, f, Options{EnableDelete: true})
+	cs := session(t, f, Options{EnableWrite: true, EnableDelete: true})
 
 	out := mustCall(t, cs, "indexer_delete", map[string]any{"indexers": []string{"Gone Soon", "Gone Too"}})
 	if out["would_delete"] != "Gone Soon, Gone Too" || out["deleted"] != nil || len(f.requested("DELETE /api/v1/indexer/bulk")) != 0 {
