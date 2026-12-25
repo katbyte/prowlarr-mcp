@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// A tag is renamed by sending its id with the new label, lower case; a label
-// another tag has is refused before anything is sent.
+// A tag is renamed by sending its id with the new label, lower case; a label another tag has is refused before anything is sent.
 func TestTagEditRenames(t *testing.T) {
 	t.Parallel()
 

@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// A restore changes nothing without confirm, says what it would write over,
-// and with confirm restores the backup named and says a restart is needed.
+// A restore changes nothing without confirm, says what it would write over, and with confirm restores the backup named and says a restart is needed.
 func TestBackupRestoreAsksFirst(t *testing.T) {
 	t.Parallel()
 

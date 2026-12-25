@@ -10,11 +10,9 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// settingsLookedAt is every setting that is text and is shown to a client, by
-// what it holds: each was looked at and is not a credential. A few can still
-// be private and are shown all the same, because what they are is the point
-// of showing a provider: the path of a webhook's address, an ntfy topic,
-// what a script is run with, the extra parameters of a search.
+// settingsLookedAt is every setting that is text and is shown to a client, by what it holds: each was looked at and is not a credential. A few can
+// still be private and are shown all the same, because what they are is the point of showing a provider: the path of a webhook's address, an ntfy
+// topic, what a script is run with, the extra parameters of a search.
 var settingsLookedAt = map[string][]string{
 	"an address or a part of one, shown without the values after its ?":        {"apiPath", "apiUrl", "api-url", "baseUrl", "clickUrl", "host", "port", "prowlarrUrl", "rpcPath", "server", "serverUrl", "url", "urlBase"},
 	"a folder, a file, or what one is called":                                  {"category", "definitionFile", "destination", "destinationDirectory", "directory", "magnetFileExtension", "nzbFolder", "path", "strmFolder", "torrentFolder", "tvDirectory"},
@@ -25,23 +23,18 @@ var settingsLookedAt = map[string][]string{
 	"the name it is known by to the other side, which is not what signs it in": {"appId"},
 }
 
-// plainTypes are the kinds of setting that cannot hold a credential: a
-// switch, a choice, a number and a note to the reader.
+// plainTypes are the kinds of setting that cannot hold a credential: a switch, a choice, a number and a note to the reader.
 var plainTypes = []string{"checkbox", "select", "number", "info"}
 
-// definitionSettings are the text settings of the catalogue's definitions,
-// which name their own and which Prowlarr marks as nothing: every one in the
-// 581 definitions of Prowlarr's definitions repository on 2026-10-09
-// (86f0afc), with whether it is a credential.
+// definitionSettings are the text settings of the catalogue's definitions, which name their own and which Prowlarr marks as nothing: every one in the
+// 581 definitions of Prowlarr's definitions repository on 2026-10-09 (86f0afc), with whether it is a credential.
 var definitionSettings = map[string]bool{
 	"username": true, "password": true, "cookie": true, "apikey": true, "passkey": true, "2facode": true, "2fa_code": true, "alt2fatoken": true, "pin": true, "user": true, "pass": true, "csrf_token": true, "passan": true, "staffpass": true,
 	"useragent": false, "apiurl": false, "api-url": false, "uploader": false, "thankyou": false, "audio_lang": false, "fansub_lang": false, "sub_lang": false, "group_id": false,
 }
 
-// Every setting Prowlarr declares is a credential that is hidden, a switch,
-// choice or number, or text whose name is among those looked at. The list is
-// what a real Prowlarr declares, kept current by the client suite, so a
-// setting a later release adds fails here until somebody has looked at it.
+// Every setting Prowlarr declares is a credential that is hidden, a switch, choice or number, or text whose name is among those looked at. The list
+// is what a real Prowlarr declares, kept current by the client suite, so a setting a later release adds fails here until somebody has looked at it.
 func TestEverySettingIsACredentialOrHasBeenLookedAt(t *testing.T) {
 	t.Parallel()
 
@@ -99,8 +92,7 @@ func TestEverySettingIsACredentialOrHasBeenLookedAt(t *testing.T) {
 	}
 }
 
-// provider is a canned notification of a kind, with its settings as a real
-// Prowlarr 2.6.5 declares them: none of these is marked as a credential.
+// provider is a canned notification of a kind, with its settings as a real Prowlarr 2.6.5 declares them: none of these is marked as a credential.
 func provider(id int, name, kind string, fields ...map[string]any) map[string]any {
 	all := make([]any, 0, len(fields))
 	for _, f := range fields {
@@ -114,12 +106,9 @@ func setting(name, kind string, value any) map[string]any {
 	return map[string]any{"name": name, "type": kind, "privacy": "normal", "value": value}
 }
 
-// Some settings are a credential in themselves and Prowlarr does not mark
-// them as one: whoever holds a Discord or Slack webhook's address can post
-// with it, an Apprise address carries the password of what it posts to, and
-// MyAnonamouse's id is its session. A list of headers is where a webhook's
-// token goes, and nothing in a list of pairs says which value is the secret.
-// None is shown; each is named as set. An address that is shown is shown
+// Some settings are a credential in themselves and Prowlarr does not mark them as one: whoever holds a Discord or Slack webhook's address can post
+// with it, an Apprise address carries the password of what it posts to, and MyAnonamouse's id is its session. A list of headers is where a webhook's
+// token goes, and nothing in a list of pairs says which value is the secret. None is shown; each is named as set. An address that is shown is shown
 // without the values after its "?", which is where a feed's passkey is.
 func TestASettingThatIsACredentialInItselfIsNotShown(t *testing.T) {
 	t.Parallel()

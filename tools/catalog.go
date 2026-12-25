@@ -16,17 +16,15 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The catalogue is every tracker Prowlarr can add: its native indexers, the
-// presets of the generic Newznab and Torznab ones, and the Cardigann
-// definitions it keeps up to date from its definitions repository - over six
-// hundred entries and several megabytes, rebuilt by Prowlarr on every read.
-// It changes when the definitions do, so a read is kept for a while.
+// The catalogue is every tracker Prowlarr can add: its native indexers, the presets of the generic Newznab and Torznab ones, and the Cardigann
+// definitions it keeps up to date from its definitions repository - over six hundred entries and several megabytes, rebuilt by Prowlarr on every
+// read. It changes when the definitions do, so a read is kept for a while.
 
 // catalogTTL is how long a read of the catalogue is kept.
 const catalogTTL = 10 * time.Minute
 
-// catalogCache is the catalogue as last read, shared by every call. Only what a listing shows is kept, a small part of each definition;
-// indexer_add reads it afresh.
+// catalogCache is the catalogue as last read, shared by every call. Only what a listing shows is kept, a small part of each definition; indexer_add
+// reads it afresh.
 type catalogCache struct {
 	mu      sync.Mutex
 	entries []catalogEntry
@@ -48,8 +46,7 @@ type catalogEntry struct {
 	cloudflare      bool
 }
 
-// catalog reads the catalogue, or answers the read kept from the last few
-// minutes.
+// catalog reads the catalogue, or answers the read kept from the last few minutes.
 func (r *registry) catalog(ctx context.Context) ([]catalogEntry, error) {
 	c := &r.catalogCache
 	c.mu.Lock()
@@ -86,16 +83,15 @@ func (r *registry) catalog(ctx context.Context) ([]catalogEntry, error) {
 	return c.entries, nil
 }
 
-// forgetCatalog drops the kept read, after something changed what it says
-// (an indexer added from it is listed as added).
+// forgetCatalog drops the kept read, after something changed what it says (an indexer added from it is listed as added).
 func (r *registry) forgetCatalog() {
 	r.catalogCache.mu.Lock()
 	r.catalogCache.entries = nil
 	r.catalogCache.mu.Unlock()
 }
 
-// nameCatalog names each entry as the catalogue and indexer_add do: its own name, and when two entries share one (a native indexer and a
-// definition of the same site), the implementation in brackets after it.
+// nameCatalog names each entry as the catalogue and indexer_add do: its own name, and when two entries share one (a native indexer and a definition
+// of the same site), the implementation in brackets after it.
 func nameCatalog(entries []catalogEntry) {
 	shared := map[string]int{}
 	for i := range entries {
@@ -110,8 +106,8 @@ func nameCatalog(entries []catalogEntry) {
 	}
 }
 
-// findCatalog picks a catalogue entry by the name the catalogue gives it, ignoring case, or by its definition name when that is unambiguous,
-// and answers where it is among the entries.
+// findCatalog picks a catalogue entry by the name the catalogue gives it, ignoring case, or by its definition name when that is unambiguous, and
+// answers where it is among the entries.
 func findCatalog(entries []catalogEntry, ref string) (int, error) {
 	ref = strings.TrimSpace(ref)
 	var byDefinition []int
@@ -156,8 +152,7 @@ func needs(e *prowlarr.IndexerResource) []string {
 	return out
 }
 
-// cloudflare reports whether a definition says the site sits behind
-// Cloudflare's challenge, which Prowlarr only gets through with FlareSolverr.
+// cloudflare reports whether a definition says the site sits behind Cloudflare's challenge, which Prowlarr only gets through with FlareSolverr.
 func cloudflare(fields []prowlarr.Field) bool {
 	return prowlarr.FieldNamed(fields, "info_flaresolverr") != nil
 }
@@ -337,9 +332,7 @@ func registerCatalogTools(r *registry) {
 				return client.Record(pc.PostIndexer(ctx, i, in.Force))
 			},
 			func(made prowlarr.IndexerResource) (prowlarr.IndexerResource, error) {
-				// the update writes back what it is sent, so it carries the
-				// date the create stamped rather than the catalogue entry's
-				// zero one
+				// the update writes back what it is sent, so it carries the date the create stamped rather than the catalogue entry's zero one
 				i.Id, i.Added = made.Id, made.Added
 				return client.Record(pc.PutIndexerById(ctx, made.Id, i, true))
 			})
@@ -389,8 +382,7 @@ func registerCatalogTools(r *registry) {
 	})
 }
 
-// categoryNames maps every standard category id to its name, subcategories
-// as "Parent/Child".
+// categoryNames maps every standard category id to its name, subcategories as "Parent/Child".
 func (r *registry) categoryNames(ctx context.Context) (map[int]string, error) {
 	res, err := r.client.GetIndexerCategories(ctx)
 	if err != nil {
@@ -411,8 +403,7 @@ func (r *registry) categoryNames(ctx context.Context) (map[int]string, error) {
 	return out, nil
 }
 
-// categoryIDs reads categories a caller gave as numbers or names ("5000",
-// "tv", "Movies/HD"), matched against the standard list.
+// categoryIDs reads categories a caller gave as numbers or names ("5000", "tv", "Movies/HD"), matched against the standard list.
 func (r *registry) categoryIDs(ctx context.Context, refs []string) ([]int, error) {
 	if len(refs) == 0 {
 		return nil, nil

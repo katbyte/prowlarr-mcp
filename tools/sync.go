@@ -9,25 +9,19 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// Which indexers reach which applications. Prowlarr keeps the answer to
-// itself (its map of synced indexers is not in the API), so it is worked out
-// here the way ApplicationService and each application decide it, from
-// Prowlarr's source:
+// Which indexers reach which applications. Prowlarr keeps the answer to itself (its map of synced indexers is not in the API), so it is worked out
+// here the way ApplicationService and each application decide it, from Prowlarr's source:
 //
 //   - the application syncs at all (its sync level is not disabled);
 //   - the indexer is enabled;
 //   - the application has no tags, or shares one with the indexer;
-//   - the indexer searches the way the application asks (Sonarr needs TV
-//     search or a plain search, Radarr movie search, Lidarr music, Readarr
-//     books; Whisparr, Mylar and LazyLibrarian take any);
-//   - the indexer carries at least one of the categories the application
-//     syncs.
+//   - the indexer searches the way the application asks (Sonarr needs TV search or a plain search, Radarr movie search, Lidarr music, Readarr books;
+//     Whisparr, Mylar and LazyLibrarian take any);
+//   - the indexer carries at least one of the categories the application syncs.
 //
-// The live suite proves this against what Prowlarr actually pushes to a fake
-// application.
+// The live suite proves this against what Prowlarr actually pushes to a fake application.
 
-// searchNeeds is the search an application needs an indexer to offer, beyond
-// a plain one: "" for none.
+// searchNeeds is the search an application needs an indexer to offer, beyond a plain one: "" for none.
 var searchNeeds = map[string]string{
 	"Sonarr":  "tv",
 	"Radarr":  "movie",
@@ -35,8 +29,7 @@ var searchNeeds = map[string]string{
 	"Readarr": "book",
 }
 
-// appCategories are the categories an application syncs: its sync
-// categories, and Sonarr's anime ones.
+// appCategories are the categories an application syncs: its sync categories, and Sonarr's anime ones.
 func appCategories(app *prowlarr.ApplicationResource) []int {
 	cats := prowlarr.FieldNumbers(app.Fields, "syncCategories")
 	for _, c := range prowlarr.FieldNumbers(app.Fields, "animeSyncCategories") {
@@ -49,8 +42,7 @@ func appCategories(app *prowlarr.ApplicationResource) []int {
 	return cats
 }
 
-// indexerCategories are every category an indexer carries, its
-// subcategories included.
+// indexerCategories are every category an indexer carries, its subcategories included.
 func indexerCategories(i *prowlarr.IndexerResource) []int {
 	if i.Capabilities == nil {
 		return nil
@@ -85,8 +77,7 @@ func searches(i *prowlarr.IndexerResource) map[string]bool {
 	return out
 }
 
-// syncVerdict says whether an indexer reaches an application, and if not,
-// why not.
+// syncVerdict says whether an indexer reaches an application, and if not, why not.
 type syncVerdict struct {
 	Synced bool
 	Reason string // the first rule the pair fails, in words; "" when synced
@@ -119,9 +110,8 @@ func syncs(app *prowlarr.ApplicationResource, idx *prowlarr.IndexerResource, tag
 	return syncVerdict{Synced: true}
 }
 
-// whyNothing says why an application receives none of the indexers, a clause
-// per rule they fail rather than one per indexer: which rule, how many, and
-// a few of their names.
+// whyNothing says why an application receives none of the indexers, a clause per rule they fail rather than one per indexer: which rule, how many,
+// and a few of their names.
 func whyNothing(app *prowlarr.ApplicationResource, byRule map[string][]string, tags map[prowlarr.TagID]string) string {
 	var parts []string
 	for _, rule := range sortedKeys(byRule) {
@@ -146,8 +136,7 @@ func whyNothing(app *prowlarr.ApplicationResource, byRule map[string][]string, t
 	return strings.Join(parts, "; ")
 }
 
-// topCategories are an indexer's top-level categories, 2000 for movies, 5000
-// for TV, the shortest honest summary of what it carries.
+// topCategories are an indexer's top-level categories, 2000 for movies, 5000 for TV, the shortest honest summary of what it carries.
 func topCategories(i *prowlarr.IndexerResource) []int {
 	if i.Capabilities == nil {
 		return nil
@@ -183,8 +172,7 @@ func searchList(have map[string]bool) string {
 	return strings.Join(out, ", ") + " search"
 }
 
-// categoryRanges writes a sorted list of categories compactly: 5000, 5010,
-// 5020 and 5030 are "5000-5030"; a gap of more than ten starts a new range.
+// categoryRanges writes a sorted list of categories compactly: 5000, 5010, 5020 and 5030 are "5000-5030"; a gap of more than ten starts a new range.
 func categoryRanges(cats []int) string {
 	if len(cats) == 0 {
 		return "none"

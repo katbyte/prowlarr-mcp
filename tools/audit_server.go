@@ -12,8 +12,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The audits of what keeps a setup safe rather than of the indexers: that
-// someone is told when something breaks, and that there is a way back.
+// The audits of what keeps a setup safe rather than of the indexers: that someone is told when something breaks, and that there is a way back.
 
 // registerServerAudits adds the notification and backup audits.
 func registerServerAudits(r *registry, t *auditTable) {
@@ -120,8 +119,7 @@ func registerServerAudits(r *registry, t *auditTable) {
 
 			return out, nil
 		}
-		// a scheduled backup is due every interval days; one later than
-		// that by a day has been missed
+		// a scheduled backup is due every interval days; one later than that by a day has been missed
 		age := time.Since(taken)
 		if allowed := time.Duration(interval+1) * 24 * time.Hour; age > allowed {
 			out.report(finding{

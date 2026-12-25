@@ -18,9 +18,8 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// Every GET Prowlarr documents, called with arguments from the fixtures, and
-// held to answering with something its model keeps. The sweep is pandorest's
-// (sweep), which says what a Case means.
+// Every GET Prowlarr documents, called with arguments from the fixtures, and held to answering with something its model keeps. The sweep is
+// pandorest's (sweep), which says what a Case means.
 func TestReadSweep(t *testing.T) {
 	need(t)
 
@@ -34,8 +33,7 @@ func TestReadSweep(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// a download link, as Prowlarr hands one to an application: its own
-	// download route, carrying the indexer's link and the file's name
+	// a download link, as Prowlarr hands one to an application: its own download route, carrying the indexer's link and the file's name
 	found, err := sdk.GetSearch(ctx, prowlarr.GetSearchOptions{Query: "dune", IndexerIds: []prowlarr.IndexerID{fx.torrent}, Limit: new(10)})
 	if err != nil || len(found.Answer) == 0 {
 		t.Fatalf("searching for something to download: %v", err)
@@ -46,8 +44,7 @@ func TestReadSweep(t *testing.T) {
 	}
 	download := map[string]any{"Link": link.Query().Get("link"), "File": link.Query().Get("file")}
 
-	// a command and a task to read back, a backup and a log file that exist,
-	// and releases for the update server to list
+	// a command and a task to read back, a backup and a log file that exist, and releases for the update server to list
 	command := finished(t)(sdk.CheckHealthAndWait(ctx, prowlarr.CheckHealthCommand{}, commandWait))
 
 	// queued the plain way, by a name in a body, which is how a task the server lists is run

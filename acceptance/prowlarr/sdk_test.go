@@ -22,8 +22,7 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// The calls the tools rely on, field by field, and the fixes the importer's
-// workarounds make, each proved against the server they were made for.
+// The calls the tools rely on, field by field, and the fixes the importer's workarounds make, each proved against the server they were made for.
 
 func TestSystem(t *testing.T) {
 	need(t)
@@ -67,8 +66,7 @@ func TestSystem(t *testing.T) {
 	}
 }
 
-// The creates answer 201 and the updates 202 (prowlarr-created-accepted),
-// and an update's id is an integer (prowlarr-put-id-integer).
+// The creates answer 201 and the updates 202 (prowlarr-created-accepted), and an update's id is an integer (prowlarr-put-id-integer).
 func TestIndexerWrites(t *testing.T) {
 	need(t)
 
@@ -160,8 +158,7 @@ func TestSearchAndGrab(t *testing.T) {
 	}
 }
 
-// The Newznab and Torznab feed Prowlarr serves the applications, and the
-// download link it hands them (prowlarr-undeclared-responses).
+// The Newznab and Torznab feed Prowlarr serves the applications, and the download link it hands them (prowlarr-undeclared-responses).
 func TestNewznabFeed(t *testing.T) {
 	need(t)
 
@@ -327,8 +324,7 @@ func TestTagsProfilesAndDetails(t *testing.T) {
 	}
 }
 
-// The settings sections are read whole and written back whole: a round trip
-// changes nothing, and an empty string survives it (WrittenWhole).
+// The settings sections are read whole and written back whole: a round trip changes nothing, and an empty string survives it (WrittenWhole).
 func TestConfigRoundTrips(t *testing.T) {
 	need(t)
 
@@ -336,10 +332,8 @@ func TestConfigRoundTrips(t *testing.T) {
 	if err != nil || host.Answer.Port != 9696 || host.Answer.ApiKey == "" {
 		t.Fatalf("host = %+v, %v", host.Answer, err)
 	}
-	// prowlarr-host-settings: the server sends the host names it answers to
-	// and the networks it trusts, which the document does not list. This
-	// container lets local addresses in unasked and starts with no allowed
-	// hosts, which Prowlarr reads back and then refuses to save, so the round
+	// prowlarr-host-settings: the server sends the host names it answers to and the networks it trusts, which the document does not list. This
+	// container lets local addresses in unasked and starts with no allowed hosts, which Prowlarr reads back and then refuses to save, so the round
 	// trip is refused as read and taken once the hosts are named
 	if host.Answer.AllowedHosts == "" {
 		if _, err := sdk.PutConfigHostById(ctx, 1, model(t, host.Answer)); client.StatusCode(err) != http.StatusBadRequest || !strings.Contains(err.Error(), "Allowed Hosts") {
@@ -486,10 +480,8 @@ func TestLogs(t *testing.T) {
 	}
 }
 
-// prowlarr-undeclared-write-responses: a provider's action answers JSON of
-// its own shape, the options a settings field offers. Every kind of provider
-// has the route, and an action the provider does not have answers an empty
-// object, still JSON.
+// prowlarr-undeclared-write-responses: a provider's action answers JSON of its own shape, the options a settings field offers. Every kind of provider
+// has the route, and an action the provider does not have answers an empty object, still JSON.
 func TestProviderActions(t *testing.T) {
 	need(t)
 
@@ -538,8 +530,7 @@ func TestProviderActions(t *testing.T) {
 	isJSON("a notification's action", res5.Answer, err)
 }
 
-// prowlarr-bulk-answer-lists is for the bulk updates; the bulk deletes take
-// the same body, ids and all, and answer nothing. One of each kind is made
+// prowlarr-bulk-answer-lists is for the bulk updates; the bulk deletes take the same body, ids and all, and answer nothing. One of each kind is made
 // to be deleted that way: an indexer, an application and a download client.
 func TestBulkDeletes(t *testing.T) {
 	need(t)
@@ -605,8 +596,7 @@ func TestBulkDeletes(t *testing.T) {
 	}
 }
 
-// A failing test answers 400 with every result, which the generated method
-// takes as an answer rather than an error. This runs last: a failed test
+// A failing test answers 400 with every result, which the generated method takes as an answer rather than an error. This runs last: a failed test
 // blocks the indexer for a minute, and the searches above need it.
 func TestTestAllWithAFailure(t *testing.T) {
 	need(t)
@@ -630,10 +620,8 @@ func TestTestAllWithAFailure(t *testing.T) {
 
 func boolv(b *bool) bool { return b != nil && *b }
 
-// The releases Prowlarr reads from its update server, which the suite plays:
-// each decodes with its changes, the newest is marked latest and the one
-// running installed, and with the server away the read answers a 500 saying
-// so.
+// The releases Prowlarr reads from its update server, which the suite plays: each decodes with its changes, the newest is marked latest and the one
+// running installed, and with the server away the read answers a 500 saying so.
 func TestUpdates(t *testing.T) {
 	need(t)
 
@@ -667,13 +655,10 @@ func TestUpdates(t *testing.T) {
 	}
 }
 
-// prowlarr-restore-upload-body: a backup is uploaded as a multipart form and
-// restored, and restored again by its id, which Prowlarr applies when it next starts; then Prowlarr is shut
-// down. In the test container its supervisor starts it again, which is how a
-// shutdown can be tested at all, and how the restore takes effect. On a real
-// install nothing starts it again. This runs last: everything after it would
-// run against a Prowlarr just restarted, and the backup is of the state the
-// tests above left, so the clean-up after finds what it expects.
+// prowlarr-restore-upload-body: a backup is uploaded as a multipart form and restored, and restored again by its id, which Prowlarr applies when it
+// next starts; then Prowlarr is shut down. In the test container its supervisor starts it again, which is how a shutdown can be tested at all, and
+// how the restore takes effect. On a real install nothing starts it again. This runs last: everything after it would run against a Prowlarr just
+// restarted, and the backup is of the state the tests above left, so the clean-up after finds what it expects.
 func TestRestoreUploadShutdownAndRestart(t *testing.T) {
 	need(t)
 
@@ -683,8 +668,7 @@ func TestRestoreUploadShutdownAndRestart(t *testing.T) {
 		t.Fatalf("backups = %v, %v", backups.Answer, err)
 	}
 	newest := backups.Answer[0]
-	// the file itself is not served by the API; the suite reads it from the
-	// container's data directory, which it mounts
+	// the file itself is not served by the API; the suite reads it from the container's data directory, which it mounts
 	data, err := os.ReadFile(filepath.Join(testenv.DataDir(), "config", "Backups", string(newest.Type), newest.Name))
 	if err != nil {
 		t.Fatal(err)
@@ -711,8 +695,7 @@ func TestRestoreUploadShutdownAndRestart(t *testing.T) {
 	if _, err := sdk.PostSystemBackupRestoreById(ctx, 999999); !client.IsNotFound(err) {
 		t.Errorf("restoring a backup that is not there = %v, want not found", err)
 	}
-	// and with no form, Prowlarr's 500 saying so, as the document would
-	// have every client send it
+	// and with no form, Prowlarr's 500 saying so, as the document would have every client send it
 	if _, err := sdk.PostSystemBackupRestoreUpload(ctx, nil, ""); client.StatusCode(err) != http.StatusInternalServerError || !strings.Contains(err.Error(), "Content-Type") {
 		t.Errorf("a restore with no form = %v, want Prowlarr's 500 about the Content-Type", err)
 	}

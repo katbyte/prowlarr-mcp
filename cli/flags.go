@@ -49,8 +49,7 @@ var envNames = map[string]string{ //nolint:gosec // G101: these are env var name
 	"allow-no-auth":           "PROWLARR_ALLOW_NO_AUTH",
 }
 
-// persistent is the flag set configureFlags bound, for the settings that
-// have to be read source by source rather than through viper.
+// persistent is the flag set configureFlags bound, for the settings that have to be read source by source rather than through viper.
 var persistent *pflag.FlagSet
 
 func configureFlags(root *cobra.Command) error {
@@ -87,12 +86,10 @@ func configureFlags(root *cobra.Command) error {
 	return nil
 }
 
-// configEnv names the settings file from the environment, as --config does
-// on the command line.
+// configEnv names the settings file from the environment, as --config does on the command line.
 const configEnv = "PROWLARR_CONFIG"
 
-// configPath is the settings file a run was told to read, "" for none: the
-// flag's, then the environment's. A leading ~/ is the home directory, for a
+// configPath is the settings file a run was told to read, "" for none: the flag's, then the environment's. A leading ~/ is the home directory, for a
 // client that hands its arguments over without a shell to expand it.
 func configPath() string {
 	path := os.Getenv(configEnv)
@@ -110,12 +107,10 @@ func configPath() string {
 	return path
 }
 
-// loadConfig reads the settings file, once the flags are parsed: the one
-// --config or PROWLARR_CONFIG names and no other, or else the first
+// loadConfig reads the settings file, once the flags are parsed: the one --config or PROWLARR_CONFIG names and no other, or else the first
 // .prowlarr-mcp found in the working directory and then in $HOME.
 //
-// A file that was named and cannot be read is an error: an instance meant
-// for one Prowlarr must not come up with another's settings, or with none.
+// A file that was named and cannot be read is an error: an instance meant for one Prowlarr must not come up with another's settings, or with none.
 // One merely absent from the usual places is not.
 func loadConfig() error {
 	viper.SetConfigType("env")
@@ -126,8 +121,7 @@ func loadConfig() error {
 		}
 	} else {
 		viper.SetConfigName(".prowlarr-mcp")
-		// viper reads the first file it finds, so the working directory comes
-		// first: a per-project .prowlarr-mcp overrides the one in $HOME
+		// viper reads the first file it finds, so the working directory comes first: a per-project .prowlarr-mcp overrides the one in $HOME
 		viper.AddConfigPath(".")
 		if home, err := os.UserHomeDir(); err == nil {
 			viper.AddConfigPath(home)
@@ -139,10 +133,8 @@ func loadConfig() error {
 		}
 	}
 
-	// a config file spells a setting the way the environment does, less the
-	// prefix - READ_ONLY for --read-only - and viper only matches a key
-	// spelled as the flag is, so every two-word setting was ignored. Carried
-	// across as defaults, they still lose to a flag or the environment.
+	// a config file spells a setting the way the environment does, less the prefix - READ_ONLY for --read-only - and viper only matches a key spelled
+	// as the flag is, so every two-word setting was ignored. Carried across as defaults, they still lose to a flag or the environment.
 	for name := range envNames {
 		if alt := strings.ReplaceAll(name, "-", "_"); alt != name && viper.InConfig(alt) {
 			viper.SetDefault(name, viper.Get(alt))
@@ -153,9 +145,8 @@ func loadConfig() error {
 }
 
 // GetFlags returns the fully populated FlagData.
-// We must unmarshal from Viper instead of using globally bound pflags variables
-// because pflags only parses command-line arguments. Viper merges environment
-// variables (and config files) on top of the CLI flags.
+// We must unmarshal from Viper instead of using globally bound pflags variables because pflags only parses command-line arguments. Viper merges
+// environment variables (and config files) on top of the CLI flags.
 func GetFlags() *FlagData {
 	var f FlagData
 	if err := viper.Unmarshal(&f); err != nil {
@@ -165,8 +156,8 @@ func GetFlags() *FlagData {
 	return &f
 }
 
-// NewClient is a client for the configured server, which says what it sends and is sent to the process's log at the level PROWLARR_LOG sets,
-// with the API key hidden. Given a fingerprint, it speaks only to a server showing that certificate.
+// NewClient is a client for the configured server, which says what it sends and is sent to the process's log at the level PROWLARR_LOG sets, with the
+// API key hidden. Given a fingerprint, it speaks only to a server showing that certificate.
 func (f *FlagData) NewClient() (*prowlarr.Client, error) {
 	opts := []client.Option{client.WithLog(clog.Log)}
 	if f.CertificateFingerprint != "" {
@@ -180,12 +171,9 @@ func (f *FlagData) NewClient() (*prowlarr.Client, error) {
 	return prowlarr.New(f.Server, f.Token, opts...)
 }
 
-// DefaultToolsets is what the binary registers when neither --toolsets nor
-// --allow-tools is given: enough to find things and read them, and nothing
-// that writes. The whole surface is thousands of tokens of tool definitions
-// before a question is asked, which is a poor thing to spend a client's
-// context on by default. Ask for more with --toolsets, or --toolsets all for
-// everything.
+// DefaultToolsets is what the binary registers when neither --toolsets nor --allow-tools is given: enough to find things and read them, and nothing
+// that writes. The whole surface is thousands of tokens of tool definitions before a question is asked, which is a poor thing to spend a client's
+// context on by default. Ask for more with --toolsets, or --toolsets all for everything.
 var DefaultToolsets = []string{"core"}
 
 // CheckAsk refuses --ask beside --read-only: with no tool that changes or deletes there is nothing to ask about.
@@ -197,8 +185,7 @@ func (f *FlagData) CheckAsk() error {
 	return nil
 }
 
-// ToolOptions maps the flags onto the tool registration options. The default
-// toolsets are for a binary told nothing about which tools it is to serve:
+// ToolOptions maps the flags onto the tool registration options. The default toolsets are for a binary told nothing about which tools it is to serve:
 // an allow list with no toolsets beside it is only the tools it names.
 func (f *FlagData) ToolOptions() tools.Options {
 	sets := f.Toolsets

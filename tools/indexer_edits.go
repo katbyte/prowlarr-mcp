@@ -17,8 +17,7 @@ import (
 // limitsUnits are the windows an indexer's query and grab limits count over.
 var limitsUnits = map[string]int{"day": 0, "hour": 1}
 
-// seedIn are the torrent settings the applications are told to seed a
-// release from an indexer to, which private trackers require.
+// seedIn are the torrent settings the applications are told to seed a release from an indexer to, which private trackers require.
 type seedIn struct {
 	SeedRatio    *float64 `json:"seed_ratio,omitempty"     jsonschema:"torrent indexers: the ratio the applications seed to before removing a download; 0 clears it"`
 	SeedTime     *int     `json:"seed_time,omitempty"      jsonschema:"torrent indexers: minutes the applications seed for; 0 clears it"`
@@ -51,14 +50,10 @@ func (s *seedIn) values() map[string]any {
 	return out
 }
 
-// forcedAdd creates something Prowlarr tests before saving - an indexer, an
-// application, a proxy, a download client - when it may fail the test. A
-// create tests an enabled one and refuses it on a failure whatever forceSave
-// says (forceSave skips only the test's warnings), while an update with
-// forceSave skips the test altogether. So a forced add creates it switched
-// off, which is not tested, and switches it on with an update. setOn switches
-// what is being added on or off, however that kind says it: an indexer's
-// enable flag, an application's sync level, a proxy's tags.
+// forcedAdd creates something Prowlarr tests before saving - an indexer, an application, a proxy, a download client - when it may fail the test. A
+// create tests an enabled one and refuses it on a failure whatever forceSave says (forceSave skips only the test's warnings), while an update with
+// forceSave skips the test altogether. So a forced add creates it switched off, which is not tested, and switches it on with an update. setOn
+// switches what is being added on or off, however that kind says it: an indexer's enable flag, an application's sync level, a proxy's tags.
 func forcedAdd[T any](force bool, setOn func(on bool), create func() (T, error), update func(created T) (T, error)) (T, error) {
 	if !force {
 		return create()
@@ -73,8 +68,7 @@ func forcedAdd[T any](force bool, setOn func(on bool), create func() (T, error),
 	return update(made)
 }
 
-// saveError explains a failed save: Prowlarr tests an enabled indexer before
-// saving it and refuses one that fails, which force skips.
+// saveError explains a failed save: Prowlarr tests an enabled indexer before saving it and refuses one that fails, which force skips.
 func saveError(what string, err error) error {
 	if client.StatusCode(err) == http.StatusBadRequest {
 		return fmt.Errorf("%w (Prowlarr tests %s before saving it; fix what the test says, or pass force=true to save it anyway)", err, what)
@@ -119,8 +113,7 @@ func registerIndexerEditTools(r *registry) {
 			return nil, editOut{}, err
 		}
 
-		// what is sent back is the whole indexer, so it is read once no other
-		// edit of it can run
+		// what is sent back is the whole indexer, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.IndexerResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 
@@ -216,8 +209,7 @@ func registerIndexerEditTools(r *registry) {
 
 		saved, err := client.Record(pc.PutIndexerById(ctx, i.Id, i, in.Force))
 		if err != nil {
-			// Prowlarr reads a Newznab or Torznab site's capabilities afresh
-			// whenever it saves one that is enabled, force or no force
+			// Prowlarr reads a Newznab or Torznab site's capabilities afresh whenever it saves one that is enabled, force or no force
 			if client.StatusCode(err) >= http.StatusInternalServerError && slices.Contains([]string{"Newznab", "Torznab"}, i.Implementation) && boolv(i.Enable) {
 				return nil, editOut{}, fmt.Errorf("%w (Prowlarr reads a %s site's capabilities whenever it saves it enabled, so while the site is down it can only be saved with enable=false)", err, i.Implementation)
 			}
@@ -293,8 +285,7 @@ func registerIndexerEditTools(r *registry) {
 			body.AppProfileId = p.Id
 			changes++
 		}
-		// a zero is left out of the body, which the bulk update reads as
-		// "keep": clearing a seed goal is indexer_edit's job
+		// a zero is left out of the body, which the bulk update reads as "keep": clearing a seed goal is indexer_edit's job
 		if in.SeedRatio != nil {
 			body.SeedRatio = *in.SeedRatio
 			changes++
@@ -421,8 +412,7 @@ func registerIndexerEditTools(r *registry) {
 			}
 		}
 		out, err := deleting(in.Confirm, strings.Join(labels, ", "), loses, "indexer_edit enable=false retires it and keeps its history; after a delete, app_sync runs the sync now", func() error {
-			// one goes as Prowlarr's own page deletes one; several go in
-			// its one bulk delete
+			// one goes as Prowlarr's own page deletes one; several go in its one bulk delete
 			if len(ids) == 1 {
 				_, delErr := pc.DeleteIndexerById(ctx, ids[0])
 

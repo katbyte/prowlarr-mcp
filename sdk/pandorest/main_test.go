@@ -28,8 +28,7 @@ func runCmd(t *testing.T, args ...string) (stdout, stderr string, err error) {
 	return out.String(), log.String(), err
 }
 
-// resolved is the services with the document and definitions each is at, in
-// the repository.
+// resolved is the services with the document and definitions each is at, in the repository.
 func resolved(t *testing.T) []config.Service {
 	t.Helper()
 
@@ -45,8 +44,7 @@ func resolved(t *testing.T) []config.Service {
 	return out
 }
 
-// The checked-in definitions match the vendored specs and the generated
-// packages have every method: make apicheck, as a test.
+// The checked-in definitions match the vendored specs and the generated packages have every method: make apicheck, as a test.
 func TestCheckRepository(t *testing.T) {
 	t.Parallel()
 
@@ -65,8 +63,8 @@ func TestCheckRepository(t *testing.T) {
 	}
 }
 
-// import then generate in a scratch copy of the repository reproduces the
-// checked-in definitions and packages byte for byte: make gencheck, as a test.
+// import then generate in a scratch copy of the repository reproduces the checked-in definitions and packages byte for byte: make gencheck, as a
+// test.
 func TestImportGenerateReproduces(t *testing.T) {
 	t.Parallel()
 
@@ -128,8 +126,7 @@ func TestImportGenerateReproduces(t *testing.T) {
 	}
 }
 
-// listFiles reads a directory's files; generatedOnly skips the hand-written
-// ones (no generated header) that live beside generated code.
+// listFiles reads a directory's files; generatedOnly skips the hand-written ones (no generated header) that live beside generated code.
 func listFiles(t *testing.T, dir string, generatedOnly bool) map[string]string {
 	t.Helper()
 
@@ -155,8 +152,7 @@ func listFiles(t *testing.T, dir string, generatedOnly bool) map[string]string {
 	return out
 }
 
-// Every workaround fixes a bug that is in the vendored document, and fails
-// once the bug is gone, so a refreshed spec that no longer has it stops the
+// Every workaround fixes a bug that is in the vendored document, and fails once the bug is gone, so a refreshed spec that no longer has it stops the
 // import rather than leaving a dead fix behind.
 func TestWorkarounds(t *testing.T) {
 	t.Parallel()

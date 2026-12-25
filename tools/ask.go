@@ -18,8 +18,7 @@ func (r *registry) beforeAsk(tool string, say sayBeforeAsk) {
 	r.asked[tool] = say
 }
 
-// settingsAsked has a settings change without confirm asked about unless every setting it names waits for confirm: only then does it change
-// nothing.
+// settingsAsked has a settings change without confirm asked about unless every setting it names waits for confirm: only then does it change nothing.
 func settingsAsked(_ context.Context, call mcpregistry.AskedCall) (mcpregistry.AskedCall, error) {
 	var sent struct {
 		Settings map[string]json.RawMessage `json:"settings"`

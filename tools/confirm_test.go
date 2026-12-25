@@ -7,14 +7,12 @@ import (
 	"testing"
 )
 
-// thing is a provider as Prowlarr lists one: enough for a tool to find it by
-// name and say what goes with it.
+// thing is a provider as Prowlarr lists one: enough for a tool to find it by name and say what goes with it.
 func thing(id int, name, kind string) map[string]any {
 	return map[string]any{"id": id, "name": name, "implementation": kind, "fields": []any{}, "tags": []any{}}
 }
 
-// Every tool that deletes changes nothing without confirm, and says what it
-// would take with it: nothing is sent until confirm is given, and then the
+// Every tool that deletes changes nothing without confirm, and says what it would take with it: nothing is sent until confirm is given, and then the
 // one delete is.
 func TestADeleteChangesNothingWithoutConfirm(t *testing.T) {
 	t.Parallel()
@@ -66,10 +64,8 @@ func TestADeleteChangesNothingWithoutConfirm(t *testing.T) {
 // listTools are the tools that answer a list and are not named for it: *_list and the audits are lists by their names.
 var listTools = []string{"indexer_catalog", "indexer_stats", "release_search", "server_health", "server_logs", "server_log", "server_updates"}
 
-// Every list takes limit and offset and answers a total and next_offset, and
-// every tool that deletes takes confirm and answers what it would delete: a
-// tool added without either is caught here by its name or its kind. The lists
-// are counted, so one cannot go missing from the check either.
+// Every list takes limit and offset and answers a total and next_offset, and every tool that deletes takes confirm and answers what it would delete:
+// a tool added without either is caught here by its name or its kind. The lists are counted, so one cannot go missing from the check either.
 func TestEveryListPagesAndEveryDeleteConfirms(t *testing.T) {
 	t.Parallel()
 
@@ -139,8 +135,7 @@ func TestEveryListPagesAndEveryDeleteConfirms(t *testing.T) {
 	}
 }
 
-// A list answers the page asked for and where it sits in the whole, through
-// a tool as a client calls it.
+// A list answers the page asked for and where it sits in the whole, through a tool as a client calls it.
 func TestAListAnswersAPageAndWhereItSits(t *testing.T) {
 	t.Parallel()
 
@@ -174,8 +169,7 @@ func TestAListAnswersAPageAndWhereItSits(t *testing.T) {
 	}
 }
 
-// Several indexers named at once are deleted in Prowlarr's one bulk delete,
-// after confirm says what every one of them would lose.
+// Several indexers named at once are deleted in Prowlarr's one bulk delete, after confirm says what every one of them would lose.
 func TestSeveralIndexersAreDeletedAtOnce(t *testing.T) {
 	t.Parallel()
 

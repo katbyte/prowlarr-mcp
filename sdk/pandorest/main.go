@@ -1,7 +1,5 @@
-// Command pandorest generates the Prowlarr SDK (sdk/prowlarr) from the
-// vendored OpenAPI document, with github.com/katbyte/pandorest. What is this
-// repository's own is here: the service, and the workarounds for the bugs in
-// its document (workarounds).
+// Command pandorest generates the Prowlarr SDK (sdk/prowlarr) from the vendored OpenAPI document, with github.com/katbyte/pandorest. What is this
+// repository's own is here: the service, and the workarounds for the bugs in its document (workarounds).
 //
 //	import    api-defs/prowlarr-openapi-<release>.json -> workarounds -> api-defs/prowlarr-<release>/*.json
 //	generate  api-defs/prowlarr-<release> -> sdk/prowlarr
@@ -27,29 +25,25 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/pandorest/workarounds"
 )
 
-// generator is what the SDK is generated from: the one service, and the
-// fixes for its document.
+// generator is what the SDK is generated from: the one service, and the fixes for its document.
 var generator = pandorest.Config{
 	Services: []config.Service{{
 		Name:    "prowlarr",
 		Package: "prowlarr",
 		Output:  "sdk/prowlarr",
-		// the base client is pandorest's own, made for Prowlarr from the
-		// service the package declares by hand (sdk/prowlarr/service.go)
+		// the base client is pandorest's own, made for Prowlarr from the service the package declares by hand (sdk/prowlarr/service.go)
 		ClientService: "service",
 		Auth:          "APIKey",
 		Credential:    "API key",
 		Naming:        config.PathNaming,
 		PathPrefix:    "/api/v1",
 		Words:         words,
-		// Prowlarr's lists take a page number (from 1) and a page size, and
-		// answer the page's records and the total across every page
+		// Prowlarr's lists take a page number (from 1) and a page size, and answer the page's records and the total across every page
 		Paging:       &config.Paging{Start: "page", Limit: "pageSize", Items: "records", Total: "totalRecords", ByPage: true},
 		WrittenWhole: settings,
 		// a provider keeps its settings as a list of named fields, so the package can read and set one by name
 		Settings: "Field",
-		// testing every provider of a kind answers 400 with each one's result
-		// when any of them fails
+		// testing every provider of a kind answers 400 with each one's result when any of them fails
 		ExpectSameShape: true,
 		// an operation with one option takes it as an argument: the switch that saves or tests without asking the server to check first
 		InlineSingleOptions: true,
@@ -57,9 +51,9 @@ var generator = pandorest.Config{
 		LearnAnswers: true,
 		// Prowlarr declares its dates and sends RFC 3339 in UTC ("2026-09-19T13:00:00Z"), with year one for never, which reads as no date
 		Dates: config.Dates{Send: time.RFC3339},
-		// the ids that are held apart from their own record and passed between kinds of thing: an indexer's in history, statistics and a search, a profile's on an
-		// indexer, a tag's on five kinds of thing, a download client's on a grab, and an application's, a proxy's and a notification's in what carries a tag.
-		// The rest stay plain numbers
+		// the ids that are held apart from their own record and passed between kinds of thing: an indexer's in history, statistics and a search, a
+		// profile's on an indexer, a tag's on five kinds of thing, a download client's on a grab, and an application's, a proxy's and a
+		// notification's in what carries a tag. The rest stay plain numbers
 		IDs: []config.ID{
 			{Name: "IndexerID", Of: []string{"IndexerResource"}, Names: []string{"indexerId", "indexerIds"}, In: []string{"IndexerBulkResource .ids"}, Joined: []string{"indexers"}},
 			{Name: "AppProfileID", Of: []string{"AppProfileResource"}, Names: []string{"appProfileId"}},
@@ -75,10 +69,8 @@ var generator = pandorest.Config{
 	Workarounds: workarounds.All,
 }
 
-// settings are the models callers read and write back whole, whose empty
-// strings and zeros are sent rather than left out: Prowlarr reads a setting
-// left out as null, which is not the value that was read, and not a value it
-// will save.
+// settings are the models callers read and write back whole, whose empty strings and zeros are sent rather than left out: Prowlarr reads a setting
+// left out as null, which is not the value that was read, and not a value it will save.
 var settings = []string{
 	"DevelopmentConfigResource",
 	"DownloadClientConfigResource",
@@ -86,8 +78,7 @@ var settings = []string{
 	"UiConfigResource",
 }
 
-// words spells the segments of Prowlarr's paths that run two words together,
-// which name methods and their files.
+// words spells the segments of Prowlarr's paths that run two words together, which name methods and their files.
 var words = map[string]string{
 	"appprofile":     "AppProfile",
 	"customfilter":   "CustomFilter",

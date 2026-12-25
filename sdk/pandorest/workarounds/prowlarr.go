@@ -1,6 +1,5 @@
-// Package workarounds is the fixes for the bugs in the Prowlarr document this
-// repository vendors, one named workaround to a bug. pandorest applies them
-// to the document before it reads it, in the order All lists them.
+// Package workarounds is the fixes for the bugs in the Prowlarr document this repository vendors, one named workaround to a bug. pandorest applies
+// them to the document before it reads it, in the order All lists them.
 package workarounds
 
 import (
@@ -13,26 +12,21 @@ import (
 	"github.com/katbyte/pandorest/openapi"
 )
 
-// The Prowlarr document is the one in the release's source tree,
-// src/Prowlarr.Api.V1/openapi.json, which Swashbuckle writes from the
-// controllers. It describes the request side well and the answers poorly:
-// every operation is documented as a 200, and an action returning object or
-// IActionResult is documented as answering nothing. What follows was read off
-// the controllers (Prowlarr.Api.V1, Prowlarr.Http) and confirmed by the
-// client suite (acceptance/prowlarr) against the same release.
+// The Prowlarr document is the one in the release's source tree, src/Prowlarr.Api.V1/openapi.json, which Swashbuckle writes from the controllers. It
+// describes the request side well and the answers poorly: every operation is documented as a 200, and an action returning object or IActionResult is
+// documented as answering nothing. What follows was read off the controllers (Prowlarr.Api.V1, Prowlarr.Http) and confirmed by the client suite
+// (acceptance/prowlarr) against the same release.
 
 const prowlarr = "prowlarr"
 
-// about is what one of pandorest's ready-made workarounds is called here and
-// the bug it fixes.
+// about is what one of pandorest's ready-made workarounds is called here and the bug it fixes.
 func about(name, bug string) workarounds.About {
 	return workarounds.About{Name: name, Service: prowlarr, Bug: bug}
 }
 
 // All is every workaround, in the order they are applied.
 var All = []workarounds.Workaround{
-	// the web interface's routes: the single page app, its static files, and
-	// the forms login
+	// the web interface's routes: the single page app, its static files, and the forms login
 	workarounds.NotAPI(about("prowlarr-ui-routes", "the document includes the routes that serve the web interface (the page, its static files, the forms login), which answer HTML to a browser rather than anything an API client reads"),
 		"/", "/{path}", "/content/{path}", "/login", "/logout"),
 
@@ -42,10 +36,8 @@ var All = []workarounds.Workaround{
 		"GET /api/v1/localization":            workarounds.JSON(), // {"Strings": {...}}
 		"GET /api/v1/system/routes/duplicate": workarounds.JSON(),
 
-		// files: the route table is graphviz text, and the Newznab and
-		// Torznab feeds the applications read are RSS. The download is the
-		// release's .nzb or .torrent, or a redirect to the indexer (always,
-		// for usenet) or to a magnet link
+		// files: the route table is graphviz text, and the Newznab and Torznab feeds the applications read are RSS. The download is the release's
+		// .nzb or .torrent, or a redirect to the indexer (always, for usenet) or to a magnet link
 		"GET /api/v1/system/routes":         workarounds.File("text/plain"),
 		"GET /api/v1/indexer/{id}/newznab":  workarounds.File("application/rss+xml"),
 		"GET /{id}/api":                     workarounds.File("application/rss+xml"),
@@ -53,9 +45,8 @@ var All = []workarounds.Workaround{
 		"GET /{id}/download":                workarounds.File("application/octet-stream"),
 	}),
 
-	// ProviderControllerBase.RequestAction: Json(whatever the provider's
-	// action answers), the options a settings field offers. Only answers a
-	// caller has a use for are declared; the writes that answer {} are left
+	// ProviderControllerBase.RequestAction: Json(whatever the provider's action answers), the options a settings field offers. Only answers a caller
+	// has a use for are declared; the writes that answer {} are left
 	workarounds.UndeclaredAnswers(about("prowlarr-undeclared-write-responses", "a provider's actions return IActionResult, documented as answering nothing, though they answer the JSON the provider's action produced"), map[string]workarounds.Answer{
 		"POST /api/v1/applications/action/{name}":   workarounds.JSON(),
 		"POST /api/v1/downloadclient/action/{name}": workarounds.JSON(),
@@ -77,8 +68,7 @@ var All = []workarounds.Workaround{
 			"POST /api/v1/notification",
 			"POST /api/v1/tag",
 		},
-		// the updates: RestController.Accepted, AcceptedAtAction, and the
-		// bulk updates, which return Accepted(value)
+		// the updates: RestController.Accepted, AcceptedAtAction, and the bulk updates, which return Accepted(value)
 		http.StatusAccepted: {
 			"PUT /api/v1/applications/bulk",
 			"PUT /api/v1/applications/{id}",
@@ -119,10 +109,8 @@ var All = []workarounds.Workaround{
 	}),
 	prowlarrRestoreUploadBody{},
 
-	// the bulk writes whose action is declared as ActionResult<TResource>
-	// and answers a list: ProviderControllerBase's bulk update, Accepted(the
-	// list it updated), and SearchController's bulk grab, Ok(the releases it
-	// grabbed)
+	// the bulk writes whose action is declared as ActionResult<TResource> and answers a list: ProviderControllerBase's bulk update, Accepted(the list
+	// it updated), and SearchController's bulk grab, Ok(the releases it grabbed)
 	workarounds.WrongAnswers(about("prowlarr-bulk-answer-lists", "the bulk updates (PUT .../bulk) and the bulk grab (POST /api/v1/search/bulk) are documented as answering one resource, but answer the list of every resource they changed or grabbed, which one resource cannot decode"), map[string]workarounds.Correction{
 		"PUT /api/v1/applications/bulk":   workarounds.ListDeclaredAsOne("ApplicationResource"),
 		"PUT /api/v1/downloadclient/bulk": workarounds.ListDeclaredAsOne("DownloadClientResource"),
@@ -130,8 +118,7 @@ var All = []workarounds.Workaround{
 		"POST /api/v1/search/bulk":        workarounds.ListDeclaredAsOne("ReleaseResource"),
 	}),
 
-	// the host names Prowlarr answers to, and the networks it trusts to say
-	// who is asking
+	// the host names Prowlarr answers to, and the networks it trusts to say who is asking
 	workarounds.UndeclaredProperties(about("prowlarr-host-settings", "HostConfigResource does not list allowedHosts or trustedNetworks, which the server sends with the host settings and reads back from them: a client built from the document sends neither, and the server refuses host settings whose allowed hosts are empty unless every request has to sign in, so nothing in them could be changed"), map[string]map[string]*openapi.Schema{
 		"HostConfigResource": {
 			"allowedHosts":    {Type: openapi.TypeString, Nullable: true},
@@ -233,8 +220,8 @@ func testAllSchemas() map[string]*openapi.Schema {
 	}
 }
 
-// testAllAnswers is what testing every provider of a kind answers, for each kind ProviderControllerBase serves: every provider's result, as a 200 when all
-// pass and a 400 when any fails.
+// testAllAnswers is what testing every provider of a kind answers, for each kind ProviderControllerBase serves: every provider's result, as a 200
+// when all pass and a 400 when any fails.
 func testAllAnswers() map[string]map[int]workarounds.Answer {
 	out := map[string]map[int]workarounds.Answer{}
 	for _, kind := range []string{"applications", "downloadclient", "indexer", "indexerproxy", "notification"} {
@@ -263,8 +250,7 @@ func (prowlarrRestoreUploadBody) Apply(spec *openapi.Spec) error {
 	if op.RequestBody != nil {
 		return fmt.Errorf("POST %s declares a body now", restoreUpload)
 	}
-	// a multipart form with the backup (a .zip) as a file field, sent with
-	// the form's own Content-Type and its boundary
+	// a multipart form with the backup (a .zip) as a file field, sent with the form's own Content-Type and its boundary
 	op.RequestBody = &openapi.RequestBody{
 		Required: true,
 		Content:  map[string]*openapi.MediaType{"multipart/form-data": {Schema: &openapi.Schema{Type: openapi.TypeString, Format: "binary"}}},

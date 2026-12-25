@@ -198,8 +198,7 @@ func TestHistoryList(t *testing.T) {
 		t.Errorf("url = %q", u)
 	}
 
-	// the failures; Prowlarr may be holding the indexer back already, which
-	// fails the search itself, and either way it has failed before
+	// the failures; Prowlarr may be holding the indexer back already, which fails the search itself, and either way it has failed before
 	_, _ = suite.Invoke("release_search", map[string]any{"query": "failures", "indexers": []string{idxRevoked}})
 	failures := acctest.Rows(t, suite.Call(t, "history_list", map[string]any{"successful": false})["events"], "events")
 	if len(failures) == 0 {

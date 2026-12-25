@@ -14,8 +14,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Tags are how Prowlarr routes things: an indexer reaches an application
-// that has tags only when they share one, and goes through a proxy only when
+// Tags are how Prowlarr routes things: an indexer reaches an application that has tags only when they share one, and goes through a proxy only when
 // they share one. So a tag's meaning is what carries it.
 
 type tagRow struct {
@@ -46,8 +45,7 @@ func (r *registry) tagDetails(ctx context.Context) ([]tagRow, error) {
 	return r.tagRows(ctx, idx, apps.Answer, proxies.Answer)
 }
 
-// tagRows reads the tags and names what carries each, given the indexers,
-// applications and proxies already read.
+// tagRows reads the tags and names what carries each, given the indexers, applications and proxies already read.
 func (r *registry) tagRows(ctx context.Context, idx []prowlarr.IndexerResource, apps []prowlarr.ApplicationResource, proxies []prowlarr.IndexerProxyResource) ([]tagRow, error) {
 	res, err := r.client.GetTagDetail(ctx)
 	if err != nil {
@@ -113,8 +111,7 @@ func registerTagTools(r *registry) {
 			return nil, tagRow{}, errors.New("give the tag a label")
 		}
 
-		// the tags are read before one is added: held, so that two calls
-		// making the same tag do not each find it missing
+		// the tags are read before one is added: held, so that two calls making the same tag do not each find it missing
 		unlock := r.locks.ByString(tagsLock)
 		defer unlock()
 
@@ -146,8 +143,7 @@ func registerTagTools(r *registry) {
 			return nil, tagRow{}, errors.New("give the tag its new label")
 		}
 
-		// the tags are read before one is written: held, so that a tag made
-		// under the new label in the meantime is seen
+		// the tags are read before one is written: held, so that a tag made under the new label in the meantime is seen
 		unlock := r.locks.ByString(tagsLock)
 		defer unlock()
 

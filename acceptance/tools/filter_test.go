@@ -9,8 +9,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// A filter is saved for a page of the web interface, listed, changed and
-// deleted, and Prowlarr keeps it as it was given.
+// A filter is saved for a page of the web interface, listed, changed and deleted, and Prowlarr keeps it as it was given.
 func TestFilters(t *testing.T) {
 	if got := acctest.Rows(t, suite.Call(t, "filter_list", nil)["filters"], "filters"); len(got) != 0 {
 		t.Fatalf("filters = %v", got)

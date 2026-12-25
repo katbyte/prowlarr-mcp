@@ -32,15 +32,14 @@ import (
 // built is the prowlarr-mcp the suite runs, built once as it starts.
 var built binary
 
-// buildBinary builds prowlarr-mcp from this checkout into dir. Under a coverage run it is built with coverage on and writes its counters beside
-// the suite's own, so make cover counts what the process ran.
+// buildBinary builds prowlarr-mcp from this checkout into dir. Under a coverage run it is built with coverage on and writes its counters beside the
+// suite's own, so make cover counts what the process ran.
 func buildBinary(ctx context.Context, dir string) (binary, error) {
 	bin, coverDir := filepath.Join(dir, "prowlarr-mcp"), ""
 	args := []string{"build", "-o", bin}
 	if f := flag.Lookup("test.gocoverdir"); f != nil && f.Value.String() != "" {
 		coverDir = f.Value.String()
-		// the main package too: without it the binary registers no exit hook
-		// and writes no counters at all
+		// the main package too: without it the binary registers no exit hook and writes no counters at all
 		args = append(args, "-cover", "-coverpkg=.,./tools/...,./sdk/...,./lib/...,./cli/...,./internal/...")
 	}
 	cmd := exec.CommandContext(ctx, "go", append(args, ".")...) //nolint:gosec // go build of this checkout
@@ -53,8 +52,7 @@ func buildBinary(ctx context.Context, dir string) (binary, error) {
 	return binary{path: bin, coverDir: coverDir}, nil
 }
 
-// lockedBuffer collects a process's stderr, which it writes while the test
-// reads it.
+// lockedBuffer collects a process's stderr, which it writes while the test reads it.
 type lockedBuffer struct {
 	mu  sync.Mutex
 	buf bytes.Buffer

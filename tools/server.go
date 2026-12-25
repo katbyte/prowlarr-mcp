@@ -20,8 +20,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// healthFix names the audit or tool that deals with each of Prowlarr's own
-// health checks, so a health warning leads somewhere.
+// healthFix names the audit or tool that deals with each of Prowlarr's own health checks, so a health warning leads somewhere.
 var healthFix = map[string]string{ //nolint:gosec // health check names, not credentials
 	"IndexerCheck":                   "indexer_catalog and indexer_add: no indexer is enabled, so searches find nothing",
 	"IndexerStatusCheck":             "audit_failing lists them with their last errors; indexer_test says why",
@@ -299,9 +298,7 @@ func registerServerTools(r *registry) {
 		limit, offset := in.Args()
 		out := logOut{}
 		if in.File != "" {
-			// the newest lines up to the end of the page asked for, oldest
-			// first: the page is what is left once the ones skipped are off
-			// its end
+			// the newest lines up to the end of the page asked for, oldest first: the page is what is left once the ones skipped are off its end
 			lines, total, err := r.logTail(ctx, in.File, in.Contains, offset+limit)
 			if err != nil {
 				return nil, logOut{}, err
@@ -318,8 +315,7 @@ func registerServerTools(r *registry) {
 		if err != nil {
 			return nil, logOut{}, err
 		}
-		// all of the newest 4000 are read, so the count is of all that
-		// match and not only of the ones answered
+		// all of the newest 4000 are read, so the count is of all that match and not only of the ones answered
 		read := 0
 		for e, err := range pc.GetLogEach(ctx, prowlarr.GetLogOptions{PageSize: new(200), SortKey: "time", SortDirection: prowlarr.SortDirectionDescending}) {
 			if err != nil {
@@ -369,8 +365,7 @@ func registerServerTools(r *registry) {
 		out := updatesOut{Current: st.Version, Mechanism: string(st.PackageUpdateMechanism)}
 		res, err := pc.GetUpdate(ctx)
 		if err != nil {
-			// Prowlarr asks its update service on every read, and answers a
-			// 500 carrying the reason when it cannot reach it
+			// Prowlarr asks its update service on every read, and answers a 500 carrying the reason when it cannot reach it
 			if se, ok := errors.AsType[*client.StatusError](err); ok && se.StatusCode >= http.StatusInternalServerError {
 				out.Unavailable = "Prowlarr could not reach its update service: " + strings.Join(outsideLines(se.Messages), "; ")
 				return nil, out, nil
@@ -393,8 +388,7 @@ func registerServerTools(r *registry) {
 	})
 }
 
-// failingNow maps the indexers Prowlarr is holding back after failures to
-// their status: those it has disabled until a time still to come.
+// failingNow maps the indexers Prowlarr is holding back after failures to their status: those it has disabled until a time still to come.
 func (r *registry) failingNow(ctx context.Context) (map[prowlarr.IndexerID]prowlarr.IndexerStatusResource, error) {
 	res, err := r.client.GetIndexerStatus(ctx)
 	if err != nil {
@@ -430,9 +424,8 @@ func logLevels(level string) (map[string]bool, error) {
 	return out, nil
 }
 
-// logTail reads the last lines of a log file, optionally only those
-// containing some text, and counts how many there were in all. A file name
-// the server does not list is refused before it is asked for.
+// logTail reads the last lines of a log file, optionally only those containing some text, and counts how many there were in all. A file name the
+// server does not list is refused before it is asked for.
 func (r *registry) logTail(ctx context.Context, name, contains string, limit int) (lines []string, total int, err error) {
 	app, err := r.client.GetLogFile(ctx)
 	if err != nil {

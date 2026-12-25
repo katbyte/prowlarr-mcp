@@ -20,8 +20,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// searchTypes are the kinds of search release_search takes, and the Newznab
-// function each one asks the indexers for.
+// searchTypes are the kinds of search release_search takes, and the Newznab function each one asks the indexers for.
 var searchTypes = map[string]string{
 	"":       "search",
 	"search": "search",
@@ -62,8 +61,7 @@ func projectRelease(rel *prowlarr.ReleaseResource) releaseRow {
 	if rel.Protocol == prowlarr.DownloadProtocolTorrent {
 		row.Seeders, row.Leechers = new(rel.Seeders), new(rel.Leechers)
 	}
-	// a site's own categories ride along unnamed beside the standard ones
-	// they map to; the standard names are the ones worth reading
+	// a site's own categories ride along unnamed beside the standard ones they map to; the standard names are the ones worth reading
 	for _, c := range rel.Categories {
 		if c.Name != "" && !slices.Contains(row.Categories, c.Name) {
 			row.Categories = append(row.Categories, c.Name)
@@ -143,8 +141,8 @@ func downloadOptions(address, title string) (prowlarr.GetIndexerByIdDownloadOpti
 	return prowlarr.GetIndexerByIdDownloadOptions{Link: u.Query().Get("link"), File: cmp.Or(u.Query().Get("file"), title)}, nil
 }
 
-// fileName is the name a downloaded torrent goes out under: the one Prowlarr gave it, or the release's own, made safe to show and with nothing in
-// it that reads as a folder.
+// fileName is the name a downloaded torrent goes out under: the one Prowlarr gave it, or the release's own, made safe to show and with nothing in it
+// that reads as a folder.
 func fileName(given, title string) string {
 	return strings.NewReplacer("/", "_", "\\", "_").Replace(outsideName(cmp.Or(given, title+".torrent")))
 }
@@ -257,8 +255,7 @@ func registerReleaseTools(r *registry) {
 		for _, guid := range guids {
 			releases = append(releases, prowlarr.ReleaseResource{IndexerId: i.Id, Guid: guid, DownloadClientId: sendTo})
 		}
-		// one goes as Prowlarr's search page sends one; several go as its
-		// bulk grab sends them, in one call
+		// one goes as Prowlarr's search page sends one; several go as its bulk grab sends them, in one call
 		if len(releases) == 1 {
 			_, err = pc.PostSearch(ctx, releases[0])
 		} else {
@@ -267,8 +264,7 @@ func registerReleaseTools(r *registry) {
 		if err != nil {
 			return nil, grabOut{}, err
 		}
-		// the answer is the releases as sent, guids and an indexer; the
-		// grabs' own records in the history name what was fetched
+		// the answer is the releases as sent, guids and an indexer; the grabs' own records in the history name what was fetched
 		out := grabOut{Grabbed: slices.Clone(guids), Indexer: i.Name, Note: "sent to the download client; history_list event=grab shows them"}
 		hist, err := pc.GetHistoryIndexer(ctx, prowlarr.GetHistoryIndexerOptions{IndexerId: i.Id, EventType: prowlarr.HistoryEventTypeReleaseGrabbed, Limit: new(len(guids) + 5)})
 		if err == nil {
@@ -364,8 +360,7 @@ func registerReleaseTools(r *registry) {
 	})
 }
 
-// sortReleases orders releases the way a person picks one: most seeders for
-// torrents (usenet has none, and sorts by age), newest, largest or most
+// sortReleases orders releases the way a person picks one: most seeders for torrents (usenet has none, and sorts by age), newest, largest or most
 // grabbed.
 func sortReleases(rows []releaseRow, by string) error {
 	seeders := func(r releaseRow) int {

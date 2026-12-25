@@ -28,8 +28,8 @@ func newTestClient(t *testing.T) *prowlarr.Client {
 	return c
 }
 
-// newTestServer is a server to register the tools on, made as serve makes one: with a tool list that never changes, as building each tool's
-// schemas on its first call needs.
+// newTestServer is a server to register the tools on, made as serve makes one: with a tool list that never changes, as building each tool's schemas
+// on its first call needs.
 func newTestServer() *mcp.Server {
 	return mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 }
@@ -55,8 +55,7 @@ func TestRegisterAllSetsCommandCheck(t *testing.T) {
 	}
 }
 
-// registerEvery registers every tool a registry has queued, the delete tools
-// among them.
+// registerEvery registers every tool a registry has queued, the delete tools among them.
 func registerEvery(t *testing.T, r *registry, srv *mcp.Server) {
 	t.Helper()
 
@@ -65,8 +64,7 @@ func registerEvery(t *testing.T, r *registry, srv *mcp.Server) {
 	}
 }
 
-// queuedTools is every tool a registry has queued, by name: its kind, its
-// toolset and its description, as `prowlarr-mcp tools` prints them.
+// queuedTools is every tool a registry has queued, by name: its kind, its toolset and its description, as `prowlarr-mcp tools` prints them.
 func queuedTools(t *testing.T, r *registry) map[string]ToolInfo {
 	t.Helper()
 
@@ -82,12 +80,9 @@ func queuedTools(t *testing.T, r *registry) map[string]ToolInfo {
 	return out
 }
 
-// Every tool tells a client what it changes, without the client reading the
-// text: a read tool says it changes nothing, every write tool says whether it
-// can take away what was there and whether a repeat changes more, from its
-// own entry rather than its kind, and every delete is destructive. Only a
-// tool that reaches past Prowlarr and what it manages says it is open world.
-// The ones that would read as additive, marked all alike, are named.
+// Every tool tells a client what it changes, without the client reading the text: a read tool says it changes nothing, every write tool says whether
+// it can take away what was there and whether a repeat changes more, from its own entry rather than its kind, and every delete is destructive. Only a
+// tool that reaches past Prowlarr and what it manages says it is open world. The ones that would read as additive, marked all alike, are named.
 func TestEveryWriteToolIsHinted(t *testing.T) {
 	t.Parallel()
 
@@ -165,10 +160,8 @@ func TestEveryWriteToolIsHinted(t *testing.T) {
 	}
 }
 
-// A handler that panics answers its call with an error naming the tool and
-// logs the stack, rather than ending the session: the next call is served.
-// The recovery is go-kt's registry's; what is checked here is that this
-// application's tools go through it, and that the stack reaches the log this
+// A handler that panics answers its call with an error naming the tool and logs the stack, rather than ending the session: the next call is served.
+// The recovery is go-kt's registry's; what is checked here is that this application's tools go through it, and that the stack reaches the log this
 // registry was given.
 func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 	t.Parallel()
@@ -251,8 +244,7 @@ func TestRegisterAllKinds(t *testing.T) {
 			t.Errorf("%s missing with --enable-delete", name)
 		}
 	}
-	// every tool that changes something is named for it, so a name read
-	// under --read-only is a read
+	// every tool that changes something is named for it, so a name read under --read-only is a read
 	for _, name := range ro {
 		for _, verb := range []string{"_add", "_edit", "_delete", "_create", "_run", "_grab", "_download", "_sync"} {
 			if strings.HasSuffix(name, verb) {
@@ -270,8 +262,7 @@ func TestRegisterAllKinds(t *testing.T) {
 	}
 }
 
-// The delete tools are the ones that remove what Prowlarr holds; tag_delete
-// is not among them, because Prowlarr refuses to delete a tag anything
+// The delete tools are the ones that remove what Prowlarr holds; tag_delete is not among them, because Prowlarr refuses to delete a tag anything
 // carries, so it can only ever remove a label.
 func TestDeleteToolsAreMarked(t *testing.T) {
 	t.Parallel()
@@ -330,8 +321,7 @@ func TestRegisterAllFilters(t *testing.T) {
 	}
 }
 
-// Every tool belongs to exactly one toolset, every toolset names only real
-// tools, and core comes along with whatever else is asked for.
+// Every tool belongs to exactly one toolset, every toolset names only real tools, and core comes along with whatever else is asked for.
 func TestToolsetsPartition(t *testing.T) {
 	t.Parallel()
 
@@ -389,10 +379,8 @@ func TestToolsetsPartition(t *testing.T) {
 	}
 }
 
-// A tool's description or schema that points at another tool points at one
-// the same toolset (or core) loads, so a session never reads "fix it with
-// indexer_edit" without indexer_edit to call. The audits are the exception
-// they are allowed to be: naming the tool that fixes a finding is their job,
+// A tool's description or schema that points at another tool points at one the same toolset (or core) loads, so a session never reads "fix it with
+// indexer_edit" without indexer_edit to call. The audits are the exception they are allowed to be: naming the tool that fixes a finding is their job,
 // and the fix may live in setup or admin.
 func TestToolsetsNameOnlyWhatTheyLoad(t *testing.T) {
 	t.Parallel()
@@ -428,8 +416,7 @@ func TestToolsetsNameOnlyWhatTheyLoad(t *testing.T) {
 	}
 }
 
-// Describe reports the same selection RegisterAll makes, with its kinds and
-// sets, and needs no server.
+// Describe reports the same selection RegisterAll makes, with its kinds and sets, and needs no server.
 func TestDescribe(t *testing.T) {
 	t.Parallel()
 
@@ -468,8 +455,7 @@ func TestDescribe(t *testing.T) {
 	}
 }
 
-// Every audit is in audit_all, and every audit answers the same worklist
-// shape.
+// Every audit is in audit_all, and every audit answers the same worklist shape.
 func TestAuditsAreAllInAuditAll(t *testing.T) {
 	t.Parallel()
 
@@ -505,8 +491,7 @@ func TestEverySchemaBuilds(t *testing.T) {
 	}
 }
 
-// Every tool has a description and an input and output schema, and every
-// schema property says what it is for: the model reads nothing else.
+// Every tool has a description and an input and output schema, and every schema property says what it is for: the model reads nothing else.
 func TestSchemasAreDescribed(t *testing.T) {
 	t.Parallel()
 

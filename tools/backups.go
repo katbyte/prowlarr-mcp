@@ -14,8 +14,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A backup is a zip of Prowlarr's database and config.xml. Prowlarr writes
-// one on a schedule and before an update; a restore puts one back over
+// A backup is a zip of Prowlarr's database and config.xml. Prowlarr writes one on a schedule and before an update; a restore puts one back over
 // everything changed since, and takes a restart to finish.
 
 type backupRow struct {
@@ -41,8 +40,7 @@ func (r *registry) backups(ctx context.Context) ([]prowlarr.BackupResource, erro
 	return res.Answer, nil
 }
 
-// findBackup picks a backup by its name or id, and otherwise answers an error
-// naming the ones there are.
+// findBackup picks a backup by its name or id, and otherwise answers an error naming the ones there are.
 func findBackup(list []prowlarr.BackupResource, ref string) (*prowlarr.BackupResource, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
@@ -102,9 +100,8 @@ func registerBackupTools(r *registry) {
 		if err != nil || cmd.Status != string(prowlarr.CommandStatusCompleted) {
 			return nil, out, err
 		}
-		// the one it wrote is the newest there is. Prowlarr names a backup
-		// for the second it was taken in, so a second one inside that second
-		// is written over the first, and is still the newest
+		// the one it wrote is the newest there is. Prowlarr names a backup for the second it was taken in, so a second one inside that second is
+		// written over the first, and is still the newest
 		all, err := r.backups(ctx)
 		if err != nil {
 			return nil, out, err

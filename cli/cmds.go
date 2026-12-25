@@ -1,5 +1,5 @@
-// Package cli implements the prowlarr-mcp command line interface: the cobra commands, flag and
-// config handling, and the MCP server exposing Prowlarr's indexers and applications to AI clients.
+// Package cli implements the prowlarr-mcp command line interface: the cobra commands, flag and config handling, and the MCP server exposing
+// Prowlarr's indexers and applications to AI clients.
 package cli
 
 import (
@@ -32,8 +32,7 @@ func ValidateParams(params []string) func(cmd *cobra.Command, args []string) err
 // connectionParams are the flags every command that talks to Prowlarr needs.
 var connectionParams = []string{"server", "token"}
 
-// toolsetOrder is how `prowlarr-mcp tools` lists the sets: the base first,
-// then the job most sessions are for.
+// toolsetOrder is how `prowlarr-mcp tools` lists the sets: the base first, then the job most sessions are for.
 var toolsetOrder = []string{"core", "curation", "setup", "grab", "admin"}
 
 func Make() (*cobra.Command, error) {

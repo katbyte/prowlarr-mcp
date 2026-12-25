@@ -11,8 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// One release goes as Prowlarr's own search page sends one; several from the
-// same indexer go in its one bulk grab, and each is named from the history
+// One release goes as Prowlarr's own search page sends one; several from the same indexer go in its one bulk grab, and each is named from the history
 // where it records a grab.
 func TestReleaseGrabOneOrSeveral(t *testing.T) {
 	t.Parallel()
@@ -54,8 +53,8 @@ func foundOn(indexer int, guid, title string) map[string]any {
 	}
 }
 
-// A torrent a search found comes back attached to the answer as a file, fetched through Prowlarr by the link the search gave and without the API
-// key that link carried, which no answer shows.
+// A torrent a search found comes back attached to the answer as a file, fetched through Prowlarr by the link the search gave and without the API key
+// that link carried, which no answer shows.
 func TestReleaseDownloadAttachesTheTorrent(t *testing.T) {
 	t.Parallel()
 
@@ -112,8 +111,8 @@ func TestReleaseDownloadAttachesTheTorrent(t *testing.T) {
 	}
 }
 
-// A release with no file answers its magnet link, which Prowlarr gives by sending its caller on to it. An indexer that sends downloads on to the
-// site is not followed there, and says what to do instead; a file too big for one answer is refused.
+// A release with no file answers its magnet link, which Prowlarr gives by sending its caller on to it. An indexer that sends downloads on to the site
+// is not followed there, and says what to do instead; a file too big for one answer is refused.
 func TestReleaseDownloadWithoutAFileToAttach(t *testing.T) {
 	t.Parallel()
 
@@ -150,8 +149,8 @@ func TestReleaseDownloadWithoutAFileToAttach(t *testing.T) {
 	}
 }
 
-// A file that comes with no name or kind of its own goes out under the release's name, with nothing in it that reads as a folder, and a release
-// that has only a magnet address is fetched through that one.
+// A file that comes with no name or kind of its own goes out under the release's name, with nothing in it that reads as a folder, and a release that
+// has only a magnet address is fetched through that one.
 func TestReleaseDownloadNamesTheFile(t *testing.T) {
 	t.Parallel()
 

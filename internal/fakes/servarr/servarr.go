@@ -1,14 +1,9 @@
-// Package servarr is a fake Sonarr, Radarr, Lidarr or Readarr for the live
-// suites: the handful of API routes Prowlarr calls to push its indexers into
-// an application, served for any number of applications on one listener,
-// each under its own path, with its own API key.
+// Package servarr is a fake Sonarr, Radarr, Lidarr or Readarr for the live suites: the handful of API routes Prowlarr calls to push its indexers into
+// an application, served for any number of applications on one listener, each under its own path, with its own API key.
 //
-// Prowlarr tests an application by reading its status and posting a test
-// indexer, then syncs by reading the application's indexer schema and its
-// indexers and adding, updating or deleting the ones it owns (SonarrV3Proxy
-// and its siblings in Prowlarr's source). Recording what arrives is how the
-// suites check which indexers really reach which application, rather than
-// trusting the rules the tools work that out by.
+// Prowlarr tests an application by reading its status and posting a test indexer, then syncs by reading the application's indexer schema and its
+// indexers and adding, updating or deleting the ones it owns (SonarrV3Proxy and its siblings in Prowlarr's source). Recording what arrives is how the
+// suites check which indexers really reach which application, rather than trusting the rules the tools work that out by.
 package servarr
 
 import (
@@ -35,12 +30,10 @@ const (
 // apiVersion is the API path an application kind answers under.
 var apiVersion = map[string]string{Sonarr: "v3", Radarr: "v3", Lidarr: "v1", Readarr: "v1"}
 
-// versions are what each kind reports by default: releases new enough for
-// Prowlarr, which refuses to sync to one older than it supports.
+// versions are what each kind reports by default: releases new enough for Prowlarr, which refuses to sync to one older than it supports.
 var versions = map[string]string{Sonarr: "4.0.9.2244", Radarr: "5.8.3.8933", Lidarr: "2.5.3.4341", Readarr: "0.4.0.2593"}
 
-// schemaFields are the settings of the indexer schemas the fake offers: every
-// field Prowlarr fills in when it syncs to any of the kinds.
+// schemaFields are the settings of the indexer schemas the fake offers: every field Prowlarr fills in when it syncs to any of the kinds.
 var schemaFields = []string{
 	"baseUrl", "apiPath", "apiKey", "categories", "animeCategories", "animeStandardFormatSearch", "minimumSeeders",
 	"seedCriteria.seedRatio", "seedCriteria.seedTime", "seedCriteria.seasonPackSeedTime", "seedCriteria.discographySeedTime",
@@ -55,11 +48,9 @@ type App struct {
 	Kind string
 	// APIKey is the key every call must carry in X-Api-Key.
 	APIKey string
-	// Version is what it reports, e.g. 4.0.9.2244; empty is a recent release
-	// of its kind.
+	// Version is what it reports, e.g. 4.0.9.2244; empty is a recent release of its kind.
 	Version string
-	// Down answers every call with a 503, the way an application that is
-	// stopped would, if it could.
+	// Down answers every call with a 503, the way an application that is stopped would, if it could.
 	Down bool
 }
 
@@ -114,8 +105,7 @@ func (i *Indexer) Categories() []int {
 type Options struct {
 	// Addr is where to listen; empty picks a free port on 127.0.0.1.
 	Addr string
-	// PublicHost is the host the container reaches this process by; default
-	// 127.0.0.1.
+	// PublicHost is the host the container reaches this process by; default 127.0.0.1.
 	PublicHost string
 	Apps       []App
 }
@@ -175,14 +165,12 @@ func (s *Server) Port() int {
 	return 0
 }
 
-// URL is an application's address as the container reaches it, what
-// Prowlarr is given as its base URL.
+// URL is an application's address as the container reaches it, what Prowlarr is given as its base URL.
 func (s *Server) URL(app string) string {
 	return "http://" + net.JoinHostPort(s.publicHost, strconv.Itoa(s.Port())) + "/" + app // a fake on the host, never TLS
 }
 
-// Add adds an application, or replaces one of the same name and forgets
-// what it held.
+// Add adds an application, or replaces one of the same name and forgets what it held.
 func (s *Server) Add(a App) error {
 	if a.Name == "" || strings.ContainsAny(a.Name, "/?#") {
 		return fmt.Errorf("servarr: %q is not an application name", a.Name)
@@ -266,8 +254,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodGet && route == "indexer/schema":
 		writeJSON(w, http.StatusOK, []Indexer{schema("Newznab"), schema("Torznab")})
 	case r.Method == http.MethodGet && route == "indexer":
-		// an empty list, never null: Prowlarr filters the answer with LINQ,
-		// which throws on a null
+		// an empty list, never null: Prowlarr filters the answer with LINQ, which throws on a null
 		writeJSON(w, http.StatusOK, append([]Indexer{}, st.indexers...))
 	case r.Method == http.MethodPost && route == "indexer/test":
 		writeJSON(w, http.StatusOK, map[string]any{})
@@ -311,8 +298,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// schema is the template of a Newznab or Torznab indexer, with every field
-// Prowlarr fills in.
+// schema is the template of a Newznab or Torznab indexer, with every field Prowlarr fills in.
 func schema(impl string) Indexer {
 	i := Indexer{Implementation: impl, ConfigContract: impl + "Settings", EnableRss: true, EnableAutomaticSearch: true, EnableInteractiveSearch: true, Priority: 25, Tags: []int{}}
 	for _, f := range schemaFields {

@@ -15,8 +15,7 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// answering is a client for a server that answers every request with one
-// status and body, and what the last request carried. Retries do not wait.
+// answering is a client for a server that answers every request with one status and body, and what the last request carried. Retries do not wait.
 func answering(t *testing.T, status int, body string) (*Client, *http.Header) {
 	t.Helper()
 
@@ -36,10 +35,8 @@ func answering(t *testing.T, status int, body string) (*Client, *http.Header) {
 	return c, seen
 }
 
-// What Prowlarr says went wrong reaches the error as it said it: a failed
-// validation field by field, any other failure by its message, and a body
-// that is neither as it came. A 401 says which key to check, and a 404 that
-// is not Prowlarr's own JSON says the address may be wrong.
+// What Prowlarr says went wrong reaches the error as it said it: a failed validation field by field, any other failure by its message, and a body
+// that is neither as it came. A 401 says which key to check, and a 404 that is not Prowlarr's own JSON says the address may be wrong.
 func TestWhatProwlarrSaysWentWrong(t *testing.T) {
 	t.Parallel()
 
@@ -89,8 +86,7 @@ func TestWhatProwlarrSaysWentWrong(t *testing.T) {
 	}
 }
 
-// Every request carries the API key in Prowlarr's own header and says which
-// client is asking, and the key is in no error.
+// Every request carries the API key in Prowlarr's own header and says which client is asking, and the key is in no error.
 func TestRequestsCarryTheKeyAndTheClientsName(t *testing.T) {
 	t.Parallel()
 
@@ -107,8 +103,7 @@ func TestRequestsCarryTheKeyAndTheClientsName(t *testing.T) {
 	}
 }
 
-// An address that cannot be Prowlarr's is refused before anything is sent,
-// saying what one looks like.
+// An address that cannot be Prowlarr's is refused before anything is sent, saying what one looks like.
 func TestNewRefusesWhatIsNotAnAddress(t *testing.T) {
 	t.Parallel()
 
@@ -150,10 +145,8 @@ func (l *traced) all() string {
 	return strings.Join(l.lines, "\n")
 }
 
-// A trace shows every request and its answer, and no credential in either.
-// A provider's settings are sent, and sent back, as pairs of a name and a
-// value, so a tracker's key sits under "value", which no rule that goes by a
-// field's name can know for one; and the password typed a second time is a
+// A trace shows every request and its answer, and no credential in either. A provider's settings are sent, and sent back, as pairs of a name and a
+// value, so a tracker's key sits under "value", which no rule that goes by a field's name can know for one; and the password typed a second time is a
 // password under a name that does not end as one.
 func TestATraceShowsNoCredential(t *testing.T) {
 	t.Parallel()

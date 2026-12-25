@@ -17,8 +17,7 @@ func run(t *testing.T, args ...string) (string, error) {
 
 	viper.Reset()
 	t.Cleanup(viper.Reset)
-	// a developer's own ~/.prowlarr-mcp must not leak into the run: with a
-	// real server configured, info would connect to it
+	// a developer's own ~/.prowlarr-mcp must not leak into the run: with a real server configured, info would connect to it
 	t.Setenv("HOME", t.TempDir())
 	t.Chdir(t.TempDir())
 
@@ -61,8 +60,7 @@ func TestVersionCommand(t *testing.T) {
 	}
 }
 
-// A command that talks to the server refuses to start without a server and
-// token, before any connection is attempted.
+// A command that talks to the server refuses to start without a server and token, before any connection is attempted.
 //
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestInfoNeedsConnectionParams(t *testing.T) {
@@ -76,9 +74,8 @@ func TestInfoNeedsConnectionParams(t *testing.T) {
 	}
 }
 
-// `prowlarr-mcp tools` needs no server, so it has to work with nothing
-// configured - which is also what makes it the one command a test can drive
-// end to end.
+// `prowlarr-mcp tools` needs no server, so it has to work with nothing configured - which is also what makes it the one command a test can drive end
+// to end.
 //
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestToolsCommand(t *testing.T) {

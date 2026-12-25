@@ -7,8 +7,7 @@ import (
 	"time"
 )
 
-// A command still queued is taken off the queue; one that has started or
-// finished is refused, saying which, and nothing is sent.
+// A command still queued is taken off the queue; one that has started or finished is refused, saying which, and nothing is sent.
 func TestCommandCancelOnlyWhatIsQueued(t *testing.T) {
 	t.Parallel()
 
@@ -65,8 +64,7 @@ func TestCommandList(t *testing.T) {
 	}
 }
 
-// A restart is told to Prowlarr, and is over when a Prowlarr that started
-// later answers: one that has not answered as a new start by the end of the
+// A restart is told to Prowlarr, and is over when a Prowlarr that started later answers: one that has not answered as a new start by the end of the
 // wait is said to be still on its way, not restarted.
 //
 //nolint:paralleltest // shortens the shared poll interval

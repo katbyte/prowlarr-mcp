@@ -13,15 +13,12 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The audits: each a sweep over every indexer, application, proxy or tag for
-// one thing that goes wrong, answering a worklist rather than a dump, and
+// The audits: each a sweep over every indexer, application, proxy or tag for one thing that goes wrong, answering a worklist rather than a dump, and
 // naming the tool that fixes what it finds.
 //
-// Detection is code, correction is judgment: the sweeps are cheap and
-// deterministic, read only what Prowlarr already knows (its settings, its
-// failure records, its statistics and history, its catalogue), and never
-// test an indexer against its site unless asked to. The AI reasons only about
-// what they turn up.
+// Detection is code, correction is judgment: the sweeps are cheap and deterministic, read only what Prowlarr already knows (its settings, its failure
+// records, its statistics and history, its catalogue), and never test an indexer against its site unless asked to. The AI reasons only about what
+// they turn up.
 
 // finding is one row of an audit's worklist.
 type finding struct {
@@ -42,8 +39,7 @@ type auditOut struct {
 	Note       string    `json:"note,omitempty"        jsonschema:"what the audit could not see, or what its count means"`
 }
 
-// report adds a finding. An audit reports every one it makes: the tool cuts
-// them to the page asked for once the audit has run (addAudit).
+// report adds a finding. An audit reports every one it makes: the tool cuts them to the page asked for once the audit has run (addAudit).
 func (o *auditOut) report(f finding) {
 	o.Found++
 	o.Findings = append(o.Findings, f)
@@ -61,10 +57,8 @@ func (p auditPage) page() auditPage { return p }
 // auditArgs is what an audit's arguments have in common.
 type auditArgs interface{ page() auditPage }
 
-// snapshot is Prowlarr as the audits read it, loaded once per call and shared:
-// audit_all runs every audit over one snapshot rather than reading every
-// indexer once an audit. What only some audits need is read the first time
-// one asks.
+// snapshot is Prowlarr as the audits read it, loaded once per call and shared: audit_all runs every audit over one snapshot rather than reading every
+// indexer once an audit. What only some audits need is read the first time one asks.
 type snapshot struct {
 	r *registry
 
@@ -208,9 +202,8 @@ func (s *snapshot) tagDetails(ctx context.Context) ([]tagRow, error) {
 	return s.details, nil
 }
 
-// healthNames reports whether one of the named health checks mentions a
-// name: Prowlarr's checks list the providers they are about by name in
-// their messages.
+// healthNames reports whether one of the named health checks mentions a name: Prowlarr's checks list the providers they are about by name in their
+// messages.
 func healthNames(checks []prowlarr.HealthResource, name string, sources ...string) *prowlarr.HealthResource {
 	for i := range checks {
 		if slices.Contains(sources, checks[i].Source) && mentions(checks[i].Message, name) {
@@ -221,10 +214,8 @@ func healthNames(checks []prowlarr.HealthResource, name string, sources ...strin
 	return nil
 }
 
-// mentions reports whether a health message names a provider. Prowlarr's
-// checks list the names after a colon, separated by commas ("...due to
-// failures: Sonarr 4K, Radarr"), so a name counts only where it stands whole
-// between those: after the colon or a comma (and a space), and before a
+// mentions reports whether a health message names a provider. Prowlarr's checks list the names after a colon, separated by commas ("...due to
+// failures: Sonarr 4K, Radarr"), so a name counts only where it stands whole between those: after the colon or a comma (and a space), and before a
 // comma, a full stop or the end. "Sonarr" is not named in that message.
 func mentions(msg, name string) bool {
 	if name == "" {
@@ -253,8 +244,7 @@ func mentions(msg, name string) bool {
 	}
 }
 
-// audit is one registered audit: its name, and how audit_all runs it with its
-// defaults, counting only.
+// audit is one registered audit: its name, and how audit_all runs it with its defaults, counting only.
 type audit struct {
 	name string
 	// summary is what audit_all says the count means.
@@ -262,8 +252,7 @@ type audit struct {
 	run     func(ctx context.Context, s *snapshot) (auditOut, error)
 }
 
-// audits are the sweeps audit_all runs, in the order it reports them;
-// registration adds each as it registers its tool.
+// audits are the sweeps audit_all runs, in the order it reports them; registration adds each as it registers its tool.
 type auditTable struct {
 	list []audit
 }
@@ -289,9 +278,8 @@ type auditAllOut struct {
 	Total  int           `json:"total_findings"`
 }
 
-// registerAuditAll adds the one-call overview: every audit, counts only, so a
-// session starts with a picture of where Prowlarr needs work and then calls
-// the audit that matters for its worklist.
+// registerAuditAll adds the one-call overview: every audit, counts only, so a session starts with a picture of where Prowlarr needs work and then
+// calls the audit that matters for its worklist.
 func registerAuditAll(r *registry, t *auditTable) {
 	add(r, readTool, &mcp.Tool{
 		Name: "audit_all",
@@ -320,8 +308,7 @@ func registerAuditAll(r *registry, t *auditTable) {
 	})
 }
 
-// addAudit registers an audit's tool and queues it for audit_all. The tool
-// reads a snapshot and runs the audit with what it was asked; audit_all runs
+// addAudit registers an audit's tool and queues it for audit_all. The tool reads a snapshot and runs the audit with what it was asked; audit_all runs
 // it with the defaults.
 func addAudit[In auditArgs](r *registry, t *auditTable, tool *mcp.Tool, summary string, run func(ctx context.Context, s *snapshot, in In) (auditOut, error)) {
 	add(r, readTool, tool, func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, auditOut, error) {
@@ -337,8 +324,7 @@ func addAudit[In auditArgs](r *registry, t *auditTable, tool *mcp.Tool, summary 
 		var where mcpregistry.PageOut
 		out.Findings, where = mcpregistry.Page(out.Findings, mcpregistry.PageIn(in.page()))
 		out.Offset, out.NextOffset = where.Offset, where.NextOffset
-		// a finding's detail quotes what a site, an application or a health
-		// check said; its subject is a name the fixing tool takes, left as it is
+		// a finding's detail quotes what a site, an application or a health check said; its subject is a name the fixing tool takes, left as it is
 		for i := range out.Findings {
 			out.Findings[i].Detail = outsideProse(out.Findings[i].Detail)
 		}

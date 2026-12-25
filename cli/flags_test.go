@@ -8,9 +8,8 @@ import (
 	"github.com/katbyte/prowlarr-mcp/tools"
 )
 
-// The binary registers core and nothing else unless asked, so a client that
-// just points prowlarr-mcp at a server does not spend thousands of tokens of
-// context on tools it will not call.
+// The binary registers core and nothing else unless asked, so a client that just points prowlarr-mcp at a server does not spend thousands of tokens
+// of context on tools it will not call.
 func TestDefaultToolsetsIsCore(t *testing.T) {
 	t.Parallel()
 
@@ -38,16 +37,13 @@ func TestDefaultToolsetsIsCore(t *testing.T) {
 	}
 }
 
-// An allow list asks for tools as toolsets do. On its own it is only the
-// tools it names: the default set is for a binary told nothing, and would
-// otherwise be added to every allow list. Beside toolsets it adds to them,
-// "these sets and this tool as well", where it used to narrow them and so
+// An allow list asks for tools as toolsets do. On its own it is only the tools it names: the default set is for a binary told nothing, and would
+// otherwise be added to every allow list. Beside toolsets it adds to them, "these sets and this tool as well", where it used to narrow them and so
 // registered nothing for a tool the sets did not hold.
 func TestAnAllowListAsksForTools(t *testing.T) {
 	t.Parallel()
 
-	// listTool is a read tool in core, editTool a write tool outside it, and
-	// deleteTool a tool behind the delete gate
+	// listTool is a read tool in core, editTool a write tool outside it, and deleteTool a tool behind the delete gate
 	const (
 		coreSet    = "core"
 		listTool   = "indexer_list"
@@ -98,8 +94,7 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 	}
 }
 
-// An explicit --toolsets replaces the default rather than adding to it, and
-// the other flags reach the options.
+// An explicit --toolsets replaces the default rather than adding to it, and the other flags reach the options.
 func TestExplicitToolsetsOverrideTheDefault(t *testing.T) {
 	t.Parallel()
 

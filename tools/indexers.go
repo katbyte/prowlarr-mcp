@@ -68,8 +68,7 @@ func (l *lookups) indexerRow(i *prowlarr.IndexerResource) indexerRow {
 	return row
 }
 
-// definitionOf names the definition an indexer was added from: the Cardigann
-// definition file, or the implementation for a native one.
+// definitionOf names the definition an indexer was added from: the Cardigann definition file, or the implementation for a native one.
 func definitionOf(i *prowlarr.IndexerResource) string {
 	if i.DefinitionName != "" {
 		return i.DefinitionName
@@ -337,8 +336,7 @@ func nonEmpty(list []string) []string {
 	return out
 }
 
-// indexerStats reads the traffic statistics of the last days days, for some
-// indexers or every one.
+// indexerStats reads the traffic statistics of the last days days, for some indexers or every one.
 func (r *registry) indexerStats(ctx context.Context, days int, ids []prowlarr.IndexerID) (*prowlarr.IndexerStatsResource, error) {
 	opts := prowlarr.GetIndexerStatsOptions{
 		StartDate: prowlarr.Time{Time: time.Now().AddDate(0, 0, -days)},
@@ -389,8 +387,7 @@ func testResults[K ~int](results []prowlarr.ProviderTestAllResult, names map[K]s
 	return out
 }
 
-// testOne is the outcome of testing one provider: a validation failure is an
-// answer, not an error.
+// testOne is the outcome of testing one provider: a validation failure is an answer, not an error.
 func testOne(name string, err error) (testRow, error) {
 	row := testRow{Name: name, OK: err == nil}
 	if err == nil {

@@ -8,8 +8,7 @@ import (
 	"time"
 )
 
-// Nobody hears of a health issue when no notification is sent for one; one
-// sent for nothing is off in effect, one without the warnings misses most of
+// Nobody hears of a health issue when no notification is sent for one; one sent for nothing is off in effect, one without the warnings misses most of
 // what Prowlarr reports, and with test=true one that cannot be sent is named.
 func TestAuditNotificationsCanned(t *testing.T) {
 	t.Parallel()
@@ -24,8 +23,7 @@ func TestAuditNotificationsCanned(t *testing.T) {
 		t.Errorf("findings = %v, want %v", got, want)
 	}
 
-	// one sent for health issues, without the warnings, and failing its
-	// test: nothing sends a test unless asked
+	// one sent for health issues, without the warnings, and failing its test: nothing sends a test unless asked
 	f.answer("GET /api/v1/notification", []any{discord(3, "Health", "health_issue")})
 	f.answerStatus("POST /api/v1/notification/test", http.StatusInternalServerError, map[string]any{"message": "One or more errors occurred. (Connection refused)"})
 	if got, want := problems(t, mustCall(t, cs, "audit_notifications", nil)), []string{"Health/health_warnings_off"}; !slices.Equal(got, want) || len(f.requested("POST /api/v1/notification/test")) != 0 {
@@ -55,8 +53,7 @@ func TestAuditNotificationsCanned(t *testing.T) {
 	}
 }
 
-// No backup at all, or a newest one older than the schedule allows, is the
-// way back missing.
+// No backup at all, or a newest one older than the schedule allows, is the way back missing.
 func TestAuditBackupsCanned(t *testing.T) {
 	t.Parallel()
 
@@ -68,8 +65,7 @@ func TestAuditBackupsCanned(t *testing.T) {
 		t.Errorf("with none = %v, want %v", got, want)
 	}
 
-	// the host settings canned take one every 7 days: one from 3 days ago
-	// is in time, one from 10 days ago was missed
+	// the host settings canned take one every 7 days: one from 3 days ago is in time, one from 10 days ago was missed
 	stamp := func(ago time.Duration) string { return time.Now().Add(-ago).UTC().Format(time.RFC3339) }
 	f.answer("GET /api/v1/system/backup", []any{
 		map[string]any{"id": 1, "name": "old.zip", "type": "scheduled", "time": stamp(20 * 24 * time.Hour), "size": 10},

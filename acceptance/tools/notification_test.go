@@ -17,8 +17,7 @@ import (
 	"github.com/katbyte/prowlarr-mcp/lib/testenv"
 )
 
-// hook is where a webhook notification is sent: a server on the host that
-// keeps what arrives, so a test sees that Prowlarr really sent word and what
+// hook is where a webhook notification is sent: a server on the host that keeps what arrives, so a test sees that Prowlarr really sent word and what
 // it said.
 type hook struct {
 	url string
@@ -67,10 +66,8 @@ func (h *hook) got() []string {
 	return slices.Clone(h.events)
 }
 
-// A notification is added, changed, tested and deleted, and each time
-// Prowlarr sends word it arrives: the test it sends before saving, the one
-// notification_test asks for, and a grab made from Prowlarr's own search once
-// it is told to send those.
+// A notification is added, changed, tested and deleted, and each time Prowlarr sends word it arrives: the test it sends before saving, the one
+// notification_test asks for, and a grab made from Prowlarr's own search once it is told to send those.
 func TestNotifications(t *testing.T) {
 	// none are set up; the listing and the test of every one still answer
 	if got := acctest.Rows(t, suite.Call(t, "notification_list", nil)["notifications"], "notifications"); len(got) != 0 {
@@ -151,8 +148,7 @@ func TestNotifications(t *testing.T) {
 	if res := acctest.Rows(t, suite.Call(t, "notification_test", map[string]any{"notification": "Nowhere"})["results"], "results"); len(res) != 1 || acctest.IsBool(res[0]["ok"], true) {
 		t.Errorf("testing one that cannot be reached = %v", res)
 	}
-	// Prowlarr fails the test of every one outright when one cannot be sent,
-	// without saying which: the tool still answers for each, by name
+	// Prowlarr fails the test of every one outright when one cannot be sent, without saying which: the tool still answers for each, by name
 	every := acctest.Rows(t, suite.Call(t, "notification_test", nil)["results"], "results")
 	if len(every) != 2 || acctest.Str(every[0]["name"]) != "Nowhere" || acctest.IsBool(every[0]["ok"], true) || acctest.Str(every[1]["name"]) != renamed || !acctest.IsBool(every[1]["ok"], true) {
 		t.Errorf("testing every one, one of which cannot be reached = %v", every)
@@ -173,10 +169,8 @@ func TestNotifications(t *testing.T) {
 	}
 }
 
-// A webhook's address is what posts to it, and Prowlarr marks neither
-// Discord's nor a plain webhook's as a credential. Discord's is named as set
-// and never shown; a plain webhook's is shown, which is how it is told from
-// another, without the value of what follows its "?". Both are given to the
+// A webhook's address is what posts to it, and Prowlarr marks neither Discord's nor a plain webhook's as a credential. Discord's is named as set and
+// never shown; a plain webhook's is shown, which is how it is told from another, without the value of what follows its "?". Both are given to the
 // suite to watch for, so no later answer may show them either.
 func TestANotificationsCredentialIsNamedNotShown(t *testing.T) {
 	h := newHook(t)
@@ -210,8 +204,7 @@ func TestANotificationsCredentialIsNamedNotShown(t *testing.T) {
 	if res := acctest.Rows(t, suite.Call(t, "notification_test", map[string]any{"notification": hooked})["results"], "results"); len(res) != 1 || !acctest.IsBool(res[0]["ok"], true) {
 		t.Errorf("testing the hook = %v", res)
 	}
-	// and an edit of something else keeps the address Prowlarr holds; forced
-	// for Discord's, which Prowlarr would test first and nothing answers
+	// and an edit of something else keeps the address Prowlarr holds; forced for Discord's, which Prowlarr would test first and nothing answers
 	suite.Call(t, "notification_edit", map[string]any{"notification": chat, "force": true, "settings": map[string]any{"author": "the suite, again"}})
 	suite.Call(t, "notification_edit", map[string]any{"notification": hooked, "health_warnings": true})
 	before := len(h.got())

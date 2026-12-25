@@ -6,8 +6,7 @@ import (
 	"testing"
 )
 
-// hostSettings is the host section as Prowlarr answers it, credentials and
-// all.
+// hostSettings is the host section as Prowlarr answers it, credentials and all.
 func hostSettings() map[string]any {
 	return map[string]any{
 		"id": 1, "port": 9696, "bindAddress": "*", "urlBase": "", "apiKey": "0123456789abcdef", "password": "hashed", "passwordConfirmation": "",
@@ -15,8 +14,7 @@ func hostSettings() map[string]any {
 	}
 }
 
-// The settings are shown by section and name with no credential's value in
-// them, only that it is set.
+// The settings are shown by section and name with no credential's value in them, only that it is set.
 func TestServerSettingsShowNoCredentials(t *testing.T) {
 	t.Parallel()
 
@@ -58,9 +56,8 @@ func TestServerSettingsShowNoCredentials(t *testing.T) {
 	}
 }
 
-// A setting is changed by name and the whole section is sent back with only
-// it changed; one the section does not have, a value of the wrong kind and a
-// value it already has are each refused before anything is sent.
+// A setting is changed by name and the whole section is sent back with only it changed; one the section does not have, a value of the wrong kind and
+// a value it already has are each refused before anything is sent.
 func TestServerSettingsEditSendsTheWholeSection(t *testing.T) {
 	t.Parallel()
 
@@ -69,9 +66,8 @@ func TestServerSettingsEditSendsTheWholeSection(t *testing.T) {
 	f.answer("PUT /api/v1/config/host/1", hostSettings())
 	cs := session(t, f, Options{})
 
-	// the canned server answers the section as it was whatever it is sent,
-	// which is a server that took the change and did not keep it: said as
-	// such, read back, rather than reported as changed
+	// the canned server answers the section as it was whatever it is sent, which is a server that took the change and did not keep it: said as such,
+	// read back, rather than reported as changed
 	out := mustCall(t, cs, "server_settings_edit", map[string]any{"section": "host", "settings": map[string]any{"loglevel": "debug", "backupRetention": 14}})
 	changed := listOf(out["changed"])
 	dropped := listOf(out["not_kept"])
@@ -86,8 +82,7 @@ func TestServerSettingsEditSendsTheWholeSection(t *testing.T) {
 	if err := json.Unmarshal([]byte(sent[0]), &got); err != nil {
 		t.Fatal(err)
 	}
-	// the two changed, and what was not named sent back as it was read: the
-	// key and the password included, or Prowlarr would save them empty
+	// the two changed, and what was not named sent back as it was read: the key and the password included, or Prowlarr would save them empty
 	if got["logLevel"] != "debug" || got["backupRetention"] != float64(14) || got["backupInterval"] != float64(7) || got["apiKey"] != "0123456789abcdef" || got["password"] != "hashed" || got["port"] != float64(9696) {
 		t.Errorf("sent %s", sent[0])
 	}
@@ -110,8 +105,7 @@ func TestServerSettingsEditSendsTheWholeSection(t *testing.T) {
 	}
 }
 
-// A setting that decides how Prowlarr is reached or who may sign in is not
-// changed without confirm, and a credential's value is in no answer.
+// A setting that decides how Prowlarr is reached or who may sign in is not changed without confirm, and a credential's value is in no answer.
 func TestServerSettingsEditAsksBeforeCuttingItselfOff(t *testing.T) {
 	t.Parallel()
 
@@ -131,8 +125,7 @@ func TestServerSettingsEditAsksBeforeCuttingItselfOff(t *testing.T) {
 		t.Errorf("a key is in the answer: %s", raw)
 	}
 
-	// with confirm it is sent. The key cannot be compared with what is read
-	// back, so it counts as changed; the rest the canned server did not keep
+	// with confirm it is sent. The key cannot be compared with what is read back, so it counts as changed; the rest the canned server did not keep
 	args["confirm"] = true
 	out = mustCall(t, cs, "server_settings_edit", args)
 	changed := listOf(out["changed"])

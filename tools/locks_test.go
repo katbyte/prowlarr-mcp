@@ -18,10 +18,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// keepingServer is a Prowlarr that keeps what it is sent: one indexer and the
-// tags, each read and written back whole, which is all two edits need to
-// undo each other. Every write takes a moment, as a real one does, so calls
-// made at once overlap.
+// keepingServer is a Prowlarr that keeps what it is sent: one indexer and the tags, each read and written back whole, which is all two edits need to
+// undo each other. Every write takes a moment, as a real one does, so calls made at once overlap.
 type keepingServer struct {
 	srv *httptest.Server
 
@@ -107,10 +105,8 @@ func (k *keepingServer) read() map[string]any {
 	return maps.Clone(k.indexer)
 }
 
-// The calls of one turn run at once, and an edit sends the whole record
-// back: eight indexer_edit calls each adding a tag of its own and one they
-// share must leave all nine on the indexer, and make the shared one once.
-// Without the locks each sent the tags as they were before the others, and
+// The calls of one turn run at once, and an edit sends the whole record back: eight indexer_edit calls each adding a tag of its own and one they
+// share must leave all nine on the indexer, and make the shared one once. Without the locks each sent the tags as they were before the others, and
 // the tag they shared was made by every call that found it missing.
 func TestEditsOfOneIndexerAtOnceAllHold(t *testing.T) {
 	t.Parallel()

@@ -14,9 +14,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A command is one run of something Prowlarr does in the background: a sync
-// to the applications, a health check, a backup. A scheduled task queues one
-// when it is due, and so does anyone who asks for it.
+// A command is one run of something Prowlarr does in the background: a sync to the applications, a health check, a backup. A scheduled task queues
+// one when it is due, and so does anyone who asks for it.
 
 func registerCommandTools(r *registry) {
 	pc := r.client
@@ -123,8 +122,7 @@ func registerCommandTools(r *registry) {
 			return nil, restartOut{}, err
 		}
 
-		// it answers for a moment after it has been told, so the start time
-		// changing is what says it went down and came back
+		// it answers for a moment after it has been told, so the start time changing is what says it went down and came back
 		began := time.Now()
 		deadline := began.Add(mcpregistry.WaitFor(in.Wait, commandWait))
 		out := restartOut{}

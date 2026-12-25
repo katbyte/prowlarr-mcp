@@ -12,19 +12,16 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// settingsFile is every setting of every kind of indexer, application,
-// download client, proxy and notification, as the Prowlarr the suites run
-// against declares it: a line each of family, name, type and privacy. The
-// tools' unit tests read it and refuse a setting that is neither hidden as a
+// settingsFile is every setting of every kind of indexer, application, download client, proxy and notification, as the Prowlarr the suites run
+// against declares it: a line each of family, name, type and privacy. The tools' unit tests read it and refuse a setting that is neither hidden as a
 // credential nor on the list of ones somebody has looked at.
 const settingsFile = "../../tools/testdata/settings.txt"
 
 const settingsHeader = "# Every setting of every kind of provider, as Prowlarr declares it: family, name, type, privacy.\n# Written from a real Prowlarr by the client suite: PROWLARR_TEST_WRITE_SETTINGS=1 make testacc-sdk\n"
 
-// What is a credential is Prowlarr's to mark, and it leaves some unmarked.
-// The tools' rule for those is checked against the list in settingsFile, so
-// that list has to be what this Prowlarr declares: a setting a later release
-// adds fails here until the list is written again and the new line looked at.
+// What is a credential is Prowlarr's to mark, and it leaves some unmarked. The tools' rule for those is checked against the list in settingsFile, so
+// that list has to be what this Prowlarr declares: a setting a later release adds fails here until the list is written again and the new line looked
+// at.
 func TestEverySettingIsOnTheListThatWasLookedAt(t *testing.T) {
 	need(t)
 

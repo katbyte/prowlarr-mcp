@@ -12,10 +12,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A release's name and a line of the log are a stranger's words: what does
-// not show in them is taken out before a model reads them, and a name that
-// runs on is cut. A release's guid is what a grab takes to find it again, so
-// it goes back exactly as it came.
+// A release's name and a line of the log are a stranger's words: what does not show in them is taken out before a model reads them, and a name that
+// runs on is cut. A release's guid is what a grab takes to find it again, so it goes back exactly as it came.
 func TestOutsideTextIsCleanedAndWhatIsHandedBackIsNot(t *testing.T) {
 	t.Parallel()
 
@@ -49,8 +47,7 @@ func TestOutsideTextIsCleanedAndWhatIsHandedBackIsNot(t *testing.T) {
 	}
 }
 
-// An address is shown without who it signs in as, without the value of any
-// of its parameters and without what follows its #; the names stay, and so
+// An address is shown without who it signs in as, without the value of any of its parameters and without what follows its #; the names stay, and so
 // does what is around it.
 func TestBlankAddresses(t *testing.T) {
 	t.Parallel()
@@ -68,8 +65,7 @@ func TestBlankAddresses(t *testing.T) {
 	}
 }
 
-// Prowlarr quotes the whole address of a request that failed, the indexer's
-// API key among its parameters. Whatever a tool shows of that - a failed
+// Prowlarr quotes the whole address of a request that failed, the indexer's API key among its parameters. Whatever a tool shows of that - a failed
 // test's row, or its own error - reaches a client without the key.
 func TestWhatFailedIsShownWithoutTheIndexersKey(t *testing.T) {
 	t.Parallel()

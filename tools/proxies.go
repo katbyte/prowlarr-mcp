@@ -14,10 +14,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A proxy carries an indexer's requests when the two share a tag: an HTTP or
-// SOCKS proxy to reach a site from somewhere else, or FlareSolverr to get
-// through a site's Cloudflare challenge. A proxy with no tags is used by
-// nothing.
+// A proxy carries an indexer's requests when the two share a tag: an HTTP or SOCKS proxy to reach a site from somewhere else, or FlareSolverr to get
+// through a site's Cloudflare challenge. A proxy with no tags is used by nothing.
 
 type proxyRow struct {
 	ID       int            `json:"id"`
@@ -132,8 +130,7 @@ func registerProxyTools(r *registry) {
 		if err := prowlarr.SetFields(p.Fields, values); err != nil {
 			return nil, proxyRow{}, fmt.Errorf("%s: %w", p.Name, err)
 		}
-		// a proxy is on when it has tags: a forced add creates it without
-		// them, and tags it with the update
+		// a proxy is on when it has tags: a forced add creates it without them, and tags it with the update
 		tagged := p.Tags
 		made, err := forcedAdd(in.Force,
 			func(on bool) {
@@ -182,8 +179,7 @@ func registerProxyTools(r *registry) {
 			return nil, proxyRow{}, err
 		}
 
-		// what is sent back is the whole proxy, so it is read once no other
-		// edit of it can run
+		// what is sent back is the whole proxy, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.IndexerProxyResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 

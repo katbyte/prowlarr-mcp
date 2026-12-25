@@ -11,8 +11,7 @@ func privateFilter(id int, label, page string) map[string]any {
 	return map[string]any{"id": id, "label": label, "type": page, "filters": []any{map[string]any{"key": "privacy", "type": "equal", "value": "private"}}}
 }
 
-// A filter is saved for a page with conditions that each have a key, a type
-// and a value; one for no page, or with a condition missing a part, is
+// A filter is saved for a page with conditions that each have a key, a type and a value; one for no page, or with a condition missing a part, is
 // refused before anything is sent.
 func TestFilterCreateChecksWhatItSaves(t *testing.T) {
 	t.Parallel()
@@ -54,8 +53,7 @@ func TestFilterCreateChecksWhatItSaves(t *testing.T) {
 	}
 }
 
-// A filter is found by its label or its id, two of one label are told apart
-// by id, and an edit sends the whole filter back with only what was asked
+// A filter is found by its label or its id, two of one label are told apart by id, and an edit sends the whole filter back with only what was asked
 // changed.
 func TestFilterEditAndList(t *testing.T) {
 	t.Parallel()

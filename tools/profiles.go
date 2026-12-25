@@ -13,8 +13,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A sync profile (an app profile in the API) says what the applications may
-// use the indexers carrying it for: RSS, automatic search, interactive
+// A sync profile (an app profile in the API) says what the applications may use the indexers carrying it for: RSS, automatic search, interactive
 // search, and the fewest seeders a torrent may have.
 
 type profileRow struct {
@@ -107,8 +106,7 @@ func registerProfileTools(r *registry) {
 			return nil, profileRow{}, err
 		}
 
-		// what is sent back is the whole profile, so it is read once no other
-		// edit of it can run
+		// what is sent back is the whole profile, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.AppProfileResource](r, int(found.Id), false)
 		defer unlock()
 

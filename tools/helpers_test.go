@@ -14,9 +14,8 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// The rules syncs works out which indexers reach which application by, one
-// at a time, and the sentence whyNothing makes of them. The live suite checks
-// them against what Prowlarr really pushes; these pin each rule's edge.
+// The rules syncs works out which indexers reach which application by, one at a time, and the sentence whyNothing makes of them. The live suite
+// checks them against what Prowlarr really pushes; these pin each rule's edge.
 func TestSyncsRules(t *testing.T) {
 	t.Parallel()
 
@@ -108,8 +107,7 @@ func TestRedactURL(t *testing.T) {
 	}
 }
 
-// A health check names providers inside a sentence; a name must be matched
-// whole, so "Sonarr" is not found in "Sonarr 4K".
+// A health check names providers inside a sentence; a name must be matched whole, so "Sonarr" is not found in "Sonarr 4K".
 func TestMentions(t *testing.T) {
 	t.Parallel()
 
@@ -184,8 +182,7 @@ func TestFieldValues(t *testing.T) {
 	}
 }
 
-// Credentials are named, never shown: the ones Prowlarr marks private, and a
-// catalogue definition's own, which it marks normal.
+// Credentials are named, never shown: the ones Prowlarr marks private, and a catalogue definition's own, which it marks normal.
 func TestSettingsHideCredentials(t *testing.T) {
 	t.Parallel()
 
@@ -304,8 +301,7 @@ func TestSortReleases(t *testing.T) {
 	}
 }
 
-// A forced add creates what it adds switched off, then switches it on with
-// an update; an unforced one only creates.
+// A forced add creates what it adds switched off, then switches it on with an update; an unforced one only creates.
 func TestForcedAdd(t *testing.T) {
 	t.Parallel()
 
@@ -327,8 +323,7 @@ func TestForcedAdd(t *testing.T) {
 	}
 }
 
-// refused is the error the base client gives for an answer with a status its
-// operation does not document, carrying what the server said went wrong.
+// refused is the error the base client gives for an answer with a status its operation does not document, carrying what the server said went wrong.
 func refused(status int, messages ...string) error {
 	return &client.StatusError{StatusError: &httpc.StatusError{StatusCode: status}, Messages: messages}
 }

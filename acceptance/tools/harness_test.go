@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// The harness: .scripts/testenv.sh brings the container up and exports
-// PROWLARR_SERVER, PROWLARR_TOKEN and PROWLARR_TEST_*; the suite starts the
-// fakes Prowlarr talks to, then builds every fixture through the MCP tools
-// rather than the HTTP API, so the setup is itself a test of indexer_add,
+// The harness: .scripts/testenv.sh brings the container up and exports PROWLARR_SERVER, PROWLARR_TOKEN and PROWLARR_TEST_*; the suite starts the
+// fakes Prowlarr talks to, then builds every fixture through the MCP tools rather than the HTTP API, so the setup is itself a test of indexer_add,
 // app_add, proxy_add and the rest.
 package tools_test
 
@@ -30,22 +28,19 @@ import (
 )
 
 var (
-	// suite drives the tools through an MCP session; until start connects
-	// it, every call skips
+	// suite drives the tools through an MCP session; until start connects it, every call skips
 	suite = &acctest.Suite{NotReady: testenv.NotConfigured}
 	sdk   *prowlarr.Client
 	// scratch is where the suite builds and runs prowlarr-mcp
 	scratch string
 	sitesUp *newznab.Server
 	appsUp  *servarr.Server
-	// home is the server Prowlarr calls home to, as the suite plays it: the
-	// update server, the clock and the notices
+	// home is the server Prowlarr calls home to, as the suite plays it: the update server, the clock and the notices
 	home  = arrserver.New()
 	proxy *testenv.Proxy
 )
 
-// The ports the fake sites and applications listen on when the environment
-// names none.
+// The ports the fake sites and applications listen on when the environment names none.
 const (
 	defaultIndexerPort = 19691
 	defaultAppPort     = 19692
@@ -62,9 +57,8 @@ func runSuite(m *testing.M) int {
 		return 1
 	}
 	proxy = p
-	// the trackers the catalogue's own indexers are pointed at are sites the
-	// suite has no fake of: they are down, which is what the audits of
-	// failing indexers are given to find
+	// the trackers the catalogue's own indexers are pointed at are sites the suite has no fake of: they are down, which is what the audits of failing
+	// indexers are given to find
 	for _, site := range []string{currentURL1337x, retiredURL1337x, unlistedURLMilki} {
 		u, err := url.Parse(site)
 		if err != nil {
@@ -86,9 +80,8 @@ func runSuite(m *testing.M) int {
 	code := m.Run()
 	stop()
 
-	// a request Prowlarr made that the suite does not answer is said loudly
-	// even when the assertions happened to survive it: it went unanswered,
-	// and Prowlarr's health checks stop at the first that cannot be answered
+	// a request Prowlarr made that the suite does not answer is said loudly even when the assertions happened to survive it: it went unanswered, and
+	// Prowlarr's health checks stop at the first that cannot be answered
 	report := proxy.Report() + home.Report()
 	if report != "" {
 		fmt.Fprint(os.Stderr, report)
@@ -103,9 +96,8 @@ func runSuite(m *testing.M) int {
 		code = 1
 	}
 
-	// every registered tool must have answered something above, not only
-	// refused it. Only a whole-suite run can say that, so a -run or -skip
-	// filter skips the check.
+	// every registered tool must have answered something above, not only refused it. Only a whole-suite run can say that, so a -run or -skip filter
+	// skips the check.
 	if acctest.WholeRun() {
 		report, err := suite.CoverageReport()
 		if err != nil {
@@ -121,8 +113,7 @@ func runSuite(m *testing.M) int {
 	return code
 }
 
-// start runs the fakes, connects an MCP session to the tools, and seeds the
-// fixtures.
+// start runs the fakes, connects an MCP session to the tools, and seeds the fixtures.
 func start() error {
 	indexerPort, err := testenv.IndexerPort(defaultIndexerPort)
 	if err != nil {
@@ -159,8 +150,7 @@ func start() error {
 	connected := acctest.Over(context.Background(), session)
 	connected.NotReady = testenv.NotConfigured
 	suite = connected
-	// every key the suite gives Prowlarr, and Prowlarr's own: nothing a
-	// tool answers or refuses with may carry one (LeakReport, in testMain)
+	// every key the suite gives Prowlarr, and Prowlarr's own: nothing a tool answers or refuses with may carry one (LeakReport, in testMain)
 	suite.Secret(testenv.Token())
 	for _, key := range siteKeys {
 		suite.Secret(key)
@@ -172,8 +162,7 @@ func start() error {
 	return seed()
 }
 
-// stopServing ends prowlarr-mcp once nothing else is to be asked of it: closing the session ends the process, which writes its coverage as it
-// exits.
+// stopServing ends prowlarr-mcp once nothing else is to be asked of it: closing the session ends the process, which writes its coverage as it exits.
 func stopServing() {
 	if suite.Session != nil {
 		_ = suite.Session.Close()
@@ -195,13 +184,11 @@ func stop() {
 	}
 }
 
-// seed builds the fixtures through the tools. It is idempotent: what already
-// exists is left alone, so the suite can be re-run against a container that
-// is still up.
+// seed builds the fixtures through the tools. It is idempotent: what already exists is left alone, so the suite can be re-run against a container
+// that is still up.
 func seed() error {
-	// Prowlarr checks its health as it starts, before the suite's proxy is
-	// there to answer its update check, and a check that cannot be answered
-	// ends the run of them: so they are run again now that it can
+	// Prowlarr checks its health as it starts, before the suite's proxy is there to answer its update check, and a check that cannot be answered ends
+	// the run of them: so they are run again now that it can
 	if _, err := suite.Invoke("task_run", map[string]any{"name": "CheckHealth"}); err != nil {
 		return err
 	}
@@ -239,9 +226,8 @@ func seed() error {
 			return fmt.Errorf("adding %s: %w", g.Name, err)
 		}
 	}
-	// the catalogue's own: offline, so forced; 1337x on an address the site
-	// has left and with no FlareSolverr, Milkie on one its definition does
-	// not know, Across The Tasman disabled
+	// the catalogue's own: offline, so forced; 1337x on an address the site has left and with no FlareSolverr, Milkie on one its definition does not
+	// know, Across The Tasman disabled
 	for _, c := range []map[string]any{
 		{"definition": "1337x", "base_url": retiredURL1337x, "force": true},
 		{"definition": "Milkie", "base_url": unlistedURLMilki, "force": true, "settings": map[string]any{"apikey": "milkiekey"}},
@@ -265,12 +251,9 @@ func seed() error {
 	return arrange()
 }
 
-// arrange puts the fixtures in the state the audits look at, once everything
-// exists: the main usenet indexer's VIP running out (only the generic Newznab
-// and Torznab indexers record one), the anime indexer on the profile that
-// turns everything off, the copy pinned to a download client that is then
-// disabled, and the broken sites broken. The sites break only now because
-// Prowlarr tests an indexer against its site before it will add it.
+// arrange puts the fixtures in the state the audits look at, once everything exists: the main usenet indexer's VIP running out (only the generic
+// Newznab and Torznab indexers record one), the anime indexer on the profile that turns everything off, the copy pinned to a download client that is
+// then disabled, and the broken sites broken. The sites break only now because Prowlarr tests an indexer against its site before it will add it.
 func arrange() error {
 	for _, step := range []struct {
 		tool string
@@ -395,11 +378,9 @@ func seedProviders() error {
 
 func itoa(n int) string { return strconv.Itoa(n) }
 
-// allowedHostsNamed reports whether Prowlarr has been told which host names
-// it answers to. It starts with none, which its health checks warn about; the
-// settings test names them, and nothing but writing its config file by hand
-// takes them away again, so a suite run again against a container still up
-// finds the warning gone.
+// allowedHostsNamed reports whether Prowlarr has been told which host names it answers to. It starts with none, which its health checks warn about;
+// the settings test names them, and nothing but writing its config file by hand takes them away again, so a suite run again against a container still
+// up finds the warning gone.
 func allowedHostsNamed(t *testing.T) bool {
 	t.Helper()
 
@@ -411,8 +392,7 @@ func allowedHostsNamed(t *testing.T) bool {
 	return host.Answer.AllowedHosts != ""
 }
 
-// vipIn is a VIP expiry some days from today, as indexer_edit takes it. The
-// day is UTC's, which is the day the audit counts from.
+// vipIn is a VIP expiry some days from today, as indexer_edit takes it. The day is UTC's, which is the day the audit counts from.
 func vipIn(days int) string { return time.Now().UTC().AddDate(0, 0, days).Format("2006-01-02") }
 
 // findings are an audit's findings as subject/problem pairs.
@@ -429,8 +409,7 @@ func findings(t *testing.T, out map[string]any) []string {
 	return got
 }
 
-// finding reports whether an audit found a problem with a subject, and its
-// detail.
+// finding reports whether an audit found a problem with a subject, and its detail.
 func finding(t *testing.T, out map[string]any, subject, problem string) (string, bool) {
 	t.Helper()
 
@@ -464,16 +443,14 @@ func indexerID(t *testing.T, name string) int {
 	return acctest.Num(t, indexerRow(t, name)["id"], "id")
 }
 
-// search runs a search against some indexers, the way an application would,
-// which gives them history and statistics to judge.
+// search runs a search against some indexers, the way an application would, which gives them history and statistics to judge.
 func search(t *testing.T, query string, indexers ...string) map[string]any {
 	t.Helper()
 
 	return suite.Call(t, "release_search", map[string]any{"query": query, "indexers": indexers})
 }
 
-// patience is how long a wait on something Prowlarr does in the background
-// is given: a sync to an application, a failure recorded.
+// patience is how long a wait on something Prowlarr does in the background is given: a sync to an application, a failure recorded.
 const patience = 30 * time.Second
 
 // definitionsDir is where the container reads its tracker definitions from.

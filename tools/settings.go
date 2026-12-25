@@ -14,27 +14,22 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Prowlarr's own settings are kept in sections, each read and written back
-// whole: host (how it is reached, who may sign in, its proxy, logs, backups
-// and updates), ui (how its web interface shows dates and which theme) and
-// development (what its logs record). A fourth, downloadclient, holds nothing
-// in Prowlarr, so it is not offered.
+// Prowlarr's own settings are kept in sections, each read and written back whole: host (how it is reached, who may sign in, its proxy, logs, backups
+// and updates), ui (how its web interface shows dates and which theme) and development (what its logs record). A fourth, downloadclient, holds
+// nothing in Prowlarr, so it is not offered.
 
-// settingsSection is one section as the tools read and write it: every
-// setting by the name Prowlarr's API gives it.
+// settingsSection is one section as the tools read and write it: every setting by the name Prowlarr's API gives it.
 type settingsSection struct {
 	name  string
 	about string
-	// names are the settings the section has, whether or not Prowlarr sent
-	// each: one that is off or unset is left out of an answer
+	// names are the settings the section has, whether or not Prowlarr sent each: one that is off or unset is left out of an answer
 	names []string
 	read  func(ctx context.Context) (map[string]any, error)
 	write func(ctx context.Context, values map[string]any) error
 }
 
-// sectionOf makes a section of one of the SDK's settings resources: read into
-// a map so a setting can be named, and written back through the resource so a
-// value of the wrong kind is refused before anything is sent.
+// sectionOf makes a section of one of the SDK's settings resources: read into a map so a setting can be named, and written back through the resource
+// so a value of the wrong kind is refused before anything is sent.
 func sectionOf[T any](name, about string, get func(context.Context) (T, error), put func(context.Context, int, T) error) settingsSection {
 	return settingsSection{
 		name: name, about: about, names: slices.DeleteFunc(client.Names[T](), func(n string) bool { return n == "id" }),
@@ -93,16 +88,14 @@ func (r *registry) settingsSections() []settingsSection {
 	}
 }
 
-// secretSetting reports whether a setting is a credential, whose value no
-// answer shows.
+// secretSetting reports whether a setting is a credential, whose value no answer shows.
 func secretSetting(name string) bool {
 	lower := strings.ToLower(name)
 
 	return lower == "apikey" || strings.Contains(lower, "password")
 }
 
-// reachSettings are the settings that decide how Prowlarr is reached and who
-// may sign in. Changing one can cut prowlarr-mcp off from it, or lock its
+// reachSettings are the settings that decide how Prowlarr is reached and who may sign in. Changing one can cut prowlarr-mcp off from it, or lock its
 // owner out, and this tool cannot put that back: they take confirm.
 var reachSettings = []string{
 	"port", "sslPort", "enableSsl", "bindAddress", "urlBase", "apiKey", "allowedHosts", "trustedNetworks",
@@ -110,8 +103,7 @@ var reachSettings = []string{
 	"sslCertPath", "sslCertPassword",
 }
 
-// shownSettings is a section's settings without its credentials, and the
-// names of the credentials that are set.
+// shownSettings is a section's settings without its credentials, and the names of the credentials that are set.
 func shownSettings(values map[string]any) (shown map[string]any, credentials []string) {
 	shown = map[string]any{}
 	for name, v := range values {
@@ -255,8 +247,7 @@ func registerSettingsTools(r *registry) {
 		if err := sec.write(ctx, values); err != nil {
 			return nil, editOut{}, err
 		}
-		// read back rather than trusted: what Prowlarr kept is what it says
-		// now, and it takes some settings without keeping them
+		// read back rather than trusted: what Prowlarr kept is what it says now, and it takes some settings without keeping them
 		after, err := sec.read(ctx)
 		if err != nil {
 			return nil, out, fmt.Errorf("the %s settings were saved, but reading them back failed: %w", sec.name, err)
@@ -279,8 +270,7 @@ func registerSettingsTools(r *registry) {
 	r.beforeAsk("server_settings_edit", settingsAsked)
 }
 
-// sameJSON reports whether two values are the same once written as JSON,
-// which is how 30 and 30.0 are one number.
+// sameJSON reports whether two values are the same once written as JSON, which is how 30 and 30.0 are one number.
 func sameJSON(a, b any) bool {
 	ja, errA := json.Marshal(a)
 	jb, errB := json.Marshal(b)

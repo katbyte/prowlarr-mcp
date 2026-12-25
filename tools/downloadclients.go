@@ -14,8 +14,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Prowlarr's own download clients take what a person grabs from Prowlarr's
-// search page (release_grab), not what the applications grab: those go to
+// Prowlarr's own download clients take what a person grabs from Prowlarr's search page (release_grab), not what the applications grab: those go to
 // the applications' own download clients.
 
 type downloadClientRow struct {
@@ -167,8 +166,7 @@ func registerDownloadClientTools(r *registry) {
 			return nil, downloadClientRow{}, errors.New("nothing to change: name a setting to edit")
 		}
 
-		// what is sent back is the whole client, so it is read once no other
-		// edit of it can run
+		// what is sent back is the whole client, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.DownloadClientResource](r, int(found.Id), false)
 		defer unlock()
 

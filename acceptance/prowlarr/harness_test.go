@@ -25,8 +25,7 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// The fixtures the suite creates through the SDK, by name, and the fakes
-// behind them.
+// The fixtures the suite creates through the SDK, by name, and the fakes behind them.
 const (
 	tagName       = "sdk"
 	filterName    = "SDK Filter"
@@ -66,8 +65,7 @@ var (
 	sdk   *prowlarr.Client
 	sites *newznab.Server
 	apps  *servarr.Server
-	// home is the server Prowlarr calls home to, as the suite plays it: the
-	// update server, the clock and the notices
+	// home is the server Prowlarr calls home to, as the suite plays it: the update server, the clock and the notices
 	home  = arrserver.New()
 	proxy *testenv.Proxy
 	// calls is every request the suite's client sent, for the run to say at its end which operations it never reached
@@ -76,8 +74,7 @@ var (
 	ready bool
 )
 
-// The ports the fake sites and applications listen on when the environment
-// names none.
+// The ports the fake sites and applications listen on when the environment names none.
 const (
 	defaultIndexerPort = 19791
 	defaultAppPort     = 19792
@@ -108,8 +105,7 @@ func runSuite(m *testing.M) int {
 	}
 	stop()
 
-	// a request Prowlarr made that the suite does not answer is said loudly
-	// even when the assertions happened to survive it
+	// a request Prowlarr made that the suite does not answer is said loudly even when the assertions happened to survive it
 	report := proxy.Report() + home.Report()
 	if report != "" {
 		fmt.Fprint(os.Stderr, report)
@@ -204,12 +200,10 @@ func need(t *testing.T) {
 	}
 }
 
-// seed creates the fixtures through the SDK's write methods, each of which
-// is generated to expect Prowlarr's real status: 201 for a create.
+// seed creates the fixtures through the SDK's write methods, each of which is generated to expect Prowlarr's real status: 201 for a create.
 func seed() error {
-	// Prowlarr checks its health as it starts, before the suite's proxy is
-	// there to answer its update check, and a check that cannot be answered
-	// ends the run of them: so they are run again now that it can
+	// Prowlarr checks its health as it starts, before the suite's proxy is there to answer its update check, and a check that cannot be answered ends
+	// the run of them: so they are run again now that it can
 	if err := checkHealth(); err != nil {
 		return err
 	}

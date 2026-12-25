@@ -58,8 +58,7 @@ func TestAppGet(t *testing.T) {
 		t.Errorf("settings %v, secrets_set %v", out["settings"], out["secrets_set"])
 	}
 
-	// Sonarr takes every indexer carrying TV, and the anime one by its anime
-	// categories; not the music one
+	// Sonarr takes every indexer carrying TV, and the anime one by its anime categories; not the music one
 	out = suite.Call(t, "app_get", map[string]any{"app": appSonarr})
 	got := acctest.Strs(t, out["synced"], "synced")
 	if !slices.Contains(got, idxAnime) || slices.Contains(got, idxMusic) {
@@ -72,8 +71,7 @@ func TestAppGet(t *testing.T) {
 	}
 }
 
-// app_sync pushes the indexers into the applications, and what arrives in
-// the fake Sonarr and Radarr is what app_get said each would receive: the
+// app_sync pushes the indexers into the applications, and what arrives in the fake Sonarr and Radarr is what app_get said each would receive: the
 // rules the tools work sync out by are Prowlarr's.
 func TestAppSyncMatchesWhatArrives(t *testing.T) {
 	out := suite.Call(t, "app_sync", map[string]any{"force": true})
@@ -84,8 +82,7 @@ func TestAppSyncMatchesWhatArrives(t *testing.T) {
 		detail := suite.Call(t, "app_get", map[string]any{"app": app.name})
 		want, held := acctest.Strs(t, detail["synced"], "synced"), acctest.Strs(t, detail["held_back"], "held_back")
 		var got []string
-		// a held-back indexer stays where it already is, and is not added
-		// anywhere new until it recovers, so it may or may not be there
+		// a held-back indexer stays where it already is, and is not added anywhere new until it recovers, so it may or may not be there
 		ok := acctest.EventuallyWithin(patience, func() bool {
 			got = got[:0]
 			for _, i := range appsUp.Indexers(app.fake) {
@@ -143,8 +140,7 @@ func TestAppEdit(t *testing.T) {
 	if msg := suite.CallErr(t, "app_edit", map[string]any{"app": appRadarr, "sync_level": "sometimes"}); !strings.Contains(msg, "full, addOnly or disabled") {
 		t.Errorf("a bad sync level = %q", msg)
 	}
-	// the tags decide what it receives: cleared, it takes every indexer
-	// carrying films
+	// the tags decide what it receives: cleared, it takes every indexer carrying films
 	suite.Call(t, "app_edit", map[string]any{"app": appRadarr, "tags": []string{}})
 	t.Cleanup(func() { _, _ = suite.Invoke("app_edit", map[string]any{"app": appRadarr, "tags": []string{tagMovies}}) })
 	if n := acctest.Num(t, appRow(t, appRadarr)["indexers_synced"], "indexers_synced"); n <= 2 {
@@ -161,8 +157,7 @@ func TestAppAddAndDelete(t *testing.T) {
 	if acctest.Str(row["kind"]) != "Readarr" || acctest.Str(row["name"]) != "Books" || acctest.Str(row["sync_level"]) != "fullSync" {
 		t.Errorf("added = %v", row)
 	}
-	// it was not given the address it reaches Prowlarr by, so it was given
-	// the one the tools use, and told that it may be wrong
+	// it was not given the address it reaches Prowlarr by, so it was given the one the tools use, and told that it may be wrong
 	if !strings.Contains(acctest.Str(out["next"]), "prowlarr_url") {
 		t.Errorf("next = %q, want the warning about a local address", out["next"])
 	}

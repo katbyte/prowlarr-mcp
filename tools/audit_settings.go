@@ -12,15 +12,12 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The setting audits: what the indexers' own settings say is wrong, checked
-// against each other and against the catalogue they were added from.
+// The setting audits: what the indexers' own settings say is wrong, checked against each other and against the catalogue they were added from.
 
-// generic are the implementations one site each is added through, told
-// apart by their URL rather than their definition.
+// generic are the implementations one site each is added through, told apart by their URL rather than their definition.
 var generic = []string{"Newznab", "Torznab", "TorrentRssIndexer", "TorrentPotato"}
 
-// siteAddress is a generic indexer's API address, the way two of them are
-// compared: host in lower case, no trailing slashes, the API path after the
+// siteAddress is a generic indexer's API address, the way two of them are compared: host in lower case, no trailing slashes, the API path after the
 // base. "" when it has no host.
 func siteAddress(base, apiPath string) string {
 	u, err := url.Parse(strings.TrimSpace(base))
@@ -46,8 +43,7 @@ func registerSettingAudits(r *registry, t *auditTable) {
 		for _, i := range s.indexers {
 			key := "definition " + definitionOf(&i)
 			if slices.Contains(generic, i.Implementation) {
-				// the whole address, path included: one Jackett or one
-				// Prowlarr serves many sites from one host, a path each
+				// the whole address, path included: one Jackett or one Prowlarr serves many sites from one host, a path each
 				site := siteAddress(prowlarr.FieldText(i.Fields, "baseUrl"), prowlarr.FieldText(i.Fields, "apiPath"))
 				if site == "" {
 					continue

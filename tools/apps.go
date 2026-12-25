@@ -15,8 +15,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// syncLevels are the sync levels an application takes, by the names the
-// tools use.
+// syncLevels are the sync levels an application takes, by the names the tools use.
 var syncLevels = map[string]prowlarr.ApplicationSyncLevel{
 	"full":     prowlarr.ApplicationSyncLevelFullSync,
 	"fullsync": prowlarr.ApplicationSyncLevelFullSync,
@@ -244,8 +243,7 @@ func registerAppTools(r *registry) {
 		if _, err := apply(a, &in.appIn); err != nil {
 			return nil, appOut{}, err
 		}
-		// an application is on when it syncs: a forced add creates it with
-		// its sync off, and sets it with the update
+		// an application is on when it syncs: a forced add creates it with its sync off, and sets it with the update
 		level := a.SyncLevel
 		made, err := forcedAdd(in.Force && level != prowlarr.ApplicationSyncLevelDisabled,
 			func(on bool) {
@@ -302,8 +300,7 @@ func registerAppTools(r *registry) {
 			return nil, editOut{}, err
 		}
 
-		// what is sent back is the whole application, so it is read once no
-		// other edit of it can run
+		// what is sent back is the whole application, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.ApplicationResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 

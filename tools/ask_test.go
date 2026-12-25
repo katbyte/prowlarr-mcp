@@ -11,8 +11,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// askingSession is a session of every tool, chosen by opts, to a client that answers each question it is asked with reply. asked is what it has
-// been asked so far.
+// askingSession is a session of every tool, chosen by opts, to a client that answers each question it is asked with reply. asked is what it has been
+// asked so far.
 func askingSession(t *testing.T, f *fakeServer, opts Options, reply string) (cs *mcp.ClientSession, asked func() []string) {
 	t.Helper()
 

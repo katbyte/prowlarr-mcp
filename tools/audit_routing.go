@@ -10,8 +10,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The routing audits: whether what Prowlarr holds reaches where it should -
-// the indexers the applications, the requests the proxies, the grabs the
+// The routing audits: whether what Prowlarr holds reaches where it should - the indexers the applications, the requests the proxies, the grabs the
 // download clients - and the tags and profiles that decide it.
 
 // localHosts are the names a URL uses to mean "this machine".
@@ -301,8 +300,7 @@ func registerRoutingAudits(r *registry, t *auditTable) {
 		}
 		for _, c := range s.clients {
 			out.Scanned++
-			// Prowlarr always hands a usenet grab over as a link (a usenet
-			// indexer must redirect), and a blackhole only takes a file, so
+			// Prowlarr always hands a usenet grab over as a link (a usenet indexer must redirect), and a blackhole only takes a file, so
 			// UsenetBlackhole refuses every grab it is sent
 			if c.Implementation == "UsenetBlackhole" && boolv(c.Enable) {
 				out.report(finding{

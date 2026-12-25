@@ -14,10 +14,8 @@ import (
 	"github.com/katbyte/prowlarr-mcp/lib/testenv"
 )
 
-// Every audit against the fixtures: each finds the defect seeded for it, and
-// leaves the healthy indexers, applications and settings alone. Where a tool
-// fixes a finding, the fix is applied and the audit run again, so the
-// finding and its fix are proved together.
+// Every audit against the fixtures: each finds the defect seeded for it, and leaves the healthy indexers, applications and settings alone. Where a
+// tool fixes a finding, the fix is applied and the audit run again, so the finding and its fix are proved together.
 
 // healthy are the fixtures no audit of indexer health may report.
 var healthy = []string{idxUsenet, idxTorrent}
@@ -33,8 +31,7 @@ func noneOf(t *testing.T, got []string, subjects ...string) {
 	}
 }
 
-// cleared runs an audit again after a fix and fails if it still reports any
-// of the subjects.
+// cleared runs an audit again after a fix and fails if it still reports any of the subjects.
 func cleared(t *testing.T, audit string, args map[string]any, subjects ...string) {
 	t.Helper()
 
@@ -45,10 +42,8 @@ func cleared(t *testing.T, audit string, args map[string]any, subjects ...string
 	}
 }
 
-// retire switches an indexer off, which is the fix several audits name, and
-// puts it back when the test ends. The bulk edit is what puts it back:
-// saving one indexer makes Prowlarr re-read the site's capabilities, which a
-// site that is down cannot answer, and the bulk update writes the field
+// retire switches an indexer off, which is the fix several audits name, and puts it back when the test ends. The bulk edit is what puts it back:
+// saving one indexer makes Prowlarr re-read the site's capabilities, which a site that is down cannot answer, and the bulk update writes the field
 // without asking the site anything.
 func retire(t *testing.T, indexer string) {
 	t.Helper()
@@ -62,8 +57,7 @@ func retire(t *testing.T, indexer string) {
 }
 
 func TestAuditFailing(t *testing.T) {
-	// a search sends each broken site a request, which fails; Prowlarr then
-	// holds them back
+	// a search sends each broken site a request, which fails; Prowlarr then holds them back
 	search(t, "severance", idxDown, idxRevoked)
 	out := suite.Call(t, "audit_failing", nil)
 	got := findings(t, out)
@@ -89,18 +83,15 @@ func TestAuditFailing(t *testing.T) {
 		t.Errorf("test=true did not report the test: %q", detail)
 	}
 
-	// the fix, for a site that is not coming back: retire it. (The revoked
-	// one, not the one that is down: switching that one off and on again
-	// changes whether Prowlarr has its site's capabilities, which
-	// TestIndexerEdit reads.)
+	// the fix, for a site that is not coming back: retire it. (The revoked one, not the one that is down: switching that one off and on again changes
+	// whether Prowlarr has its site's capabilities, which TestIndexerEdit reads.)
 	retire(t, idxRevoked)
 	cleared(t, "audit_failing", nil, idxRevoked)
 }
 
 func TestAuditUnreliable(t *testing.T) {
-	// the flaky site answers one search in two; the queries differ, because
-	// Prowlarr answers a repeated one from its cache without asking the
-	// site, and once it fails Prowlarr holds it back and asks no more
+	// the flaky site answers one search in two; the queries differ, because Prowlarr answers a repeated one from its cache without asking the site,
+	// and once it fails Prowlarr holds it back and asks no more
 	for _, q := range []string{"expanse", "severance", "arrival"} {
 		_, _ = suite.Invoke("release_search", map[string]any{"query": q, "indexers": []string{idxFlaky, idxTorrent}})
 	}
@@ -216,8 +207,7 @@ func TestAuditUnsynced(t *testing.T) {
 	}
 	noneOf(t, findings(t, out), append(healthy, appSonarr, appRadarr)...)
 
-	// the fix the findings name: the music indexer takes the tag only the
-	// music application carries, which answers both of them at once
+	// the fix the findings name: the music indexer takes the tag only the music application carries, which answers both of them at once
 	suite.Call(t, "indexer_edit", map[string]any{"indexer": idxMusic, "add_tags": []string{tagMusicOnly}})
 	t.Cleanup(func() {
 		_, _ = suite.Invoke("indexer_edit", map[string]any{"indexer": idxMusic, "remove_tags": []string{tagMusicOnly}})
@@ -255,8 +245,7 @@ func TestAuditDuplicates(t *testing.T) {
 		t.Errorf("%d duplicates, want the one pair: %v", n, findings(t, out))
 	}
 
-	// a third copy of the same site joins the group, and indexer_delete -
-	// the fix - takes it out again
+	// a third copy of the same site joins the group, and indexer_delete - the fix - takes it out again
 	const third = "Main Torrent Third"
 	suite.Call(t, "indexer_add", map[string]any{
 		"definition": "Generic Torznab", "name": third, "base_url": sitesUp.Indexer(siteTorrent).URL(),
@@ -305,8 +294,7 @@ func TestAuditVIP(t *testing.T) {
 	if n := acctest.Num(t, out["scanned"], "scanned"); n != 1 {
 		t.Errorf("scanned %d, want only the indexer with a VIP expiry", n)
 	}
-	// Prowlarr refuses an expiry in the past, so the window is moved instead:
-	// with a two day warning, five days away is fine
+	// Prowlarr refuses an expiry in the past, so the window is moved instead: with a two day warning, five days away is fine
 	if n := acctest.Num(t, suite.Call(t, "audit_vip", map[string]any{"days": 2})["total_findings"], "total_findings"); n != 0 {
 		t.Errorf("days=2 found %d, want nothing", n)
 	}
@@ -345,18 +333,15 @@ func TestAuditDefinitions(t *testing.T) {
 		_ = os.WriteFile(file, data, 0o644) //nolint:gosec // readable by the container, as testenv.sh wrote it
 		_, _ = suite.Invoke("task_run", map[string]any{"name": "IndexerDefinitionUpdate"})
 	})
-	// the definitions update is what changes the catalogue (offline it only
-	// rereads the folder), and running it drops the tools' kept copy
+	// the definitions update is what changes the catalogue (offline it only rereads the folder), and running it drops the tools' kept copy
 	suite.Call(t, "task_run", map[string]any{"name": "IndexerDefinitionUpdate"})
 	out = suite.Call(t, "audit_definitions", nil)
 	if detail, ok := finding(t, out, idxTasman, "definition_gone"); !ok || !strings.Contains(detail, "acrossthetasman") {
 		t.Errorf("the indexer whose definition is gone is not reported: %v", findings(t, out))
 	}
 
-	// the fix the retired address names, with the address it names: forced,
-	// because neither address answers from a container with no internet.
-	// A definition that is gone is fixed by replacing the indexer, which is
-	// indexer_add and indexer_delete, proved on their own.
+	// the fix the retired address names, with the address it names: forced, because neither address answers from a container with no internet. A
+	// definition that is gone is fixed by replacing the indexer, which is indexer_add and indexer_delete, proved on their own.
 	suite.Call(t, "indexer_edit", map[string]any{"indexer": idx1337x, "base_url": currentURL1337x, "force": true})
 	t.Cleanup(func() {
 		_, _ = suite.Invoke("indexer_edit", map[string]any{"indexer": idx1337x, "base_url": retiredURL1337x, "force": true})
@@ -376,8 +361,7 @@ func TestAuditProxies(t *testing.T) {
 		t.Errorf("FlareSolverr, which is not there, does not fail its test: %v", findings(t, out))
 	}
 
-	// the fix: 1337x takes the FlareSolverr proxy's tag, which also puts the
-	// proxy to use
+	// the fix: 1337x takes the FlareSolverr proxy's tag, which also puts the proxy to use
 	suite.Call(t, "indexer_edit", map[string]any{"indexer": idx1337x, "add_tags": []string{tagFlaresolverr}, "force": true})
 	t.Cleanup(func() {
 		_, _ = suite.Invoke("indexer_edit", map[string]any{"indexer": idx1337x, "remove_tags": []string{tagFlaresolverr}, "force": true})
@@ -435,8 +419,7 @@ func TestAuditProfiles(t *testing.T) {
 	}
 	noneOf(t, findings(t, out), "Standard")
 
-	// both fixes: turn a search on in the one that uses nothing, and delete
-	// the one nothing uses
+	// both fixes: turn a search on in the one that uses nothing, and delete the one nothing uses
 	suite.Call(t, "profile_edit", map[string]any{"profile": profileNothing, "rss": true})
 	t.Cleanup(func() {
 		_, _ = suite.Invoke("profile_edit", map[string]any{"profile": profileNothing, "rss": false})
@@ -448,12 +431,10 @@ func TestAuditProfiles(t *testing.T) {
 	cleared(t, "audit_profiles", nil, profileNothing, profileSpare)
 }
 
-// Nobody is told of a health issue until a notification is sent for one; a
-// hook sent for nothing, and one sent for health issues without the
+// Nobody is told of a health issue until a notification is sent for one; a hook sent for nothing, and one sent for health issues without the
 // warnings, are each named, and with test=true one that cannot be reached.
 func TestAuditNotifications(t *testing.T) {
-	// the suite's notifications are all gone between tests: none is sent
-	// for a health issue
+	// the suite's notifications are all gone between tests: none is sent for a health issue
 	out := suite.Call(t, "audit_notifications", nil)
 	if _, ok := finding(t, out, "notifications", "no_health_notification"); !ok {
 		t.Errorf("with no notifications nothing says a health issue goes unheard: %v", findings(t, out))
@@ -468,8 +449,7 @@ func TestAuditNotifications(t *testing.T) {
 		suite.DeleteLaterIfThere(t, "notification_delete", map[string]any{"notification": name, "confirm": true}, "no notification")
 		suite.Call(t, "notification_add", args)
 	}
-	// the tools refuse to make one sent for nothing; the web interface
-	// does not, so one is switched off behind their back
+	// the tools refuse to make one sent for nothing; the web interface does not, so one is switched off behind their back
 	suite.Call(t, "notification_edit", map[string]any{"notification": "Audit Quiet", "remove_on": []string{"grab"}})
 	out = suite.Call(t, "audit_notifications", nil)
 	got := findings(t, out)
@@ -483,8 +463,7 @@ func TestAuditNotifications(t *testing.T) {
 		t.Errorf("scanned %v, want the three", out["scanned"])
 	}
 
-	// test=true sends a test through each that is sent for something: the
-	// one nothing answers fails, and the hook hears the other
+	// test=true sends a test through each that is sent for something: the one nothing answers fails, and the hook hears the other
 	before := len(h.got())
 	out = suite.Call(t, "audit_notifications", map[string]any{"test": true})
 	if detail, ok := finding(t, out, "Audit Nowhere", "test_failed"); !ok || !strings.Contains(detail, "test fails") {
@@ -503,8 +482,7 @@ func TestAuditNotifications(t *testing.T) {
 	cleared(t, "audit_notifications", nil, "Audit Health", "Audit Quiet", "notifications")
 }
 
-// No backup is no way back, and one older than the schedule allows means
-// the scheduled backup is not running: the file's own time is what Prowlarr
+// No backup is no way back, and one older than the schedule allows means the scheduled backup is not running: the file's own time is what Prowlarr
 // reports, so one is aged on disk.
 func TestAuditBackups(t *testing.T) {
 	for _, b := range acctest.Rows(t, suite.Call(t, "backup_list", map[string]any{"limit": 1000})["backups"], "backups") {
@@ -549,19 +527,14 @@ func TestAuditHealth(t *testing.T) {
 		t.Errorf("the allowed hosts warning is missing: %v", findings(t, out))
 	}
 
-	// most of Prowlarr's checks are about the indexers, and those the tools
-	// do fix: a failed request raises the indexer check, and retiring what
-	// it names clears it on the next run. (The allowed hosts warning is a
-	// server setting, which these tools deliberately do not write.)
-	// its error is not looked at: with every indexer it names already held
-	// back the search itself is refused, which is the state the check is
-	// about. The words are ones no test before this searched for.
+	// most of Prowlarr's checks are about the indexers, and those the tools do fix: a failed request raises the indexer check, and retiring what it
+	// names clears it on the next run. (The allowed hosts warning is a server setting, which these tools deliberately do not write.)
+	// its error is not looked at: with every indexer it names already held back the search itself is refused, which is the state the check is about.
+	// The words are ones no test before this searched for.
 	searched, searchErr := suite.Invoke("release_search", map[string]any{"query": "the health check", "indexers": []string{idxDown, idxRevoked}})
-	// Twice in some twenty-five runs the check run straight after the search
-	// did not name the indexer, and why is not known: the same steps run by
-	// themselves named it at once every time. So the check is asked for
-	// until it does, and a run in which it never does says what Prowlarr
-	// was holding back, for whoever looks next.
+	// Twice in some twenty-five runs the check run straight after the search did not name the indexer, and why is not known: the same steps run by
+	// themselves named it at once every time. So the check is asked for until it does, and a run in which it never does says what Prowlarr was
+	// holding back, for whoever looks next.
 	var detail string
 	named := acctest.EventuallyWithin(patience, func() bool {
 		suite.Call(t, "task_run", map[string]any{"name": "CheckHealth"})
@@ -575,15 +548,13 @@ func TestAuditHealth(t *testing.T) {
 	}
 	retire(t, idxRevoked)
 	suite.Call(t, "task_run", map[string]any{"name": "CheckHealth"})
-	// the check itself stays while other indexers are failing; what changes
-	// is that it no longer names this one
+	// the check itself stays while other indexers are failing; what changes is that it no longer names this one
 	if detail, _ := finding(t, suite.Call(t, "audit_health", nil), "IndexerStatusCheck", "warning"); strings.Contains(detail, idxRevoked) {
 		t.Errorf("the check still names the retired indexer: %q", detail)
 	}
 }
 
-// audit_all is the audits' counts: each row matches the audit run on its
-// own with the same defaults.
+// audit_all is the audits' counts: each row matches the audit run on its own with the same defaults.
 func TestAuditAll(t *testing.T) {
 	out := suite.Call(t, "audit_all", nil)
 	auditRows := acctest.Rows(t, out["audits"], "audits")

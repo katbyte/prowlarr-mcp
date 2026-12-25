@@ -14,9 +14,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A notification is something Prowlarr tells someone: a grab, a health issue
-// and its recovery, an update. Each kind (Discord, email, a webhook...) has
-// its own settings and supports its own events.
+// A notification is something Prowlarr tells someone: a grab, a health issue and its recovery, an update. Each kind (Discord, email, a webhook...)
+// has its own settings and supports its own events.
 
 type notificationRow struct {
 	ID             int            `json:"id"`
@@ -30,8 +29,8 @@ type notificationRow struct {
 	SecretsSet     []string       `json:"secrets_set"     jsonschema:"the credentials that are set, by name, without their values: a webhook's address is one"`
 }
 
-// notificationEvent is one thing a notification can be sent for: its switch
-// on a notification, and whether the notification's kind can be sent for it.
+// notificationEvent is one thing a notification can be sent for: its switch on a notification, and whether the notification's kind can be sent for
+// it.
 type notificationEvent struct {
 	name      string
 	on        func(n *prowlarr.NotificationResource) **bool
@@ -57,8 +56,7 @@ func sentFor(n *prowlarr.NotificationResource) []string {
 	return out
 }
 
-// sendFor switches events on or off on a notification, refusing one its kind
-// cannot be sent for and one that is no event at all.
+// sendFor switches events on or off on a notification, refusing one its kind cannot be sent for and one that is no event at all.
 func sendFor(n *prowlarr.NotificationResource, names []string, on bool) error {
 	for _, name := range names {
 		i := slices.IndexFunc(notificationEvents, func(e notificationEvent) bool { return strings.EqualFold(e.name, strings.TrimSpace(name)) })
@@ -75,8 +73,7 @@ func sendFor(n *prowlarr.NotificationResource, names []string, on bool) error {
 	return nil
 }
 
-// sendError explains a notification Prowlarr would not save: it sends a test
-// through one that is sent for something before saving it, and a test that
+// sendError explains a notification Prowlarr would not save: it sends a test through one that is sent for something before saving it, and a test that
 // cannot be sent is a 500 with why, where the other providers answer a 400.
 func sendError(what string, err error) error {
 	if status := client.StatusCode(err); status == http.StatusBadRequest || status >= http.StatusInternalServerError {
@@ -176,9 +173,8 @@ func registerNotificationTools(r *registry) {
 			return nil, notificationRow{}, err
 		}
 
-		// a notification is on when it is sent for something: a forced add
-		// creates it sent for nothing, which is not tested, and says what it
-		// is sent for with the update
+		// a notification is on when it is sent for something: a forced add creates it sent for nothing, which is not tested, and says what it is sent
+		// for with the update
 		made, err := forcedAdd(in.Force,
 			func(on bool) { _ = sendFor(n, in.On, on) },
 			func() (prowlarr.NotificationResource, error) {
@@ -226,8 +222,7 @@ func registerNotificationTools(r *registry) {
 			return nil, notificationRow{}, err
 		}
 
-		// what is sent back is the whole notification, so it is read once no
-		// other edit of it can run
+		// what is sent back is the whole notification, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.NotificationResource](r, int(found.Id), len(in.Tags)+len(in.AddTags) > 0)
 		defer unlock()
 
@@ -318,10 +313,8 @@ func registerNotificationTools(r *registry) {
 				return nil, testOut{Results: testResults(all.Answer, names)}, allErr
 			}
 
-			// one that cannot be sent fails the test of them all with a 500
-			// that says neither which it was nor how the others did, so each
-			// is tested by itself: the ones sent for something, which are
-			// the ones the test of them all tests
+			// one that cannot be sent fails the test of them all with a 500 that says neither which it was nor how the others did, so each is tested
+			// by itself: the ones sent for something, which are the ones the test of them all tests
 			rows := []testRow{}
 			for i := range res.Answer {
 				if len(sentFor(&res.Answer[i])) == 0 {
@@ -376,8 +369,7 @@ func registerNotificationTools(r *registry) {
 	})
 }
 
-// testNotification sends a test through one notification. One that cannot
-// be sent answers a 500 with why, where the other providers answer a 400: it
+// testNotification sends a test through one notification. One that cannot be sent answers a 500 with why, where the other providers answer a 400: it
 // is the test that failed, not the asking.
 func testNotification(ctx context.Context, pc *prowlarr.Client, n *prowlarr.NotificationResource) (testRow, error) {
 	_, err := pc.PostNotificationTest(ctx, *n, true)

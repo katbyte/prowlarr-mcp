@@ -14,10 +14,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A saved filter is a named set of conditions on one page of Prowlarr's web
-// interface: "private torrent indexers" on the indexers page, "failed grabs"
-// on the history. Prowlarr only stores them: the page applies them, and no
-// other part of it reads them.
+// A saved filter is a named set of conditions on one page of Prowlarr's web interface: "private torrent indexers" on the indexers page, "failed
+// grabs" on the history. Prowlarr only stores them: the page applies them, and no other part of it reads them.
 
 type filterRow struct {
 	ID      int              `json:"id"`
@@ -30,12 +28,10 @@ func projectFilter(f *prowlarr.CustomFilterResource) filterRow {
 	return filterRow{ID: f.Id, Label: f.Label, Page: f.Type, Filters: f.Filters}
 }
 
-// filterPages are the pages of the web interface that keep saved filters, by
-// the name it stores them under.
+// filterPages are the pages of the web interface that keep saved filters, by the name it stores them under.
 var filterPages = []string{"indexerIndex", "indexerStats", "history", "releases"}
 
-// findFilter picks a saved filter by its label or id, and otherwise answers
-// an error naming the ones there are.
+// findFilter picks a saved filter by its label or id, and otherwise answers an error naming the ones there are.
 func findFilter(list []prowlarr.CustomFilterResource, ref string) (*prowlarr.CustomFilterResource, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
@@ -62,8 +58,7 @@ func findFilter(list []prowlarr.CustomFilterResource, ref string) (*prowlarr.Cus
 	return nil, fmt.Errorf("no filter %q (have: %s)", ref, strings.Join(labels, ", "))
 }
 
-// checkConditions refuses a condition with no key or no type, which the web
-// interface cannot show and would drop.
+// checkConditions refuses a condition with no key or no type, which the web interface cannot show and would drop.
 func checkConditions(conditions []map[string]any) error {
 	if len(conditions) == 0 {
 		return errors.New("give the filter at least one condition: a key, a type and a value")
@@ -168,8 +163,7 @@ func registerFilterTools(r *registry) {
 			return nil, filterRow{}, errors.New("nothing to change: give a label or conditions")
 		}
 
-		// what is sent back is the whole filter, so it is read once no other
-		// edit of it can run
+		// what is sent back is the whole filter, so it is read once no other edit of it can run
 		unlock := editing[prowlarr.CustomFilterResource](r, found.Id, false)
 		defer unlock()
 

@@ -19,10 +19,8 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// Shared projections and lookups: the trimmed shapes every tool answers in,
-// the settings every provider keeps in its fields, and the name resolution
-// for the things Prowlarr only knows by id - indexers, applications, sync
-// profiles, proxies, download clients and tags.
+// Shared projections and lookups: the trimmed shapes every tool answers in, the settings every provider keeps in its fields, and the name resolution
+// for the things Prowlarr only knows by id - indexers, applications, sync profiles, proxies, download clients and tags.
 
 // boolv reads an optional flag, false when unset.
 func boolv(b *bool) bool { return b != nil && *b }
@@ -93,8 +91,7 @@ func hostOf(raw string) string {
 	return strings.ToLower(u.Hostname())
 }
 
-// sameURL compares two URLs the way a person would: scheme and host
-// ignoring case, a trailing slash ignored.
+// sameURL compares two URLs the way a person would: scheme and host ignoring case, a trailing slash ignored.
 func sameURL(a, b string) bool {
 	norm := func(s string) string { return strings.TrimRight(strings.ToLower(strings.TrimSpace(s)), "/") }
 
@@ -103,22 +100,15 @@ func sameURL(a, b string) bool {
 
 // Provider fields -----------------------------------------------------------
 
-// Every provider Prowlarr holds - an indexer, an application, a proxy, a
-// download client, a notification - keeps its settings as a list of named
-// fields (baseUrl, apiKey, torrentBaseSettings.seedRatio...), each marked with
-// how private its value is.
+// Every provider Prowlarr holds - an indexer, an application, a proxy, a download client, a notification - keeps its settings as a list of named
+// fields (baseUrl, apiKey, torrentBaseSettings.seedRatio...), each marked with how private its value is.
 
-// secretNames are the settings a definition names that hold a credential.
-// Prowlarr marks the privacy of its native indexers' fields, but a catalogue
-// definition's own settings (a password, a cookie, an API key, a 2FA code)
-// all come back marked normal, so they are known by name as well.
+// secretNames are the settings a definition names that hold a credential. Prowlarr marks the privacy of its native indexers' fields, but a catalogue
+// definition's own settings (a password, a cookie, an API key, a 2FA code) all come back marked normal, so they are known by name as well.
 //
-// The last line is the settings Prowlarr's own kinds mark normal that are a
-// credential in themselves: whoever holds a Discord or Slack webhook's
-// address can post with it, an Apprise address carries the token of what it
-// posts to in its host and path, Apprise's configuration key opens what it
-// has stored, MyAnonamouse's id is its session, and a 2FA code signs in.
-// With them are three a catalogue definition names in a way of its own: a
+// The last line is the settings Prowlarr's own kinds mark normal that are a credential in themselves: whoever holds a Discord or Slack webhook's
+// address can post with it, an Apprise address carries the token of what it posts to in its host and path, Apprise's configuration key opens what it
+// has stored, MyAnonamouse's id is its session, and a 2FA code signs in. With them are three a catalogue definition names in a way of its own: a
 // session's token, the answer to a security question and a staff password.
 var secretNames = []string{
 	"username", "user", "password", "pass", "cookie", "cookies", "apikey", "api_key", "passkey", "pid", "uid",
@@ -126,13 +116,11 @@ var secretNames = []string{
 	"webhookurl", "statelessurls", "configurationkey", "mamid", "twofactorauthcode", "csrf_token", "passan", "staffpass",
 }
 
-// secretTypes are the kinds of setting that hold a credential whatever they
-// are named. A list of pairs is a webhook's headers, where its token goes,
+// secretTypes are the kinds of setting that hold a credential whatever they are named. A list of pairs is a webhook's headers, where its token goes,
 // and nothing in a pair says which value is the secret.
 var secretTypes = []string{"password", "keyvaluelist"}
 
-// secret reports whether a field holds a credential: an API key, a password,
-// a user name, a cookie.
+// secret reports whether a field holds a credential: an API key, a password, a user name, a cookie.
 func secret(f *prowlarr.Field) bool {
 	if f.Privacy != "" && f.Privacy != prowlarr.PrivacyLevelNormal {
 		return true
@@ -141,19 +129,15 @@ func secret(f *prowlarr.Field) bool {
 	return slices.Contains(secretTypes, strings.ToLower(f.Type)) || slices.Contains(secretNames, strings.ToLower(f.Name))
 }
 
-// shownAddress is a setting that holds an address, as an answer shows it:
-// without who it signs in as and without the values after its "?", which is
+// shownAddress is a setting that holds an address, as an answer shows it: without who it signs in as and without the values after its "?", which is
 // where a feed's passkey is. What it is sent to is read with fieldString.
 func shownAddress(fields []prowlarr.Field, name string) string {
 	return blankAddresses(prowlarr.FieldText(fields, name))
 }
 
-// settings are a provider's settings as a map, without the credentials and
-// without the empty ones: its URL, categories, seed goals, limits. A
-// credential that is set is listed by name in secretsSet, so a caller can see
-// that a key is there without seeing it. Info fields (the definition's notes
-// to the user) are left out. An address in a setting that is shown is shown
-// as shownAddress shows one.
+// settings are a provider's settings as a map, without the credentials and without the empty ones: its URL, categories, seed goals, limits. A
+// credential that is set is listed by name in secretsSet, so a caller can see that a key is there without seeing it. Info fields (the definition's
+// notes to the user) are left out. An address in a setting that is shown is shown as shownAddress shows one.
 func settings(fields []prowlarr.Field) (out map[string]any, secretsSet []string) {
 	out = map[string]any{}
 	for i := range fields {
@@ -210,8 +194,7 @@ type named[K ~int] interface {
 	GetId() K
 }
 
-// find picks one of a list by name (any case) or id, and otherwise answers an
-// error naming what there is: "no indexer "x" (have: a, b)".
+// find picks one of a list by name (any case) or id, and otherwise answers an error naming what there is: "no indexer "x" (have: a, b)".
 func find[K ~int, T named[K]](list []T, ref, kind string) (*T, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
@@ -253,8 +236,7 @@ func (r *registry) resolveIndexer(ctx context.Context, ref string) (*prowlarr.In
 	return find(all, ref, "indexer")
 }
 
-// resolveIndexers finds several indexers by name or id; an empty list is
-// every one.
+// resolveIndexers finds several indexers by name or id; an empty list is every one.
 func (r *registry) resolveIndexers(ctx context.Context, refs []string) ([]prowlarr.IndexerResource, error) {
 	all, err := r.indexers(ctx)
 	if err != nil {
@@ -365,8 +347,7 @@ func labels(ids []prowlarr.TagID, byID map[prowlarr.TagID]string) []string {
 	return out
 }
 
-// resolveTags turns tag labels into ids. A label Prowlarr does not have is
-// created when create is set, and an error naming the existing labels
+// resolveTags turns tag labels into ids. A label Prowlarr does not have is created when create is set, and an error naming the existing labels
 // otherwise. Prowlarr stores labels lower case, so matching ignores case.
 func (r *registry) resolveTags(ctx context.Context, refs []string, create bool) ([]prowlarr.TagID, error) {
 	res, err := r.client.GetTag(ctx)
@@ -410,8 +391,7 @@ func (r *registry) resolveTags(ctx context.Context, refs []string, create bool) 
 	return out, nil
 }
 
-// editTags applies a tag change: replace sets the list, add and remove edit
-// the one there is.
+// editTags applies a tag change: replace sets the list, add and remove edit the one there is.
 func editTags(have, set, add, remove []prowlarr.TagID, replace bool) []prowlarr.TagID {
 	out := slices.Clone(have)
 	if replace {
@@ -433,10 +413,8 @@ func editTags(have, set, add, remove []prowlarr.TagID, replace bool) []prowlarr.
 
 // Commands -----------------------------------------------------------------
 
-// commandWait is how long a tool that runs a command waits for it by
-// default: long enough for a sync to a few applications or a health check,
-// short enough that a slow one is reported as still running rather than
-// hanging the session.
+// commandWait is how long a tool that runs a command waits for it by default: long enough for a sync to a few applications or a health check, short
+// enough that a slow one is reported as still running rather than hanging the session.
 const commandWait = 60 * time.Second
 
 // commandCheck is how often a running command is asked after, so a quick one answers at once; the client's own default is every 2 seconds.
@@ -468,9 +446,8 @@ func projectCommand(c *prowlarr.CommandResource) commandOut {
 	}
 }
 
-// runCommand queues a command with its own fields, and waits up to wait for
-// it to finish (0 does not wait). A command that fails is an error; one still
-// running when the wait ends is not, and is reported as it stands.
+// runCommand queues a command with its own fields, and waits up to wait for it to finish (0 does not wait). A command that fails is an error; one
+// still running when the wait ends is not, and is reported as it stands.
 func (r *registry) runCommand(ctx context.Context, name string, fields map[string]any, wait time.Duration) (commandOut, error) {
 	body := map[string]any{"name": name}
 	maps.Copy(body, fields)

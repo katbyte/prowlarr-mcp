@@ -19,15 +19,11 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The tools end to end against a canned Prowlarr: the requests a handler
-// builds and the answer it projects, without a container. The live suite
-// proves the canned shapes match a real Prowlarr; these pin what its fixtures
-// cannot reach - a VIP already over (Prowlarr refuses to save one), a
-// definition Prowlarr calls obsolete, an application added twice, a grab
-// limit nearly spent - and the edges of the pure functions.
+// The tools end to end against a canned Prowlarr: the requests a handler builds and the answer it projects, without a container. The live suite
+// proves the canned shapes match a real Prowlarr; these pin what its fixtures cannot reach - a VIP already over (Prowlarr refuses to save one), a
+// definition Prowlarr calls obsolete, an application added twice, a grab limit nearly spent - and the edges of the pure functions.
 
-// fakeServer is a canned Prowlarr API: a fixed answer per route, plus a
-// record of every request the tools made.
+// fakeServer is a canned Prowlarr API: a fixed answer per route, plus a record of every request the tools made.
 type fakeServer struct {
 	srv *httptest.Server
 
@@ -73,8 +69,7 @@ func newFakeServer(t *testing.T) *fakeServer {
 			http.NotFound(w, r)
 			return
 		}
-		// what Prowlarr answers a create and an update with, unless the
-		// route was given a status of its own
+		// what Prowlarr answers a create and an update with, unless the route was given a status of its own
 		switch {
 		case status != 0:
 		case r.Method == http.MethodPost:
@@ -100,8 +95,7 @@ func (f *fakeServer) answer(route string, v any) {
 	f.answers[route] = v
 }
 
-// answerOK sets what a route answers and has it answer 200, for the writes
-// Prowlarr answers so rather than with a create's 201.
+// answerOK sets what a route answers and has it answer 200, for the writes Prowlarr answers so rather than with a create's 201.
 func (f *fakeServer) answerOK(route string, v any) {
 	f.answerStatus(route, http.StatusOK, v)
 }
@@ -208,8 +202,7 @@ func callError(t *testing.T, cs *mcp.ClientSession, name string, args map[string
 	return strings.Join(msgs, "; ")
 }
 
-// problems lists an audit's findings as subject/problem, sorted; found keeps
-// the order the audit reported them in.
+// problems lists an audit's findings as subject/problem, sorted; found keeps the order the audit reported them in.
 func problems(t *testing.T, out map[string]any) []string {
 	t.Helper()
 
@@ -259,8 +252,7 @@ func detailOf(t *testing.T, out map[string]any, subject, problem string) string 
 	return ""
 }
 
-// str, num and flag read a field of an answer, failing the test when it is
-// not there or not what it should be.
+// str, num and flag read a field of an answer, failing the test when it is not there or not what it should be.
 func str(t *testing.T, v any, field string) string {
 	t.Helper()
 
@@ -294,8 +286,7 @@ func flag(t *testing.T, v any, field string) bool {
 	return b
 }
 
-// listOf and objectOf read a list or an object out of an answer. One that is
-// not there, or is something else, reads as empty, so a test that counts
+// listOf and objectOf read a list or an object out of an answer. One that is not there, or is something else, reads as empty, so a test that counts
 // what it was given fails on the count.
 func listOf(v any) []any {
 	l, ok := v.([]any)
@@ -376,8 +367,7 @@ func TestAuditFailingHeldBack(t *testing.T) {
 	if !strings.Contains(detail, "(3 days)") || !strings.Contains(detail, "REDACTED") || strings.Contains(detail, "SECRET") {
 		t.Errorf("detail = %q", detail)
 	}
-	// the history answer is the same for every indexer here, so Fine's last
-	// request failed too
+	// the history answer is the same for every indexer here, so Fine's last request failed too
 	if got := problems(t, out); !slices.Contains(got, "Fine/last_request_failed") {
 		t.Errorf("findings = %v", got)
 	}
@@ -401,8 +391,7 @@ func TestAuditUnreliableKindsAndOrder(t *testing.T) {
 	}})
 	out := mustCall(t, session(t, f, Options{}), "audit_unreliable", nil)
 	order := found(t, out)
-	// worst first: half of Logins' requests failed, a fifth of Grabs'; Quiet
-	// has too few requests to judge, Fine too few failures
+	// worst first: half of Logins' requests failed, a fifth of Grabs'; Quiet has too few requests to judge, Fine too few failures
 	if want := []string{"Logins/logins_failing", "Grabs/grabs_failing"}; !slices.Equal(order, want) {
 		t.Errorf("findings = %v, want %v", order, want)
 	}
@@ -469,8 +458,7 @@ func TestAuditLimitsNearAndHourly(t *testing.T) {
 			map[string]any{"name": "baseSettings.limitsUnit", "value": 1, "type": "select"}),
 		torznab(2, "Unlimited", "private"),
 	})
-	// RSS syncs count towards the query limit; 4 of 5 grabs is near, and
-	// the second indexer's 5 of 5 is reached
+	// RSS syncs count towards the query limit; 4 of 5 grabs is near, and the second indexer's 5 of 5 is reached
 	f.answer("GET /api/v1/indexerstats", map[string]any{"indexers": []any{
 		stat(1, "Capped", map[string]any{"numberOfQueries": 6, "numberOfRssQueries": 3, "numberOfGrabs": 4}),
 	}})
@@ -489,8 +477,7 @@ func TestAuditLimitsNearAndHourly(t *testing.T) {
 		t.Errorf("scanned %v, want the one with a limit", out["scanned"])
 	}
 
-	// at the limit, both are reached rather than near, and a day's limit
-	// says so
+	// at the limit, both are reached rather than near, and a day's limit says so
 	f.answer("GET /api/v1/indexer", []any{
 		torznab(1, "Capped", "private",
 			map[string]any{"name": "baseSettings.queryLimit", "value": 9, "type": "number"},
@@ -677,16 +664,13 @@ func TestServerInfoReportsItsOwnBuild(t *testing.T) {
 	if first["source"] != "IndexerStatusCheck" || !strings.Contains(str(t, first["fix"], "fix"), "audit_failing") {
 		t.Errorf("health = %v", health)
 	}
-	// the same string the version command prints and the MCP handshake
-	// carries: stamped at build time, or the module version, or "dev"
+	// the same string the version command prints and the MCP handshake carries: stamped at build time, or the module version, or "dev"
 	if got := str(t, out["prowlarr_mcp_version"], "prowlarr_mcp_version"); got == "" || got != version.Version {
 		t.Errorf("prowlarr_mcp_version = %q, want %q", got, version.Version)
 	}
 }
 
-// indexer_edit sends back the whole indexer with only what was asked
-// changed, and a setting that is not there is refused before anything is
-// sent.
+// indexer_edit sends back the whole indexer with only what was asked changed, and a setting that is not there is refused before anything is sent.
 func TestIndexerEditSendsTheWholeIndexer(t *testing.T) {
 	t.Parallel()
 
@@ -730,8 +714,7 @@ func TestIndexerEditSendsTheWholeIndexer(t *testing.T) {
 	}
 }
 
-// A forced add creates the indexer disabled, which Prowlarr does not test,
-// then enables it with a forced update, which it does not test either.
+// A forced add creates the indexer disabled, which Prowlarr does not test, then enables it with a forced update, which it does not test either.
 func TestIndexerAddForced(t *testing.T) {
 	t.Parallel()
 

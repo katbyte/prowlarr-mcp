@@ -15,8 +15,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// historyRow is one event in Prowlarr's history: a query an application or a
-// person ran against an indexer, an RSS sync, a login, or a grab.
+// historyRow is one event in Prowlarr's history: a query an application or a person ran against an indexer, an RSS sync, a login, or a grab.
 type historyRow struct {
 	Date       string `json:"date"`
 	Indexer    string `json:"indexer"`
@@ -84,8 +83,7 @@ func projectHistory(h *prowlarr.HistoryResource, names map[prowlarr.IndexerID]st
 	return row
 }
 
-// redactURL takes the credentials out of a request URL: an indexer's search
-// URL carries its API key or passkey in the query string.
+// redactURL takes the credentials out of a request URL: an indexer's search URL carries its API key or passkey in the query string.
 func redactURL(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil || raw == "" {
@@ -270,8 +268,7 @@ func registerStatsTools(r *registry) {
 	})
 }
 
-// requests is everything an indexer was asked to do: queries, RSS syncs,
-// logins and grabs, which Prowlarr counts separately.
+// requests is everything an indexer was asked to do: queries, RSS syncs, logins and grabs, which Prowlarr counts separately.
 func requests(s *prowlarr.IndexerStatistics) int {
 	return s.NumberOfQueries + s.NumberOfRssQueries + s.NumberOfAuthQueries + s.NumberOfGrabs
 }
@@ -284,8 +281,7 @@ func failures(s *prowlarr.IndexerStatistics) int {
 // failedPercent is the share of an indexer's requests that failed.
 func failedPercent(s *prowlarr.IndexerStatistics) int { return percent(failures(s), requests(s)) }
 
-// eachHistory walks the history newest first, stopping at the cutoff or
-// after max events.
+// eachHistory walks the history newest first, stopping at the cutoff or after max events.
 func (r *registry) eachHistory(ctx context.Context, opts prowlarr.GetHistoryOptions, cutoff time.Time, maxEvents int, fn func(*prowlarr.HistoryResource)) error {
 	if opts.PageSize == nil || *opts.PageSize <= 0 {
 		opts.PageSize = new(250)

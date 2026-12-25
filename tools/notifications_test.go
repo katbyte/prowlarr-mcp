@@ -10,10 +10,8 @@ import (
 	"github.com/katbyte/prowlarr-mcp/sdk/prowlarr"
 )
 
-// discord is a Discord notification as Prowlarr's schema and its list answer
-// one: it can be sent for a grab and for health, and not for an update. Its
-// webhook's address is marked as Prowlarr 2.6.5 marks it, which is not as a
-// credential, though whoever holds the address can post with it.
+// discord is a Discord notification as Prowlarr's schema and its list answer one: it can be sent for a grab and for health, and not for an update.
+// Its webhook's address is marked as Prowlarr 2.6.5 marks it, which is not as a credential, though whoever holds the address can post with it.
 func discord(id int, name string, on ...string) map[string]any {
 	n := map[string]any{
 		"id": id, "name": name, "implementation": "Discord", "tags": []any{},
@@ -28,8 +26,7 @@ func discord(id int, name string, on ...string) map[string]any {
 	return n
 }
 
-// A notification is added from its kind's schema with its settings by name
-// and what it is sent for; an event its kind cannot be sent for, and a kind
+// A notification is added from its kind's schema with its settings by name and what it is sent for; an event its kind cannot be sent for, and a kind
 // there is not, are refused before anything is sent.
 func TestNotificationAdd(t *testing.T) {
 	t.Parallel()
@@ -75,8 +72,7 @@ func TestNotificationAdd(t *testing.T) {
 	}
 }
 
-// A forced add creates the notification sent for nothing, which Prowlarr
-// does not test, then says what it is sent for with a forced update.
+// A forced add creates the notification sent for nothing, which Prowlarr does not test, then says what it is sent for with a forced update.
 func TestNotificationAddForced(t *testing.T) {
 	t.Parallel()
 
@@ -102,8 +98,7 @@ func TestNotificationAddForced(t *testing.T) {
 	}
 }
 
-// An edit sends the whole notification back with what was asked changed:
-// events added and removed one by one, or replaced outright.
+// An edit sends the whole notification back with what was asked changed: events added and removed one by one, or replaced outright.
 func TestNotificationEdit(t *testing.T) {
 	t.Parallel()
 
@@ -142,10 +137,8 @@ func TestNotificationEdit(t *testing.T) {
 	}
 }
 
-// Prowlarr fails the test of every notification outright when one of them
-// cannot be sent, and says neither which it was nor how the others did. The
-// tool then tests each by itself and answers for each by name: the ones sent
-// for something, which are the ones the test of them all tests.
+// Prowlarr fails the test of every notification outright when one of them cannot be sent, and says neither which it was nor how the others did. The
+// tool then tests each by itself and answers for each by name: the ones sent for something, which are the ones the test of them all tests.
 func TestNotificationTestEveryOneWhenOneCannotBeSent(t *testing.T) {
 	t.Parallel()
 

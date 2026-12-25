@@ -89,8 +89,7 @@ func TestTasks(t *testing.T) {
 	}
 }
 
-// A backup is written, listed newest first, and deleted only once that is
-// confirmed.
+// A backup is written, listed newest first, and deleted only once that is confirmed.
 func TestBackups(t *testing.T) {
 	made := suite.Call(t, "backup_create", nil)
 	backup := acctest.Object(t, made["backup"], "backup")
@@ -131,8 +130,7 @@ func TestBackups(t *testing.T) {
 	}
 }
 
-// What Prowlarr does in the background is listed, and one of several things
-// queued at once is taken off the queue before it starts.
+// What Prowlarr does in the background is listed, and one of several things queued at once is taken off the queue before it starts.
 func TestCommands(t *testing.T) {
 	all := suite.Call(t, "command_list", nil)
 	rows := acctest.Rows(t, all["commands"], "commands")
@@ -152,8 +150,7 @@ func TestCommands(t *testing.T) {
 		t.Errorf("an unknown status = %q", msg)
 	}
 
-	// every scheduled task queued at once is more than Prowlarr runs at a
-	// time, so some wait their turn, and one that is waiting can be cancelled.
+	// every scheduled task queued at once is more than Prowlarr runs at a time, so some wait their turn, and one that is waiting can be cancelled.
 	// Which ones wait is Prowlarr's to say, so it is tried until one is caught
 	listed := acctest.Rows(t, suite.Call(t, "task_list", nil)["tasks"], "tasks")
 	tasks := make([]string, 0, len(listed))
@@ -165,8 +162,8 @@ func TestCommands(t *testing.T) {
 	}
 	t.Cleanup(func() { acctest.EventuallyWithin(2*time.Minute, idle) })
 
-	// a task is over in well under a second, so every task is queued at the same moment and the queue read again and again while they go in;
-	// the whole thing is tried again when none was caught waiting
+	// a task is over in well under a second, so every task is queued at the same moment and the queue read again and again while they go in; the
+	// whole thing is tried again when none was caught waiting
 	cancelled := false
 	for attempt := 0; attempt < 10 && !cancelled; attempt++ {
 		var sent sync.WaitGroup
@@ -208,9 +205,8 @@ func TestCommands(t *testing.T) {
 	}
 }
 
-// Prowlarr's own settings are read by section with no credential in them, and
-// changed by name; one that decides how Prowlarr is reached is not changed
-// without confirm.
+// Prowlarr's own settings are read by section with no credential in them, and changed by name; one that decides how Prowlarr is reached is not
+// changed without confirm.
 func TestServerSettings(t *testing.T) {
 	out := suite.Call(t, "server_settings", nil)
 	raw, err := json.Marshal(out)
@@ -233,10 +229,8 @@ func TestServerSettings(t *testing.T) {
 		t.Errorf("the host section = %v", host)
 	}
 
-	// Prowlarr refuses to save the host section while it answers to any host
-	// name and lets local addresses in unasked, which is how this one starts:
-	// the first change has to say which hosts it answers to. That is the fix
-	// for its allowed hosts health warning, and it takes confirm, since a
+	// Prowlarr refuses to save the host section while it answers to any host name and lets local addresses in unasked, which is how this one starts:
+	// the first change has to say which hosts it answers to. That is the fix for its allowed hosts health warning, and it takes confirm, since a
 	// wrong list cuts off whoever reaches it by another name
 	keep := acctest.Num(t, settings["backupRetention"], "backupRetention")
 	if acctest.Str(settings["allowedHosts"]) == "" {
@@ -286,16 +280,13 @@ func TestServerSettings(t *testing.T) {
 		t.Errorf("the theme = %v", ui)
 	}
 
-	// how Prowlarr is reached is not changed without confirm, and is not
-	// changed here with it: the suite would lose the server
+	// how Prowlarr is reached is not changed without confirm, and is not changed here with it: the suite would lose the server
 	would := suite.Call(t, "server_settings_edit", map[string]any{"section": "host", "settings": map[string]any{"port": 9797}})
 	if len(acctest.Rows(t, would["would_change"], "would_change")) != 1 || len(acctest.Rows(t, would["changed"], "changed")) != 0 || acctest.Object(t, would["settings"], "settings")["port"] != float64(9696) {
 		t.Errorf("a change of port without confirm = %v", would)
 	}
-	// one that takes confirm, and that Prowlarr takes and does not keep: a
-	// name to sign in with means nothing to it while nothing asks anyone to
-	// sign in. The tool reads the section back, so it says so rather than
-	// reporting a change that did not happen
+	// one that takes confirm, and that Prowlarr takes and does not keep: a name to sign in with means nothing to it while nothing asks anyone to sign
+	// in. The tool reads the section back, so it says so rather than reporting a change that did not happen
 	named := suite.Call(t, "server_settings_edit", map[string]any{"section": "host", "settings": map[string]any{"username": "someone"}, "confirm": true})
 	dropped := acctest.Rows(t, named["not_kept"], "not_kept")
 	if len(dropped) != 1 || acctest.Str(dropped[0]["setting"]) != "username" || len(acctest.Rows(t, named["changed"], "changed")) != 0 || acctest.Object(t, named["settings"], "settings")["username"] != "" {
@@ -319,8 +310,7 @@ func TestServerLogs(t *testing.T) {
 		t.Fatalf("log files = %v", files)
 	}
 
-	// the recorded warnings and errors: offline, Prowlarr cannot reach its
-	// definitions service, and says so
+	// the recorded warnings and errors: offline, Prowlarr cannot reach its definitions service, and says so
 	entries := acctest.Rows(t, suite.Call(t, "server_log", map[string]any{"level": "warn", "limit": 20})["entries"], "entries")
 	if len(entries) == 0 {
 		t.Error("no warnings recorded")
@@ -330,9 +320,8 @@ func TestServerLogs(t *testing.T) {
 			t.Errorf("a %s entry among warnings", l)
 		}
 	}
-	// one file, narrowed to an indexer. Prowlarr starts a new file when one
-	// is full, so the newest may not have got to this indexer yet: the
-	// newest that has is the one read
+	// one file, narrowed to an indexer. Prowlarr starts a new file when one is full, so the newest may not have got to this indexer yet: the newest
+	// that has is the one read
 	var lines []map[string]any
 	for _, file := range files {
 		if lines = acctest.Rows(t, suite.Call(t, "server_log", map[string]any{"file": acctest.Str(file["name"]), "contains": idxTorrent, "limit": 10})["entries"], "entries"); len(lines) > 0 {
@@ -387,8 +376,7 @@ func TestServerUpdates(t *testing.T) {
 		t.Errorf("the newer release's changes = %v", added)
 	}
 
-	// with the update server away the list cannot be had, and it says why
-	// rather than failing
+	// with the update server away the list cannot be had, and it says why rather than failing
 	home.SetDown(true)
 	t.Cleanup(func() { home.SetDown(false) })
 	out = suite.Call(t, "server_updates", nil)
@@ -397,9 +385,8 @@ func TestServerUpdates(t *testing.T) {
 	}
 }
 
-// A backup is put back over what was changed after it, and Prowlarr restarted
-// to use it: the tag made since is gone, and everything made before is as it
-// was. It is the last test in the suite, since it takes Prowlarr down.
+// A backup is put back over what was changed after it, and Prowlarr restarted to use it: the tag made since is gone, and everything made before is as
+// it was. It is the last test in the suite, since it takes Prowlarr down.
 func TestBackupRestoreAndRestart(t *testing.T) {
 	indexersBefore := acctest.Num(t, suite.Call(t, "indexer_list", nil)["total"], "total")
 	made := suite.Call(t, "backup_create", nil)
@@ -437,8 +424,7 @@ func TestBackupRestoreAndRestart(t *testing.T) {
 		t.Fatalf("server_restart = %v", back)
 	}
 
-	// the restored database is the one in use: what was made since is gone,
-	// and what was there is there
+	// the restored database is the one in use: what was made since is gone, and what was there is there
 	if has() {
 		t.Errorf("the tag made after the backup is still there after the restore: restored %v, restarted %v", restored, back)
 	}

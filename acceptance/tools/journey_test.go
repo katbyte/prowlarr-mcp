@@ -1,13 +1,9 @@
 //go:build acceptance
 
-// Journeys: the tools chained the way a real session chains them, and held to
-// what they say about themselves. The per-tool tests prove each tool answers;
-// these prove that a tool which says it only reads leaves Prowlarr as it
-// found it, that a write which says a repeat changes nothing more is right
-// about that, that calls made at once do not undo each other, that a list
-// read a page at a time is the list read whole, and that a delete does
-// nothing until it is confirmed. A 200 from Prowlarr is not proof of any of
-// it, so each is read back from Prowlarr itself.
+// Journeys: the tools chained the way a real session chains them, and held to what they say about themselves. The per-tool tests prove each tool
+// answers; these prove that a tool which says it only reads leaves Prowlarr as it found it, that a write which says a repeat changes nothing more is
+// right about that, that calls made at once do not undo each other, that a list read a page at a time is the list read whole, and that a delete does
+// nothing until it is confirmed. A 200 from Prowlarr is not proof of any of it, so each is read back from Prowlarr itself.
 package tools_test
 
 import (
@@ -27,10 +23,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// state is everything Prowlarr is set up with, as its own API reports it,
-// part by part: what a tool that only reads must leave as it was. What
-// Prowlarr records about its own work - history, statistics, an indexer's
-// failures, its logs, its backups - is not in it: a search is a read, and
+// state is everything Prowlarr is set up with, as its own API reports it, part by part: what a tool that only reads must leave as it was. What
+// Prowlarr records about its own work - history, statistics, an indexer's failures, its logs, its backups - is not in it: a search is a read, and
 // leaves a line in the history.
 func state(t *testing.T) map[string]string {
 	t.Helper()
@@ -75,8 +69,7 @@ func state(t *testing.T) map[string]string {
 	return out
 }
 
-// changed names the parts of Prowlarr's state that differ between two
-// readings of it.
+// changed names the parts of Prowlarr's state that differ between two readings of it.
 func changed(before, after map[string]string) []string {
 	var out []string
 	for _, part := range slices.Sorted(maps.Keys(before)) {
@@ -105,11 +98,9 @@ func served(t *testing.T) []*mcp.Tool {
 
 // --- reads change nothing ---------------------------------------------------
 
-// Every tool that says it only reads, run with what a session would ask of
-// it - the tests that make Prowlarr reach out, the searches, every audit -
-// and Prowlarr's state read before and after is the same. This is what makes
-// --read-only worth trusting: a tool marked read-only that wrote would show
-// here. A read tool that is added fails the test until it is given a call.
+// Every tool that says it only reads, run with what a session would ask of it - the tests that make Prowlarr reach out, the searches, every audit -
+// and Prowlarr's state read before and after is the same. This is what makes --read-only worth trusting: a tool marked read-only that wrote would
+// show here. A read tool that is added fails the test until it is given a call.
 func TestJourneyReadsChangeNothing(t *testing.T) {
 	calls := map[string]map[string]any{
 		"server_info": nil, "server_health": {"check": true}, "server_logs": nil, "server_log": nil, "server_updates": nil, "server_settings": nil,
@@ -150,14 +141,10 @@ func TestJourneyReadsChangeNothing(t *testing.T) {
 
 // --- a setup from nothing, and back ----------------------------------------
 
-// What a person setting Prowlarr up for an application does, with the tools
-// alone and in the order they would: a tag and a sync profile, a tracker
-// added from the catalogue, a download client, the application with the tag,
-// a sync, a search and a grab through it, a hook to be told when something
-// breaks, a backup. Then the audits over the lot, which find the two things
-// a first setup gets wrong, each fixed with the tool the audit names until
-// the audits are clean of it; then every piece taken down again in the order
-// that lets each go, until Prowlarr is as it was.
+// What a person setting Prowlarr up for an application does, with the tools alone and in the order they would: a tag and a sync profile, a tracker
+// added from the catalogue, a download client, the application with the tag, a sync, a search and a grab through it, a hook to be told when something
+// breaks, a backup. Then the audits over the lot, which find the two things a first setup gets wrong, each fixed with the tool the audit names until
+// the audits are clean of it; then every piece taken down again in the order that lets each go, until Prowlarr is as it was.
 func TestJourneySetupAndTeardown(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(testenv.NotConfigured)
@@ -193,8 +180,7 @@ func TestJourneySetupAndTeardown(t *testing.T) {
 		t.Fatalf("the indexer as added = %v", added)
 	}
 	suite.Call(t, "downloadclient_add", map[string]any{"kind": "TorrentBlackhole", "name": client, "settings": map[string]any{"torrentFolder": "/downloads/torrent"}})
-	// as a first setup has it: no seed goal on the private tracker, and the
-	// application told to reach Prowlarr at the default, localhost
+	// as a first setup has it: no seed goal on the private tracker, and the application told to reach Prowlarr at the default, localhost
 	suite.Call(t, "app_add", map[string]any{"kind": "Sonarr", "name": app, "base_url": appsUp.URL("journey"), "api_key": "journeykey", "tags": []string{tag}})
 	suite.Call(t, "notification_add", map[string]any{"kind": "Webhook", "name": hook, "on": []string{"health_issue", "health_restored"}, "health_warnings": true, "settings": map[string]any{"url": h.url}})
 	suite.Call(t, "filter_create", map[string]any{"label": filter, "page": "indexerIndex", "filters": []map[string]any{{"key": "tags", "type": "contains", "value": []string{tag}}}})
@@ -225,8 +211,7 @@ func TestJourneySetupAndTeardown(t *testing.T) {
 		t.Errorf("the history does not show the grab from %s", indexer)
 	}
 
-	// told when something breaks: the hook hears Prowlarr's test, and a
-	// backup is the way back
+	// told when something breaks: the hook hears Prowlarr's test, and a backup is the way back
 	if res := acctest.Rows(t, suite.Call(t, "notification_test", map[string]any{"notification": hook})["results"], "results"); len(res) != 1 || !acctest.IsBool(res[0]["ok"], true) || !slices.Contains(h.got(), "Test") {
 		t.Errorf("the hook = %v, heard %v", res, h.got())
 	}
@@ -263,8 +248,7 @@ func TestJourneySetupAndTeardown(t *testing.T) {
 		t.Errorf("after the fixes the audits still report %v", own)
 	}
 
-	// take it down, each in the order that lets it go: what is in use
-	// cannot be deleted first
+	// take it down, each in the order that lets it go: what is in use cannot be deleted first
 	for _, step := range []struct {
 		tool string
 		args map[string]any
@@ -290,12 +274,9 @@ func TestJourneySetupAndTeardown(t *testing.T) {
 
 // --- no answer shows a stored key -------------------------------------------
 
-// The failing indexers are made to fail afresh and then tested, and every
-// answer that can quote the request that failed is asked for. That is when
-// Prowlarr writes the whole address of the request, key and all, into a
-// failed test, its log and the error it refuses a save with. The harness
-// reads every answer for every key the suite gave Prowlarr (suite.Secret),
-// so the calls are what this journey makes, and the watch is what fails it.
+// The failing indexers are made to fail afresh and then tested, and every answer that can quote the request that failed is asked for. That is when
+// Prowlarr writes the whole address of the request, key and all, into a failed test, its log and the error it refuses a save with. The harness reads
+// every answer for every key the suite gave Prowlarr (suite.Secret), so the calls are what this journey makes, and the watch is what fails it.
 func TestJourneyNoAnswerShowsAStoredKey(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(testenv.NotConfigured)
@@ -348,10 +329,8 @@ func TestJourneyNoAnswerShowsAStoredKey(t *testing.T) {
 
 // --- writes done twice ------------------------------------------------------
 
-// Every write that tells a client a repeat changes nothing more is repeated,
-// and Prowlarr's state after the second call is its state after the first, or
-// the second call is refused. A tool that claims it and is not proved here
-// fails the test.
+// Every write that tells a client a repeat changes nothing more is repeated, and Prowlarr's state after the second call is its state after the first,
+// or the second call is refused. A tool that claims it and is not proved here fails the test.
 func TestJourneyWritesDoneTwice(t *testing.T) {
 	h := newHook(t)
 	suite.DeleteLaterIfThere(t, "notification_delete", map[string]any{"notification": "Twice Hook", "confirm": true}, "no notification")
@@ -429,9 +408,8 @@ func TestJourneyWritesDoneTwice(t *testing.T) {
 
 // --- edits made at once -----------------------------------------------------
 
-// A client's calls in one turn run at once, and an edit sends the whole
-// record back: eight edits of one indexer, each adding a tag of its own and
-// one they share, leave all nine on it, and the shared tag is made once.
+// A client's calls in one turn run at once, and an edit sends the whole record back: eight edits of one indexer, each adding a tag of its own and one
+// they share, leave all nine on it, and the shared tag is made once.
 func TestJourneyEditsAtOnceAllHold(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(testenv.NotConfigured)
@@ -482,25 +460,20 @@ func TestJourneyEditsAtOnceAllHold(t *testing.T) {
 
 // --- lists a page at a time -------------------------------------------------
 
-// listTool is one list tool: the arguments it is asked with, the field its
-// rows are in, and whether what it lists can change while it is being read.
+// listTool is one list tool: the arguments it is asked with, the field its rows are in, and whether what it lists can change while it is being read.
 type listTool struct {
 	args map[string]any
 	rows string
 	// grows says why its total only rises between two calls
 	grows string
-	// moves says why its rows come and go between two calls, so that only
-	// what each page says of itself can be held
+	// moves says why its rows come and go between two calls, so that only what each page says of itself can be held
 	moves string
-	// ticks are the fields of a row that move with the clock between two
-	// calls: the rows are compared without them
+	// ticks are the fields of a row that move with the clock between two calls: the rows are compared without them
 	ticks []string
 }
 
-// Every list read a page at a time, following next_offset until there is
-// none, is the list read whole: as many rows as its total says, the same
-// rows, in the same order. A list that is added fails the test until it is
-// walked here.
+// Every list read a page at a time, following next_offset until there is none, is the list read whole: as many rows as its total says, the same rows,
+// in the same order. A list that is added fails the test until it is walked here.
 func TestJourneyEveryListAddsUpToItsTotal(t *testing.T) {
 	st := suite.Call(t, "server_info", nil)
 	home.Offer(arrserver.Update{Version: "99.0.0.3"}, arrserver.Update{Version: "99.0.0.2"}, arrserver.Update{Version: acctest.Str(st["version"])})
@@ -550,8 +523,7 @@ func TestJourneyEveryListAddsUpToItsTotal(t *testing.T) {
 			return args
 		}
 
-		// walk reads the list whole and then a page at a time, and says what
-		// does not add up
+		// walk reads the list whole and then a page at a time, and says what does not add up
 		walk := func() (problems []string) {
 			whole := suite.Call(t, tool.Name, with(map[string]any{"limit": 1000}))
 			all, count := append([]any{}, acctest.RowsOfAny(whole[l.rows])...), acctest.Num(t, whole[total], total)
@@ -606,9 +578,8 @@ func TestJourneyEveryListAddsUpToItsTotal(t *testing.T) {
 			return problems
 		}
 
-		// what a list holds can change under a walk of it - Prowlarr runs a
-		// health check again, a task comes due - so a walk that does not add
-		// up is made once more: a list that pages wrongly does so every time
+		// what a list holds can change under a walk of it - Prowlarr runs a health check again, a task comes due - so a walk that does not add up is
+		// made once more: a list that pages wrongly does so every time
 		problems := walk()
 		if len(problems) > 0 {
 			problems = walk()
@@ -624,9 +595,8 @@ func TestJourneyEveryListAddsUpToItsTotal(t *testing.T) {
 
 // --- deletes ask first ------------------------------------------------------
 
-// One of everything that can be deleted is made, and each delete without
-// confirm says what it would take and takes nothing: Prowlarr's state is as
-// it was. With confirm each goes.
+// One of everything that can be deleted is made, and each delete without confirm says what it would take and takes nothing: Prowlarr's state is as it
+// was. With confirm each goes.
 func TestJourneyDeletesAskFirst(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(testenv.NotConfigured)

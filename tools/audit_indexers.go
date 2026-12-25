@@ -13,8 +13,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The indexer audits: what the indexers' own record says about them - their
-// failures, their traffic, their limits - read from Prowlarr's status,
+// The indexer audits: what the indexers' own record says about them - their failures, their traffic, their limits - read from Prowlarr's status,
 // statistics and history rather than by asking the sites.
 
 func registerIndexerAudits(r *registry, t *auditTable) {

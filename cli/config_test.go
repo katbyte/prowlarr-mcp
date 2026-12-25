@@ -25,8 +25,7 @@ const (
 	testTool   = "indexer_get"
 )
 
-// load drives the real flag wiring against a temporary home and working
-// directory.
+// load drives the real flag wiring against a temporary home and working directory.
 func load(t *testing.T, home, wd string) *FlagData {
 	t.Helper()
 
@@ -79,8 +78,7 @@ func write(t *testing.T, dir, body string) {
 // on is how a boolean is switched on from the environment.
 const on = "true"
 
-// A .prowlarr-mcp in the working directory is documented as per-project
-// settings, which it only is if it is found before the one in $HOME. viper
+// A .prowlarr-mcp in the working directory is documented as per-project settings, which it only is if it is found before the one in $HOME. viper
 // reads the first file it finds.
 //
 //nolint:paralleltest // viper is global state; these mutate it
@@ -109,8 +107,7 @@ func TestConfigFilePrecedence(t *testing.T) {
 	})
 }
 
-// The environment beats a config file, so a container can override what is
-// baked into an image.
+// The environment beats a config file, so a container can override what is baked into an image.
 func TestEnvironmentOverridesConfigFile(t *testing.T) {
 	home := t.TempDir()
 	write(t, home, "SERVER=http://from-home\nTOKEN=from-home\n")
@@ -127,8 +124,7 @@ func TestEnvironmentOverridesConfigFile(t *testing.T) {
 	}
 }
 
-// Every documented PROWLARR_* variable has to actually reach its field; a
-// typo in the binding map is invisible until someone sets the variable and
+// Every documented PROWLARR_* variable has to actually reach its field; a typo in the binding map is invisible until someone sets the variable and
 // nothing happens.
 //
 //nolint:paralleltest // viper is global state; these mutate it
@@ -159,8 +155,7 @@ func TestEnvironmentBindings(t *testing.T) {
 	}
 }
 
-// NewClient is where a missing server or token, or a server URL that is not
-// one, is caught, before anything tries to talk to Prowlarr.
+// NewClient is where a missing server or token, or a server URL that is not one, is caught, before anything tries to talk to Prowlarr.
 func TestNewClientValidation(t *testing.T) {
 	t.Parallel()
 
@@ -178,8 +173,8 @@ func TestNewClientValidation(t *testing.T) {
 	}
 }
 
-// A Prowlarr on https with a certificate of its own is reached when that certificate's fingerprint is given, and refused when another is, or
-// none, or one that does not read.
+// A Prowlarr on https with a certificate of its own is reached when that certificate's fingerprint is given, and refused when another is, or none, or
+// one that does not read.
 func TestNewClientTrustsACertificateByItsFingerprint(t *testing.T) {
 	t.Parallel()
 
@@ -217,10 +212,8 @@ func TestNewClientTrustsACertificateByItsFingerprint(t *testing.T) {
 	}
 }
 
-// A settings file spells a setting the way the environment does, less the
-// prefix: READ_ONLY for --read-only. viper matches a key only when it is
-// spelled as the flag is, so every two-word setting in a file was ignored
-// without a word.
+// A settings file spells a setting the way the environment does, less the prefix: READ_ONLY for --read-only. viper matches a key only when it is
+// spelled as the flag is, so every two-word setting in a file was ignored without a word.
 func TestConfigFileTwoWordKeys(t *testing.T) {
 	home := t.TempDir()
 	write(t, home, "SERVER=http://from-home\nREAD_ONLY=true\nDENY_TOOLS=indexer_delete\nAUTH_TOKEN=from-home\n")
@@ -237,11 +230,9 @@ func TestConfigFileTwoWordKeys(t *testing.T) {
 	}
 }
 
-// --config names the settings file to read, and it is read in place of the
-// usual ones: nothing of a .prowlarr-mcp in the working directory or in $HOME
-// reaches an instance told to read another, which is how two instances serve
-// two Prowlarrs. The environment can name it too, a flag beats that, and a
-// leading ~/ is the home directory.
+// --config names the settings file to read, and it is read in place of the usual ones: nothing of a .prowlarr-mcp in the working directory or in
+// $HOME reaches an instance told to read another, which is how two instances serve two Prowlarrs. The environment can name it too, a flag beats that,
+// and a leading ~/ is the home directory.
 func TestConfigFlagReadsThatFileAndNoOther(t *testing.T) {
 	home, wd := t.TempDir(), t.TempDir()
 	write(t, home, "SERVER=http://from-home\nTOKEN=home-token\nENABLE_DELETE=true\n")
@@ -255,8 +246,7 @@ func TestConfigFlagReadsThatFileAndNoOther(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// with no file named, the usual ones are read as before: the first
-	// found, which is the working directory's
+	// with no file named, the usual ones are read as before: the first found, which is the working directory's
 	if f := load(t, home, wd); len(f.Toolsets) != 1 || f.Toolsets[0] != "grab" || f.Server != "" {
 		t.Errorf("with no file named: %+v", f)
 	}
@@ -287,9 +277,8 @@ func TestConfigFlagReadsThatFileAndNoOther(t *testing.T) {
 	}
 }
 
-// A settings file that was named and is not there is an error, not a run
-// with no settings: an instance meant for one Prowlarr would otherwise come
-// up with nothing, or be given another's by the environment.
+// A settings file that was named and is not there is an error, not a run with no settings: an instance meant for one Prowlarr would otherwise come up
+// with nothing, or be given another's by the environment.
 func TestConfigFlagNamingNoFileIsAnError(t *testing.T) {
 	home := t.TempDir()
 	viper.Reset()
@@ -309,8 +298,8 @@ func TestConfigFlagNamingNoFileIsAnError(t *testing.T) {
 	}
 }
 
-// A line the settings file's reader cannot read is said to be wrong without being repeated, whether the file was found or named: it may be the
-// one holding the API key.
+// A line the settings file's reader cannot read is said to be wrong without being repeated, whether the file was found or named: it may be the one
+// holding the API key.
 func TestABadConfigLineIsNotRepeated(t *testing.T) {
 	const key = "Q_CFNjTuj7aj-not-a-real-token"
 	const bad = "SERVER=" + testServer + "\nauth-token=" + key + "\n"

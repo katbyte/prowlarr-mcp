@@ -9,12 +9,10 @@ import (
 	"github.com/katbyte/prowlarr-mcp/internal/fakes/servarr"
 )
 
-// The fixture world. Every audit has something here to find and something it
-// must leave alone: a healthy usenet and torrent indexer each, and beside
+// The fixture world. Every audit has something here to find and something it must leave alone: a healthy usenet and torrent indexer each, and beside
 // them one of each thing that goes wrong in a real Prowlarr.
 
-// releases are what the healthy sites carry: TV and films, real titles with
-// their real ids.
+// releases are what the healthy sites carry: TV and films, real titles with their real ids.
 var releases = []newznab.Release{
 	{Title: "Severance.S01E01.Good.News.About.Hell.1080p.ATVP.WEB-DL.DDP5.1.H.264-FAKE", Category: newznab.CategoryTVHD, Seeders: 50, Peers: 5, TVDBID: 371980},
 	{Title: "Severance.S02E01.Hello.Ms.Cobel.1080p.ATVP.WEB-DL.DDP5.1.H.264-FAKE", Category: newznab.CategoryTVHD, Seeders: 80, Peers: 9, TVDBID: 371980},
@@ -51,9 +49,8 @@ var siteKeys = map[string]string{
 	siteDown: "downkey", siteFlaky: "flakykey", siteSlow: "slowkey", siteRevoked: "revokedkey",
 }
 
-// slowDelay is how long the slow site holds every answer back: over
-// slowThreshold, which the tests give audit_slow, and short enough not to
-// hold up a run.
+// slowDelay is how long the slow site holds every answer back: over slowThreshold, which the tests give audit_slow, and short enough not to hold up a
+// run.
 const (
 	slowDelay     = 1500 * time.Millisecond
 	slowThreshold = 1000
@@ -91,16 +88,13 @@ const (
 	idxFlaky       = "Flaky Torrent"
 	idxSlow        = "Slow Torrent"
 	idxRevoked     = "Revoked Usenet"
-	// the catalogue's own definitions, seeded by .scripts/testenv.sh; the
-	// container has no internet, so these are added with force and never
-	// searched
+	// the catalogue's own definitions, seeded by .scripts/testenv.sh; the container has no internet, so these are added with force and never searched
 	idx1337x  = "1337x"
 	idxMilkie = "Milkie"
 	idxTasman = "Across The Tasman"
 )
 
-// genericIndexer is one of the indexers added as a generic Newznab or
-// Torznab pointed at a fake site.
+// genericIndexer is one of the indexers added as a generic Newznab or Torznab pointed at a fake site.
 type genericIndexer struct {
 	Name, Site string
 	Tags       []string

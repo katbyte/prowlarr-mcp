@@ -141,15 +141,13 @@ func TestIndexerEdit(t *testing.T) {
 	if msg := suite.CallErr(t, "indexer_edit", map[string]any{"indexer": idxUsenet, "settings": map[string]any{"apikee": "x"}}); !strings.Contains(msg, "apiKey") {
 		t.Errorf("unknown setting error = %q", msg)
 	}
-	// Prowlarr tests before saving, so a change it cannot test is refused,
-	// saying how to force it
+	// Prowlarr tests before saving, so a change it cannot test is refused, saying how to force it
 	if msg := suite.CallErr(t, "indexer_edit", map[string]any{"indexer": idxRevoked, "priority": 30}); !strings.Contains(msg, "force=true") {
 		t.Errorf("saving a failing indexer = %q, want the way to force it", msg)
 	}
 	suite.Call(t, "indexer_edit", map[string]any{"indexer": idxRevoked, "priority": 30, "force": true})
 	suite.Call(t, "indexer_edit", map[string]any{"indexer": idxRevoked, "priority": 25, "force": true})
-	// but a site that is down cannot be saved enabled at all, because
-	// Prowlarr reads its capabilities on every save
+	// but a site that is down cannot be saved enabled at all, because Prowlarr reads its capabilities on every save
 	if msg := suite.CallErr(t, "indexer_edit", map[string]any{"indexer": idxDown, "priority": 30, "force": true}); !strings.Contains(msg, "enable=false") {
 		t.Errorf("saving an indexer whose site is down = %q, want the way out", msg)
 	}
