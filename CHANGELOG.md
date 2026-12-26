@@ -16,7 +16,7 @@
 
 ### Changed
 
-- **Built on go-kt 0.10.0 and pandorest 0.19.0.** Over HTTP it also serves clients on the newest MCP version.
+- **Built on go-kt 0.12.1 and pandorest 0.19.0.** Over HTTP it also serves clients on the newest MCP version.
 
 ### Fixed
 

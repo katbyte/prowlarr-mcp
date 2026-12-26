@@ -10,9 +10,6 @@ import (
 )
 
 func main() {
-	// the log level comes from PROWLARR_LOG; read it once here, before anything logs
-	clog.SetLevelFromEnv("PROWLARR_LOG")
-
 	if err := cli.Make().Execute(); err != nil {
 		clog.Log.Error(color.Sprintf("<red>prowlarr-mcp:</> %v", err))
 
