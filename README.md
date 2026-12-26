@@ -14,10 +14,15 @@ Prowlarr rarely fails loudly. An indexer gets disabled, a membership lapses, a t
 
 **Detection is code, correction is judgment.** The server runs fixed checks over the whole setup and returns worklists. The AI reasons only about what they find. A credential is never shown.
 
-## Quick start
+## Install
 
 ```bash
 go install github.com/katbyte/prowlarr-mcp@latest
+```
+
+## Quick start
+
+```bash
 claude mcp add prowlarr -e PROWLARR_SERVER=http://nas:9696 -e PROWLARR_TOKEN=... -e PROWLARR_TOOLSETS=curation -- prowlarr-mcp serve
 ```
 
