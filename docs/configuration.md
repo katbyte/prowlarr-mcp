@@ -15,7 +15,7 @@ All options can be passed as command-line flags, environment variables, or via a
 | `PROWLARR_TOOLSETS` | `--toolsets` | groups of tools to register, default `core`: `all`, `core`, `curation`, `setup`, `grab`, `admin`, or a resource family like `indexer` (`core` is always included) |
 | `PROWLARR_ALLOW_TOOLS` | `--allow-tools` | register these tools as well as the toolsets asked for, or only these when no toolset is (names, `indexer_*` globs, or `essential`) |
 | `PROWLARR_DENY_TOOLS` | `--deny-tools` | never register these tools, whatever asked for them (names or globs such as `*_delete`) |
-| `PROWLARR_LOG` | | log level (`WARN` default; `INFO` adds a line for every call of a tool that writes or deletes, with what it sent and no credential or setting's value in it; `DEBUG`, `TRACE`, ...) |
+| `PROWLARR_LOG` | `--log` | log level (`WARN` default; `INFO` adds a line for every call of a tool that writes or deletes, with what it sent and no credential or setting's value in it; `DEBUG`, `TRACE`, ...) |
 | `PROWLARR_LISTEN` | `--listen` | serve MCP over HTTP on this address (e.g. `:8080`) instead of stdio |
 | `PROWLARR_AUTH_TOKEN` | `--auth-token` | bearer token required on the HTTP endpoint (required with `--listen`) |
 | `PROWLARR_ALLOW_NO_AUTH` | `--allow-no-auth` | serve HTTP with no bearer token at all: anyone who can reach the port can use every tool |
