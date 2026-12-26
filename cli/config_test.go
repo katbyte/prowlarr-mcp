@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"io"
 	"log"
@@ -9,127 +8,85 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
-	"github.com/katbyte/go-kt/clog"
 	"github.com/katbyte/go-kt/httpc"
 	"github.com/katbyte/pandorest/client"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-// viper is global, so none of these can run in parallel and each resets it.
 const (
 	testServer = "http://nas:9696"
 	testTool   = "indexer_get"
+	// grabTool is a tool the grab set alone holds
+	grabTool    = "downloadclient_list"
+	denyDeletes = "*_delete"
+	// on is how a boolean is switched on from the environment or a file
+	on = "true"
 )
 
-// load drives the real flag wiring against a temporary home and working directory.
-func load(t *testing.T, home, wd string) *FlagData {
+// load reads a command line as the binary does and fills the rest of the settings from the environment given and the settings file in home.
+// Reading the settings is go-kt's and tested there; what is tested here is that every setting of this tool is read that way.
+func load(t *testing.T, home string, env map[string]string, args ...string) (*FlagData, error) {
 	t.Helper()
 
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	t.Setenv("HOME", home)
-	t.Chdir(wd)
+	root := &cobra.Command{Use: toolName}
+	f := configureFlags(root)
+	f.from.Home = home
+	f.from.Getenv = func(name string) (string, bool) {
+		value, set := env[name]
 
-	if err := configureFlags(&cobra.Command{Use: appName}); err != nil {
-		t.Fatalf("configureFlags: %v", err)
-	}
-	if err := loadConfig(); err != nil {
-		t.Fatalf("loadConfig: %v", err)
-	}
-
-	return GetFlags()
-}
-
-// loadArgs is load with command-line arguments parsed as well.
-func loadArgs(t *testing.T, home, wd string, args ...string) *FlagData {
-	t.Helper()
-
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	t.Setenv("HOME", home)
-	t.Chdir(wd)
-
-	root := &cobra.Command{Use: appName}
-	if err := configureFlags(root); err != nil {
-		t.Fatalf("configureFlags: %v", err)
+		return value, set
 	}
 	if err := root.ParseFlags(args); err != nil {
 		t.Fatalf("ParseFlags: %v", err)
 	}
-	if err := loadConfig(); err != nil {
-		t.Fatalf("loadConfig: %v", err)
-	}
+	err := f.load(root)
 
-	return GetFlags()
+	return f, err
 }
 
-func write(t *testing.T, dir, body string) {
+func write(t *testing.T, dir, name, body string) string {
 	t.Helper()
 
-	if err := os.WriteFile(filepath.Join(dir, ".prowlarr-mcp"), []byte(body), 0o600); err != nil {
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
+
+	return path
 }
 
-// on is how a boolean is switched on from the environment.
-const on = "true"
+// A flag beats the environment, and the environment the settings file, so a container can override what is baked into an image.
+func TestSettingsComeFromFlagsTheEnvironmentAndTheHomeFile(t *testing.T) {
+	t.Parallel()
 
-// A .prowlarr-mcp in the working directory is documented as per-project settings, which it only is if it is found before the one in $HOME. viper
-// reads the first file it finds.
-//
-//nolint:paralleltest // viper is global state; these mutate it
-func TestConfigFilePrecedence(t *testing.T) {
-	home, project := t.TempDir(), t.TempDir()
-
-	t.Run("project wins over home", func(t *testing.T) {
-		write(t, home, "SERVER=http://from-home\n")
-		write(t, project, "SERVER=http://from-project\n")
-		if got := load(t, home, project).Server; got != "http://from-project" {
-			t.Errorf("server = %q, want the project config", got)
-		}
-	})
-
-	t.Run("home is used when there is no project config", func(t *testing.T) {
-		empty := t.TempDir()
-		if got := load(t, home, empty).Server; got != "http://from-home" {
-			t.Errorf("server = %q, want the home config", got)
-		}
-	})
-
-	t.Run("no config at all is not an error", func(t *testing.T) {
-		if got := load(t, t.TempDir(), t.TempDir()).Server; got != "" {
-			t.Errorf("server = %q, want empty", got)
-		}
-	})
-}
-
-// The environment beats a config file, so a container can override what is baked into an image.
-func TestEnvironmentOverridesConfigFile(t *testing.T) {
 	home := t.TempDir()
-	write(t, home, "SERVER=http://from-home\nTOKEN=from-home\n")
+	write(t, home, ".prowlarr-mcp", "SERVER=http://from-home\nTOKEN=from-home\nCERTIFICATE_FINGERPRINT=AB:CD\nENABLE_WRITE=true\nPROWLARR_ENABLE_DELETE=true\nDENY_TOOLS="+denyDeletes+"\nLISTEN=:1\n")
 
-	t.Setenv("PROWLARR_SERVER", "http://from-env")
-	f := load(t, home, t.TempDir())
-
-	if f.Server != "http://from-env" {
-		t.Errorf("server = %q, want the environment", f.Server)
+	f, err := load(t, home, map[string]string{"PROWLARR_SERVER": "http://from-env", "PROWLARR_CERTIFICATE_FINGERPRINT": "EF:01"}, "--certificate-fingerprint", "23:45")
+	if err != nil {
+		t.Fatal(err)
 	}
-	// and a key the environment did not set still comes from the file
-	if f.Token != "from-home" {
-		t.Errorf("token = %q, want the config file", f.Token)
+	if f.CertificateFingerprint != "23:45" || f.Server != "http://from-env" || f.Token != "from-home" {
+		t.Errorf("fingerprint %q, server %q, token from the file %t: want the flag, the environment, and the file for the rest", f.CertificateFingerprint, f.Server, f.Token == "from-home")
+	}
+	if !f.Tools.EnableWrite || !f.Tools.EnableDelete || !slices.Equal(f.Tools.Deny, []string{denyDeletes}) || f.Serve.Listen != ":1" || f.Serve.Name != toolName || f.Serve.EnvPrefix != envPrefix {
+		t.Errorf("the settings every server shares: %+v, %+v", f.Tools, f.Serve)
+	}
+
+	// with nothing anywhere, nothing is set: the tool only reads, over stdio
+	if f, err := load(t, t.TempDir(), nil); err != nil || f.Server != "" || f.Token != "" || f.Tools.EnableWrite || f.Serve.Listen != "" {
+		t.Errorf("with nothing given = %+v, %v", f, err)
 	}
 }
 
-// Every documented PROWLARR_* variable has to actually reach its field; a typo in the binding map is invisible until someone sets the variable and
-// nothing happens.
-//
-//nolint:paralleltest // viper is global state; these mutate it
-func TestEnvironmentBindings(t *testing.T) {
-	dir := t.TempDir()
+// Every documented PROWLARR_* variable has to reach its setting: one that does not is invisible until someone sets it and nothing happens.
+func TestEveryEnvironmentVariableReachesItsSetting(t *testing.T) {
+	t.Parallel()
+
 	for _, env := range []struct {
 		key, value string
 		check      func(*FlagData) bool
@@ -137,22 +94,61 @@ func TestEnvironmentBindings(t *testing.T) {
 		{"PROWLARR_SERVER", testServer, func(f *FlagData) bool { return f.Server == testServer }},
 		{"PROWLARR_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
 		{"PROWLARR_CERTIFICATE_FINGERPRINT", "AB:CD", func(f *FlagData) bool { return f.CertificateFingerprint == "AB:CD" }},
-		{"PROWLARR_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
-		{"PROWLARR_ENABLE_WRITE", on, func(f *FlagData) bool { return f.EnableWrite }},
-		{"PROWLARR_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
-		{"PROWLARR_ASK", on, func(f *FlagData) bool { return f.Ask }},
-		{"PROWLARR_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
-		{"PROWLARR_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.AuthToken == "bearer" }},
-		{"PROWLARR_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.AllowNoAuth }},
-		{"PROWLARR_TOOLSETS", "curation", func(f *FlagData) bool { return len(f.Toolsets) == 1 && f.Toolsets[0] == "curation" }},
-		{"PROWLARR_ALLOW_TOOLS", testTool, func(f *FlagData) bool { return len(f.AllowTools) == 1 && f.AllowTools[0] == testTool }},
-		{"PROWLARR_DENY_TOOLS", "*_delete", func(f *FlagData) bool { return len(f.DenyTools) == 1 && f.DenyTools[0] == "*_delete" }},
+		{"PROWLARR_ENABLE_WRITE", on, func(f *FlagData) bool { return f.Tools.EnableWrite }},
+		{"PROWLARR_ENABLE_DELETE", on, func(f *FlagData) bool { return f.Tools.EnableDelete }},
+		{"PROWLARR_ASK", on, func(f *FlagData) bool { return f.Tools.Ask }},
+		{"PROWLARR_LISTEN", ":8080", func(f *FlagData) bool { return f.Serve.Listen == ":8080" }},
+		{"PROWLARR_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.Serve.AuthToken == "bearer" }},
+		{"PROWLARR_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.Serve.AllowNoAuth }},
+		{"PROWLARR_TOOLSETS", "curation", func(f *FlagData) bool { return slices.Equal(f.Tools.Toolsets, []string{"curation"}) }},
+		{"PROWLARR_ALLOW_TOOLS", testTool, func(f *FlagData) bool { return slices.Equal(f.Tools.Allow, []string{testTool}) }},
+		{"PROWLARR_DENY_TOOLS", denyDeletes, func(f *FlagData) bool { return slices.Equal(f.Tools.Deny, []string{denyDeletes}) }},
 	} {
-		t.Setenv(env.key, env.value)
-		if f := load(t, dir, dir); !env.check(f) {
-			t.Errorf("%s=%s did not reach its field: %+v", env.key, env.value, f)
+		if f, err := load(t, t.TempDir(), map[string]string{env.key: env.value}); err != nil || !env.check(f) {
+			t.Errorf("%s=%s did not reach its setting: %v", env.key, env.value, err)
 		}
-		_ = os.Unsetenv(env.key)
+	}
+}
+
+// --config names a settings file to read in place of the one in home, which is how a second instance serves a second Prowlarr: it must not come up
+// with another's settings, so a named file that is not there stops the start. So does a name in either file that is no setting. --read-only was a
+// setting once: a file that still holds it is told so, and not quietly left to do nothing.
+func TestTheSettingsFile(t *testing.T) {
+	t.Parallel()
+
+	home, elsewhere := t.TempDir(), t.TempDir()
+	write(t, home, ".prowlarr-mcp", "SERVER=http://from-home\nTOKEN=from-home\n")
+	named := write(t, elsewhere, "second", "SERVER=http://from-named\n")
+
+	for name, how := range map[string]struct {
+		env  map[string]string
+		args []string
+	}{
+		"the flag":     {nil, []string{"--config", named}},
+		"the variable": {map[string]string{"PROWLARR_CONFIG": named}, nil},
+	} {
+		if f, err := load(t, home, how.env, how.args...); err != nil || f.Server != "http://from-named" || f.Token != "" {
+			t.Errorf("a file named by %s: server %q, token set %t, %v; want the named file alone", name, f.Server, f.Token != "", err)
+		}
+	}
+	if _, err := load(t, home, nil, "--config", filepath.Join(elsewhere, "no-such-file")); err == nil || !strings.Contains(err.Error(), "no-such-file") {
+		t.Errorf("a named file that is not there: %v, want the start stopped", err)
+	}
+
+	const key = "a-key-no-error-may-hold"
+	for name, body := range map[string]string{"READ_ONLY": "SERVER=" + testServer + "\nREAD_ONLY=true\n", "ENABLE_WRITES": "ENABLE_WRITES=true\nTOKEN=" + key + "\n"} {
+		wrong := t.TempDir()
+		path := write(t, wrong, ".prowlarr-mcp", body)
+		if _, err := load(t, wrong, nil); err == nil || !strings.Contains(err.Error(), name+" in "+path+" names no setting") || strings.Contains(err.Error(), key) {
+			t.Errorf("a file holding %s: %v, want the start stopped naming it and the file", name, err)
+		}
+	}
+
+	// a line that cannot be read is said to be wrong without being repeated: it may be the one holding the API key
+	bad := t.TempDir()
+	path := write(t, bad, ".prowlarr-mcp", "SERVER="+testServer+"\n"+key+"\n")
+	if _, err := load(t, bad, nil); err == nil || !strings.Contains(err.Error(), "line 2 of "+path) || !strings.Contains(err.Error(), "each line is NAME=value") || strings.Contains(err.Error(), key) {
+		t.Errorf("a line that cannot be read: %v", err)
 	}
 }
 
@@ -210,121 +206,5 @@ func TestNewClientTrustsACertificateByItsFingerprint(t *testing.T) {
 
 	if _, err := (&FlagData{Server: srv.URL, Token: "t", CertificateFingerprint: "not one"}).NewClient(); err == nil {
 		t.Error("a fingerprint that does not read was taken")
-	}
-}
-
-// A settings file spells a setting the way the environment does, less the prefix: ENABLE_WRITE for --enable-write. viper matches a key only when it is
-// spelled as the flag is, so every two-word setting in a file was ignored without a word.
-func TestConfigFileTwoWordKeys(t *testing.T) {
-	home := t.TempDir()
-	write(t, home, "SERVER=http://from-home\nENABLE_WRITE=true\nDENY_TOOLS=indexer_delete\nAUTH_TOKEN=from-home\n")
-
-	f := load(t, home, t.TempDir())
-	if !f.EnableWrite || len(f.DenyTools) != 1 || f.DenyTools[0] != "indexer_delete" || f.AuthToken != "from-home" {
-		t.Errorf("writes %v, deny %v, auth token %q: want each from the file", f.EnableWrite, f.DenyTools, f.AuthToken)
-	}
-
-	// and the environment still beats the file
-	t.Setenv("PROWLARR_AUTH_TOKEN", "from-env")
-	if got := load(t, home, t.TempDir()).AuthToken; got != "from-env" {
-		t.Errorf("auth token = %q, want the environment's", got)
-	}
-}
-
-// --config names the settings file to read, and it is read in place of the usual ones: nothing of a .prowlarr-mcp in the working directory or in
-// $HOME reaches an instance told to read another, which is how two instances serve two Prowlarrs. The environment can name it too, a flag beats that,
-// and a leading ~/ is the home directory.
-func TestConfigFlagReadsThatFileAndNoOther(t *testing.T) {
-	home, wd := t.TempDir(), t.TempDir()
-	write(t, home, "SERVER=http://from-home\nTOKEN=home-token\nENABLE_DELETE=true\n")
-	write(t, wd, "TOOLSETS=grab\n")
-	second := filepath.Join(home, ".prowlarr-mcp-second")
-	if err := os.WriteFile(second, []byte("SERVER=http://second\nTOKEN=second-token\nREAD_ONLY=true\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	third := filepath.Join(wd, "third.env")
-	if err := os.WriteFile(third, []byte("SERVER=http://third\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	// with no file named, the usual ones are read as before: the first found, which is the working directory's
-	if f := load(t, home, wd); len(f.Toolsets) != 1 || f.Toolsets[0] != "grab" || f.Server != "" {
-		t.Errorf("with no file named: %+v", f)
-	}
-
-	for name, f := range map[string]*FlagData{
-		"the flag":            loadArgs(t, home, wd, "--config", second),
-		"the flag, from home": loadArgs(t, home, wd, "--config", "~/.prowlarr-mcp-second"),
-	} {
-		if f.Server != "http://second" || f.Token != "second-token" || !f.ReadOnly {
-			t.Errorf("%s: the named file was not read: %+v", name, f)
-		}
-		if f.EnableDelete || len(f.Toolsets) != 0 {
-			t.Errorf("%s: settings of a file that was not named came through: delete %v, toolsets %v", name, f.EnableDelete, f.Toolsets)
-		}
-	}
-
-	t.Setenv(configEnv, second)
-	if f := load(t, home, wd); f.Server != "http://second" || f.EnableDelete {
-		t.Errorf("named by the environment: %+v", f)
-	}
-	if f := loadArgs(t, home, wd, "--config", third); f.Server != "http://third" || f.Token != "" {
-		t.Errorf("a flag over the environment's file: %+v", f)
-	}
-	// and a flag or the environment still beats what the file says
-	t.Setenv("PROWLARR_SERVER", "http://from-env")
-	if f := loadArgs(t, home, wd, "--config", second, "--token", "from-flag"); f.Server != "http://from-env" || f.Token != "from-flag" || !f.ReadOnly {
-		t.Errorf("a flag and the environment over the named file: %+v", f)
-	}
-}
-
-// A settings file that was named and is not there is an error, not a run with no settings: an instance meant for one Prowlarr would otherwise come up
-// with nothing, or be given another's by the environment.
-func TestConfigFlagNamingNoFileIsAnError(t *testing.T) {
-	home := t.TempDir()
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	t.Setenv("HOME", home)
-	t.Chdir(home)
-
-	root := &cobra.Command{Use: appName}
-	if err := configureFlags(root); err != nil {
-		t.Fatal(err)
-	}
-	if err := root.ParseFlags([]string{"--config", filepath.Join(home, "no-such-file")}); err != nil {
-		t.Fatal(err)
-	}
-	if err := loadConfig(); err == nil || !strings.Contains(err.Error(), "reading the settings file") || !strings.Contains(err.Error(), "no-such-file") {
-		t.Errorf("a named file that is not there = %v", err)
-	}
-}
-
-// A line the settings file's reader cannot read is said to be wrong without being repeated, whether the file was found or named: it may be the one
-// holding the API key.
-func TestABadConfigLineIsNotRepeated(t *testing.T) {
-	const key = "Q_CFNjTuj7aj-not-a-real-token"
-	const bad = "SERVER=" + testServer + "\nauth-token=" + key + "\n"
-
-	var logged bytes.Buffer
-	was := clog.Log.Out
-	clog.Log.SetOutput(&logged)
-	t.Cleanup(func() { clog.Log.SetOutput(was) })
-
-	home := t.TempDir()
-	write(t, home, bad)
-	load(t, home, t.TempDir())
-	if said := logged.String(); !strings.Contains(said, filepath.Join(home, ".prowlarr-mcp")) || !strings.Contains(said, "each line is NAME=value") || strings.Contains(said, key) {
-		t.Errorf("logged %q", said)
-	}
-
-	named := filepath.Join(t.TempDir(), "settings")
-	if err := os.WriteFile(named, []byte(bad), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	t.Setenv(configEnv, named)
-	if err := loadConfig(); err == nil || !strings.Contains(err.Error(), "each line is NAME=value") || strings.Contains(err.Error(), key) {
-		t.Errorf("a named file: %v", err)
 	}
 }

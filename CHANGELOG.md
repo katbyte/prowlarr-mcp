@@ -5,6 +5,9 @@
 ### Breaking
 
 - **Every tool only reads unless `--enable-write` is given.** Add `PROWLARR_ENABLE_WRITE=true` to keep the writes; `--enable-delete` and `--ask` need it too.
+- **One settings file, in your home folder.** One in the current folder is no longer read; `--config` still names another.
+- **A name in the settings file that is no setting stops the start.** Before, it did nothing.
+- **`--read-only` is gone.** Drop it, as every tool only reads unless `--enable-write` is given.
 
 ### Added
 

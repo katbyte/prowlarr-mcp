@@ -275,11 +275,10 @@ func (o *Options) check() error {
 // setCommandCheck sets how often the client asks after a running command, once for the process, since the client holds it for every caller.
 var setCommandCheck sync.Once
 
-// selection is the part of the options that chooses tools, as go-kt's registry takes it: its read-only is this server's default, which EnableWrite
-// lifts.
+// selection is the part of the options that chooses tools, as go-kt's registry takes it.
 func (o *Options) selection() mcpregistry.Selection {
 	return mcpregistry.Selection{
-		ReadOnly:     !o.EnableWrite,
+		EnableWrite:  o.EnableWrite,
 		EnableDelete: o.EnableDelete,
 		Ask:          o.Ask,
 		Toolsets:     o.Toolsets,

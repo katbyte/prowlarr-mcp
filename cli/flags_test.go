@@ -5,24 +5,37 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/prowlarr-mcp/tools"
 )
+
+// described is the tools a choice of them registers; it fails the test when the choice is refused.
+func described(t *testing.T, sel registry.Selection) []tools.ToolInfo {
+	t.Helper()
+
+	opts, err := (&FlagData{Tools: sel}).ToolOptions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := tools.Describe(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return got
+}
 
 // The binary registers core and nothing else unless asked, so a client that just points prowlarr-mcp at a server does not spend thousands of tokens
 // of context on tools it will not call.
 func TestDefaultToolsetsIsCore(t *testing.T) {
 	t.Parallel()
 
-	var f FlagData
-	opts := f.ToolOptions()
-	if !slices.Equal(opts.Toolsets, []string{"core"}) {
-		t.Errorf("default toolsets = %v, want [core]", opts.Toolsets)
+	opts, err := (&FlagData{}).ToolOptions()
+	if err != nil || !slices.Equal(opts.Toolsets, []string{"core"}) {
+		t.Errorf("default toolsets = %v, %v, want [core]", opts.Toolsets, err)
 	}
 
-	got, err := tools.Describe(opts)
-	if err != nil {
-		t.Fatal(err)
-	}
+	got := described(t, registry.Selection{})
 	names := make([]string, 0, len(got))
 	for _, ti := range got {
 		names = append(names, ti.Name)
@@ -51,13 +64,10 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 		deleteTool = "indexer_delete"
 	)
 
-	names := func(f FlagData) []string {
+	names := func(sel registry.Selection) []string {
 		t.Helper()
 
-		got, err := tools.Describe(f.ToolOptions())
-		if err != nil {
-			t.Fatal(err)
-		}
+		got := described(t, sel)
 		out := make([]string, 0, len(got))
 		for _, ti := range got {
 			out = append(out, ti.Name)
@@ -66,30 +76,30 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 		return out
 	}
 
-	if got := names(FlagData{EnableWrite: true, AllowTools: []string{editTool}}); !slices.Equal(got, []string{editTool}) {
+	if got := names(registry.Selection{EnableWrite: true, Allow: []string{editTool}}); !slices.Equal(got, []string{editTool}) {
 		t.Errorf("--allow-tools indexer_edit registered %v, want that tool alone", got)
 	}
 
 	core := slices.Clone(tools.Toolsets[coreSet])
 	slices.Sort(core)
 	want := slices.Sorted(slices.Values(append(slices.Clone(core), editTool)))
-	if got := names(FlagData{EnableWrite: true, Toolsets: []string{coreSet}, AllowTools: []string{editTool}}); !slices.Equal(got, want) {
+	if got := names(registry.Selection{EnableWrite: true, Toolsets: []string{coreSet}, Allow: []string{editTool}}); !slices.Equal(got, want) {
 		t.Errorf("--toolsets core --allow-tools indexer_edit registered %v, want core and the edit", got)
 	}
 
 	// and what narrows a set is a deny list
-	if got := names(FlagData{Toolsets: []string{coreSet}, DenyTools: []string{"indexer_*"}}); len(got) == 0 || len(got) >= len(core) || slices.ContainsFunc(got, func(n string) bool { return strings.HasPrefix(n, "indexer_") }) {
+	if got := names(registry.Selection{Toolsets: []string{coreSet}, Deny: []string{"indexer_*"}}); len(got) == 0 || len(got) >= len(core) || slices.ContainsFunc(got, func(n string) bool { return strings.HasPrefix(n, "indexer_") }) {
 		t.Errorf("--toolsets core --deny-tools 'indexer_*' registered %v, want core without its indexer tools", got)
 	}
 
 	// an allow list lets nothing past the gates
-	if got := names(FlagData{AllowTools: []string{deleteTool, editTool, listTool}}); !slices.Equal(got, []string{listTool}) {
+	if got := names(registry.Selection{Allow: []string{deleteTool, editTool, listTool}}); !slices.Equal(got, []string{listTool}) {
 		t.Errorf("an allow list with writes off registered %v, want the one read tool it names", got)
 	}
-	if got := names(FlagData{EnableWrite: true, AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{listTool}) {
+	if got := names(registry.Selection{EnableWrite: true, Allow: []string{deleteTool, listTool}}); !slices.Equal(got, []string{listTool}) {
 		t.Errorf("an allow list naming a delete tool, with deletes off, registered %v", got)
 	}
-	if got := names(FlagData{EnableWrite: true, EnableDelete: true, AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{deleteTool, listTool}) {
+	if got := names(registry.Selection{EnableWrite: true, EnableDelete: true, Allow: []string{deleteTool, listTool}}); !slices.Equal(got, []string{deleteTool, listTool}) {
 		t.Errorf("an allow list naming a delete tool, with deletes on, registered %v", got)
 	}
 }
@@ -98,10 +108,10 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 func TestExplicitToolsetsOverrideTheDefault(t *testing.T) {
 	t.Parallel()
 
-	f := FlagData{Toolsets: []string{"all"}, EnableWrite: true, EnableDelete: true, AllowTools: []string{"a"}, DenyTools: []string{"b"}}
-	opts := f.ToolOptions()
-	if !opts.EnableDelete || !opts.EnableWrite || len(opts.Allow) != 1 || len(opts.Deny) != 1 {
-		t.Errorf("options lost a flag: %+v", opts)
+	f := FlagData{Tools: registry.Selection{Toolsets: []string{"all"}, EnableWrite: true, EnableDelete: true, Allow: []string{"a"}, Deny: []string{"b"}}}
+	opts, err := f.ToolOptions()
+	if err != nil || !opts.EnableDelete || !opts.EnableWrite || len(opts.Allow) != 1 || len(opts.Deny) != 1 {
+		t.Errorf("options lost a flag: %+v, %v", opts, err)
 	}
 	got, err := tools.Describe(tools.Options{Toolsets: opts.Toolsets})
 	if err != nil {

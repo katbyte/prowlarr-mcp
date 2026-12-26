@@ -13,29 +13,28 @@ import (
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/prowlarr-mcp/tools"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-func ValidateParams(params []string) func(cmd *cobra.Command, args []string) error {
-	return func(_ *cobra.Command, _ []string) error {
-		for _, p := range params {
-			if viper.GetString(p) != "" {
-				continue
-			}
-			return errors.New(p + " parameter can't be empty")
-		}
-
-		return nil
+// connection fills the settings, then refuses to start a command that talks to the server without an address and a key, before anything is asked.
+func (f *FlagData) connection(cmd *cobra.Command) error {
+	if err := f.load(cmd); err != nil {
+		return err
 	}
-}
 
-// connectionParams are the flags every command that talks to Prowlarr needs.
-var connectionParams = []string{"server", "token"}
+	if f.Server == "" {
+		return errors.New("server parameter can't be empty")
+	}
+	if f.Token == "" {
+		return errors.New("token parameter can't be empty")
+	}
+
+	return nil
+}
 
 // toolsetOrder is how `prowlarr-mcp tools` lists the sets: the base first, then the job most sessions are for.
 var toolsetOrder = []string{"core", "curation", "setup", "grab", "admin"}
 
-func Make() (*cobra.Command, error) {
+func Make() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "prowlarr-mcp [command]",
 		Short: "prowlarr-mcp is an MCP server and CLI for auditing and running a Prowlarr indexer manager",
@@ -49,6 +48,8 @@ Complete documentation is available at https://github.com/katbyte/prowlarr-mcp`,
 			return nil
 		},
 	}
+
+	f := configureFlags(root)
 
 	root.AddCommand(&cobra.Command{
 		Use:           "version",
@@ -76,17 +77,18 @@ Needs no server: it reports what would be registered, not what a server accepts.
   prowlarr-mcp tools --toolsets all --enable-write --ask  # each write asked about first
   prowlarr-mcp tools -q                                   # names only`,
 		Args:          cobra.NoArgs,
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.load(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 			out := cmd.OutOrStdout()
 			quiet, _ := cmd.Flags().GetBool("quiet")
 
-			f := GetFlags()
-			if err := f.check(); err != nil {
+			opts, err := f.ToolOptions()
+			if err != nil {
 				return err
 			}
-			list, err := tools.Describe(f.ToolOptions())
+			list, err := tools.Describe(opts)
 			if err != nil {
 				return err
 			}
@@ -136,9 +138,9 @@ Needs no server: it reports what would be registered, not what a server accepts.
 				_, _ = fmt.Fprintf(out, "%d ask the person at the client before each call (--ask)\n", asks)
 			}
 			switch {
-			case !f.EnableWrite:
+			case !opts.EnableWrite:
 				_, _ = fmt.Fprintln(out, "tools that write or delete are hidden; --enable-write registers the writes, and --enable-delete beside it the deletes")
-			case !f.EnableDelete:
+			case !opts.EnableDelete:
 				_, _ = fmt.Fprintln(out, "delete tools are hidden; --enable-delete registers them")
 			}
 			_, _ = fmt.Fprintf(out, "\ntoolsets: all, %s\n", strings.Join(tools.ToolsetNames(), ", "))
@@ -158,13 +160,13 @@ Needs no server: it reports what would be registered, not what a server accepts.
 		Short:         "Check connectivity and print Prowlarr's version and indexers",
 		Long:          `Connects to the configured Prowlarr and prints its version and platform, and its indexers and applications.`,
 		Args:          cobra.NoArgs,
-		PreRunE:       ValidateParams(connectionParams),
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.connection(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 			out := cmd.OutOrStdout()
 
-			pc, err := GetFlags().NewClient()
+			pc, err := f.NewClient()
 			if err != nil {
 				return err
 			}
@@ -197,13 +199,7 @@ Needs no server: it reports what would be registered, not what a server accepts.
 		},
 	})
 
-	root.AddCommand(serveCmd())
+	root.AddCommand(serveCmd(f))
 
-	if err := configureFlags(root); err != nil {
-		return nil, fmt.Errorf("unable to configure flags: %w", err)
-	}
-	// the settings file is read once the flags are parsed, since a flag may name it
-	root.PersistentPreRunE = func(*cobra.Command, []string) error { return loadConfig() }
-
-	return root, nil
+	return root
 }

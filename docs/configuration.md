@@ -12,7 +12,6 @@ All options can be passed as command-line flags, environment variables, or via a
 | `PROWLARR_ENABLE_WRITE` | `--enable-write` | register the tools that change something; without it every tool only reads |
 | `PROWLARR_ENABLE_DELETE` | `--enable-delete` | register the eight tools that delete: indexers, applications, profiles, proxies, download clients, notifications, saved filters and backups; needs `--enable-write` |
 | `PROWLARR_ASK` | `--ask` | ask the person at the client before each call of a tool that changes or deletes; needs `--enable-write` |
-| `PROWLARR_READ_ONLY` | `--read-only` | register only tools that never change anything: the default, said out loud, and refused beside `--enable-write` or `--ask` |
 | `PROWLARR_TOOLSETS` | `--toolsets` | groups of tools to register, default `core`: `all`, `core`, `curation`, `setup`, `grab`, `admin`, or a resource family like `indexer` (`core` is always included) |
 | `PROWLARR_ALLOW_TOOLS` | `--allow-tools` | register these tools as well as the toolsets asked for, or only these when no toolset is (names, `indexer_*` globs, or `essential`) |
 | `PROWLARR_DENY_TOOLS` | `--deny-tools` | never register these tools, whatever asked for them (names or globs such as `*_delete`) |
@@ -20,13 +19,13 @@ All options can be passed as command-line flags, environment variables, or via a
 | `PROWLARR_LISTEN` | `--listen` | serve MCP over HTTP on this address (e.g. `:8080`) instead of stdio |
 | `PROWLARR_AUTH_TOKEN` | `--auth-token` | bearer token required on the HTTP endpoint (required with `--listen`) |
 | `PROWLARR_ALLOW_NO_AUTH` | `--allow-no-auth` | serve HTTP with no bearer token at all: anyone who can reach the port can use every tool |
-| `PROWLARR_CONFIG` | `--config` | read settings from this file and no other, in place of `./.prowlarr-mcp` or `~/.prowlarr-mcp` |
+| `PROWLARR_CONFIG` | `--config` | read settings from this file, in place of `~/.prowlarr-mcp` |
 
 A flag wins over the environment, and the environment over a settings file.
 
 ## Configuration File
 
-You can place a `.prowlarr-mcp` file in your home directory `~/.prowlarr-mcp` (for global settings) or in your current directory `./.prowlarr-mcp` (for per-project settings); the one in the current directory is read when both are there. Keys are the environment's names without the prefix, in the `env` format:
+A `.prowlarr-mcp` file in your home directory holds settings, and no file in the current directory is read. A name in the file that is no setting stops the start, and says which. Keys are the environment's names, with or without the prefix, in the `env` format:
 
 ```env
 SERVER=http://nas:9696
@@ -37,7 +36,7 @@ ENABLE_WRITE=true
 
 ## Two Prowlarrs
 
-`--config` (or `PROWLARR_CONFIG`) names the settings file to read, and it is read in place of the usual ones, so nothing of another instance's settings reaches it. Give each Prowlarr a file of its own and register prowlarr-mcp once for each:
+`--config` (or `PROWLARR_CONFIG`) names the settings file to read, and it is read in place of the one in your home directory, so nothing of another instance's settings reaches it. Give each Prowlarr a file of its own and register prowlarr-mcp once for each:
 
 ```json
 {

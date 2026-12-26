@@ -195,7 +195,6 @@ func TestTheBinary(t *testing.T) {
 			{"the default", nil, nil, tools.Options{Toolsets: []string{"core"}}},
 			{"toolsets from the environment", []string{"PROWLARR_TOOLSETS=all", "PROWLARR_ENABLE_WRITE=true", "PROWLARR_ENABLE_DELETE=true"}, nil, tools.Options{Toolsets: []string{"all"}, EnableWrite: true, EnableDelete: true}},
 			{"writes from a flag", nil, []string{"--toolsets", "all", "--enable-write"}, tools.Options{Toolsets: []string{"all"}, EnableWrite: true}},
-			{"read only from a flag", nil, []string{"--toolsets", "all", "--read-only"}, tools.Options{Toolsets: []string{"all"}}},
 		} {
 			t.Run(c.name, func(t *testing.T) {
 				cmd, stderr := bin.command(t, c.env, append([]string{"serve"}, c.args...)...)
@@ -318,7 +317,7 @@ func TestTheBinary(t *testing.T) {
 			{"without Prowlarr's API key", []string{"PROWLARR_TOKEN="}, []string{"serve"}, "token parameter can't be empty"},
 			{"on a port without a bearer token", nil, []string{"serve", "--listen", "127.0.0.1:0"}, "--listen needs --auth-token"},
 			{"with deletes and no writes", nil, []string{"serve", "--enable-delete"}, "--enable-delete needs --enable-write"},
-			{"told to only read and to write", nil, []string{"serve", "--read-only", "--enable-write"}, "contradict each other"},
+			{"a setting long gone", nil, []string{"serve", "--read-only"}, "unknown flag: --read-only"},
 		} {
 			t.Run(c.name, func(t *testing.T) {
 				cmd, stderr := bin.command(t, c.env, c.args...)

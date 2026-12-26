@@ -59,7 +59,7 @@ func TestRegisterAllSetsCommandCheck(t *testing.T) {
 func registerEvery(t *testing.T, r *registry, srv *mcp.Server) {
 	t.Helper()
 
-	if _, err := r.queued().Register(srv, mcpregistry.Selection{EnableDelete: true}); err != nil {
+	if _, err := r.queued().Register(srv, mcpregistry.Selection{EnableWrite: true, EnableDelete: true}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -68,7 +68,7 @@ func registerEvery(t *testing.T, r *registry, srv *mcp.Server) {
 func queuedTools(t *testing.T, r *registry) map[string]ToolInfo {
 	t.Helper()
 
-	infos, err := r.queued().Describe(mcpregistry.Selection{EnableDelete: true})
+	infos, err := r.queued().Describe(mcpregistry.Selection{EnableWrite: true, EnableDelete: true})
 	if err != nil {
 		t.Fatal(err)
 	}

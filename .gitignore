@@ -7,6 +7,5 @@ prowlarr-mcp
 .tools/venv/
 .tools/npm/
 .env
-.prowlarr-mcp
 .testenv*.sh
 .coverage/
